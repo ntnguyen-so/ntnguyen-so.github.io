@@ -1,0 +1,53 @@
+.case-study { max-width: 900px; padding-block: 3.5rem; }
+.case-study-heading { border-bottom: 1px solid var(--line); padding-bottom: 2rem; }
+.case-study h1 { font-size: clamp(2.4rem, 5vw, 3.5rem); }
+.case-study .eyebrow { margin-bottom: .8rem; color: var(--green); font-size: .73rem; }
+.case-study-lead { margin-block: .8rem 1.1rem; color: var(--ink); font-size: 1.2rem; font-weight: 600; }
+.case-study p { color: var(--muted); font-size: .94rem; }
+.case-study .case-study-lead { color: var(--ink); font-size: 1.2rem; }
+.case-study section { margin-top: 2rem; }
+.case-study h2 { margin-bottom: .8rem; font-size: 1.4rem; letter-spacing: -.025em; }
+.workflow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; list-style: none; margin: 1.5rem 0; padding: 0; }
+.workflow li { position: relative; border-top: 2px solid var(--green); padding-top: .65rem; }
+.workflow li + li::before { content: "\2192"; position: absolute; left: -1.5rem; top: 2.6rem; color: var(--green); }
+.workflow-number { font-size: .7rem; font-weight: 700; color: var(--green); }
+.workflow h3 { margin: .4rem 0 .6rem; font-size: 1rem; letter-spacing: -.015em; }
+.workflow p { font-size: .86rem; }
+.review-note { border-left: 3px solid var(--green); background: #edf0e8; padding: .8rem 1rem; }
+.case-study .boundary { font-size: .8rem; }
+.technical-references { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.4rem; }
+.technical-references h2 { font-size: 1rem; }
+.technical-references .project-links { margin-top: .5rem; }
+.technical-references p { margin-top: .7rem; font-size: .78rem; }
+
+@media (max-width: 680px) {
+  .case-study { padding-block: 2rem; }
+  .workflow { grid-template-columns: 1fr; gap: 2rem; }
+  .workflow li + li::before { content: "\2193"; left: 0; top: -1.9rem; }
+}
+
+@media print {
+  @page { size: A4; margin: 15mm 16mm; }
+  body { background: white; font-size: 10pt; line-height: 1.45; }
+  .site-header, .skip-link, .site-footer, .document-actions { display: none; }
+  .case-study { width: auto; max-width: none; padding: 0; }
+  .case-study-heading { padding-bottom: 3mm; }
+  .case-study h1 { font-size: 28pt; }
+  .case-study .eyebrow { font-size: 8pt; margin-bottom: 2mm; }
+  .case-study .case-study-lead { font-size: 12pt; margin-block: 2mm; }
+  .case-study p { font-size: 9.5pt; }
+  .case-study p + p { margin-top: 2mm; }
+  .case-study section { margin-top: 4mm; }
+  .case-study h2 { font-size: 12pt; margin-bottom: 2mm; }
+  .workflow { grid-template-columns: repeat(3, 1fr); gap: 5mm; margin: 3mm 0; break-inside: avoid; }
+  .workflow li { padding-top: 1.5mm; }
+  .workflow h3 { font-size: 10pt; margin-block: 1mm; }
+  .workflow p { font-size: 9pt; }
+  .workflow li + li::before { content: "\2192"; left: -4mm; top: 9mm; }
+  .review-note { padding: 2mm 3mm; break-inside: avoid; }
+  .case-study .boundary { font-size: 8.5pt; margin-top: 2mm; }
+  .technical-references { margin-top: 4mm; padding-top: 2mm; }
+  .technical-references h2 { font-size: 10pt; margin-bottom: 1mm; }
+  .technical-references .project-links { font-size: 8.5pt; margin-top: 0; }
+  .technical-references p { font-size: 8pt; margin-top: 1mm; }
+}

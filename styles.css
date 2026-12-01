@@ -88,18 +88,6 @@ h1 span { color: var(--accent); }
 figcaption { display: flex; flex-wrap: wrap; gap: .4rem 1rem; justify-content: space-between; padding: 1rem 1.25rem; background: #edf0e8; font-size: .75rem; border-top: 1px solid var(--line); }
 figcaption span { color: var(--muted); }
 .boundary { font-size: .76rem; color: #59665e; border-left: 2px solid #baa25e; padding-left: .8rem; margin-top: 1.2rem; }
-.project-architecture { grid-column: 1 / -1; min-width: 0; border-top: 1px solid var(--line); padding-top: 2.5rem; }
-.project-architecture .eyebrow { margin-bottom: .75rem; }
-.project-architecture h4 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; letter-spacing: -.025em; }
-.architecture-intro { max-width: 820px; margin-top: 1rem; color: var(--muted); font-size: .94rem; }
-.architecture-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2.5rem; margin-block: 2rem; }
-.architecture-grid h5 { margin: 0 0 .6rem; font-size: 1rem; line-height: 1.4; }
-.architecture-grid p { color: var(--muted); font-size: .9rem; }
-.architecture-figure { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fffefa; }
-.architecture-figure > a { display: block; }
-.architecture-figure img { height: auto; }
-.architecture-figure > a:focus-visible { outline-offset: -5px; }
-.architecture-figure figcaption a { color: var(--green); font-weight: 600; }
 .approach-section { background: #e9ede2; padding-block: 4.5rem; }
 .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-top: 2.5rem; }
 .principle-number { font-size: .8rem; color: var(--green); font-weight: 700; }
@@ -147,7 +135,7 @@ figcaption span { color: var(--muted); }
   .brand { font-size: .86rem; }
   .nav-links { width: 100%; justify-content: space-between; padding-top: .5rem; font-size: .8rem; }
   .hero { padding-block: 3rem; }
-  .hero-grid, .project, .about-grid, .principles, .experience-grid, .architecture-grid { grid-template-columns: 1fr; }
+  .hero-grid, .project, .about-grid, .principles, .experience-grid { grid-template-columns: 1fr; }
   .hero-grid { gap: 2.5rem; }
   .hero-description { font-size: 1.05rem; }
   .hero-background { font-size: .84rem; }

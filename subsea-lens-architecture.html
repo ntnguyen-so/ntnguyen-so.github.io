@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subsea Lens | Architecture &amp; Evaluation | Ngoc Thanh Nguyen</title>
+  <meta name="description" content="A concise look at Subsea Lens: its three-agent investigation workflow, engineering boundaries and simulated evaluation.">
+  <meta name="theme-color" content="#132b2b">
+  <link rel="canonical" href="https://ntnguyen-so.github.io/subsea-lens-architecture.html">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="project-notes.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container navigation" aria-label="Main navigation">
+      <a class="brand" href="index.html"><span class="monogram">NT</span> Ngoc Thanh Nguyen<span class="brand-degree">, PhD</span></a>
+      <div class="nav-links"><a href="index.html#projects">All projects</a><a href="https://github.com/ntnguyen-so">GitHub</a></div>
+    </nav>
+  </header>
+  <main class="container case-study" id="main">
+    <article>
+      <header class="case-study-heading">
+        <p class="eyebrow">ARCHITECTURE &amp; EVALUATION</p>
+        <h1>Subsea Lens</h1>
+        <p class="case-study-lead">From a pressure alert to an evidence-linked investigation.</p>
+        <p>I built this project to help engineers distinguish possible pipeline leaks from sensor faults and operating changes. It combines my marine-sensor background with hands-on agent, backend and dashboard engineering.</p>
+        <div class="project-links document-actions">
+          <a href="Subsea_Lens_Architecture.pdf" download>Download one-page PDF</a>
+          <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
+        </div>
+      </header>
+
+      <section aria-labelledby="flow-title">
+        <h2 id="flow-title">How an investigation works</h2>
+        <p>Received readings become a fixed evidence snapshot. The Response Coordinator sets a constrained plan; the three roles then work in sequence.</p>
+        <ol class="workflow">
+          <li><span class="workflow-number" aria-hidden="true">01</span><h3>Sensor Quality</h3><p>Check coverage and suspect readings before assessing a possible physical event.</p></li>
+          <li><span class="workflow-number" aria-hidden="true">02</span><h3>Event Diagnosis</h3><p>Compare pressure histories, topology and operating records to investigate competing causes.</p></li>
+          <li><span class="workflow-number" aria-hidden="true">03</span><h3>Response Coordinator</h3><p>Combine the findings, source references, uncertainty and next checks into an engineer-facing report.</p></li>
+        </ol>
+        <p class="review-note"><strong>Before publication:</strong> a separate review checks the report against its sources. Bounded corrections are allowed; unresolved checks withhold the report. The engineer decides what action to take.</p>
+      </section>
+
+      <section aria-labelledby="engineering-title">
+        <h2 id="engineering-title">What the model decides, and what code enforces</h2>
+        <p>After required intake, the model can select scoped searches, original record reads and measured comparisons. Code controls the evidence window, permissions, source availability and execution budgets. Retrieved text is evidence, not permission to act.</p>
+        <p>I built the <strong>FastAPI backend and TypeScript dashboard</strong>, with PostgreSQL for evidence, tasks and spent budgets; LangGraph for conversation checkpoints; and OpenTelemetry for inspecting tool calls and review decisions. Restarting a worker does not reset its authority or allowance.</p>
+      </section>
+
+      <section id="evaluation" aria-labelledby="evaluation-title">
+        <h2 id="evaluation-title">Evaluation and limits</h2>
+        <p>The published checkpoint cohort covers <strong>66 snapshots across seven simulated scenarios</strong>: 41 supported reports and 25 reviewed abstentions. The largest network has 112 pressure instruments across 11.2 km. Failed attempts and recovery records remain in the evaluation history.</p>
+        <p>In development, I also compare a single Investigator with the specialists and a fixed workflow, and test hybrid retrieval and reranking separately. The serial specialist workflow and lexical retrieval remain the defaults; more components are not assumed to produce better findings.</p>
+        <p class="boundary">These are synthetic development evaluations, not independent field-accuracy measurements. Source review is not a safety certificate. This is read-only decision support, not a deployed safety system.</p>
+      </section>
+
+      <aside class="technical-references" aria-labelledby="references-title">
+        <h2 id="references-title">Technical references</h2>
+        <div class="project-links">
+          <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/docs/REPORT.md">Engineering report</a>
+          <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/docs/RESULTS.md#final-s7-example-and-all-scenario-refresh">Published evaluation ledger</a>
+        </div>
+        <p>The ledger includes historical runs; some trace links require the local demo.</p>
+      </aside>
+    </article>
+  </main>
+  <footer class="container site-footer">
+    <p>Ngoc Thanh Nguyen, PhD</p><a href="index.html#subsea-lens">Back to the project</a>
+  </footer>
+</body>
+</html>
