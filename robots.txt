@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ntnguyen-so.github.io/sitemap.xml
+Sitemap: https://ngocthanhnguyen.me/sitemap.xml
