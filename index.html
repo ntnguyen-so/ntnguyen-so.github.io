@@ -104,7 +104,7 @@
     <section class="section container" id="projects" aria-labelledby="projects-title">
       <div class="section-heading">
         <div><p class="eyebrow">SELECTED PROJECTS</p><h2 id="projects-title">A closer look at my work.</h2></div>
-        <p>These public projects show how I build AI applications and develop ML methods. Each includes source code, with papers or evaluation results for a more detailed look. Browse all my publications on <a href="https://scholar.google.com/citations?user=yYJKmZEAAAAJ&amp;hl=en">Google Scholar</a>.</p>
+        <p>These projects share a focus on marine sensor data: detecting anomalies, making them interpretable, and investigating possible causes. They span published ML research and an end-to-end AI application, with source code and evaluation evidence. Browse all my publications on <a href="https://scholar.google.com/citations?user=yYJKmZEAAAAJ&amp;hl=en">Google Scholar</a>.</p>
       </div>
 
       <article class="project" id="adapad" aria-labelledby="adapad-title">
@@ -151,13 +151,14 @@
         <div class="project-content">
           <p class="project-index">03 / AI ENGINEERING PROJECT</p>
           <h3 id="subsea-title">Subsea Lens</h3>
-          <p class="project-tagline">Evidence-backed anomaly investigation for subsea pipelines.</p>
-          <p>I built Subsea Lens to turn pressure anomalies into evidence-backed pipeline investigations. A pressure drop can indicate a leak, an operating change or a sensor fault, so the system checks the measurements as well as the suspected cause.</p>
-          <p>Three AI agents check sensor quality, assess possible causes and prepare a report explaining where to focus an inspection and why. They use pressure histories, the pipeline layout, operating records and written guidance. A separate review checks the report against its sources, so engineers can inspect the evidence behind each finding.</p>
-          <p>The project grew out of my PhD work on marine sensor data. I built the Python backend and browser dashboard, and evaluated the system on a <strong>simulated 11.2 km pipeline network with 112 pressure instruments</strong>. Test scenarios include leaks and sensor faults happening at the same time.</p>
+          <p class="project-tagline">Multi-agent investigation of marine sensor anomalies.</p>
+          <p>I built Subsea Lens to extend my marine-sensor work from detecting anomalies to investigating them. Using subsea pipeline monitoring as the case study, it helps engineers distinguish possible leaks from sensor faults and operating changes.</p>
+          <p>I designed a LangGraph workflow with three specialist agents working in sequence to check sensor quality, diagnose events and prepare reports. They combine pressure histories and network topology with retrieved operating records and guidance. A separate review checks each report against its sources, with bounded revisions and withholding when checks fail.</p>
+          <p>I built the FastAPI backend, PostgreSQL evidence store and TypeScript dashboard, with checkpointed recovery and OpenTelemetry tracing. I evaluated the workflow at <strong>66 checkpoints across seven simulated scenarios</strong>, including simultaneous leaks and sensor faults. The largest test network has <strong>112 pressure instruments across 11.2 km</strong>; the published results retain failed attempts, recovery records and cases where the system withheld a conclusion.</p>
           <div class="tags" aria-label="Subsea Lens technologies"><span>FastAPI</span><span>LangGraph</span><span>TypeScript</span><span>PostgreSQL</span><span>OpenTelemetry</span></div>
           <div class="project-links">
             <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
+            <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/docs/REPORT.md">Architecture &amp; reliability</a>
             <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/docs/RESULTS.md">Test results</a>
             <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/docs/ONE_PAGE_BRIEF.pdf">One-page overview</a>
           </div>
