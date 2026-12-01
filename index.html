@@ -159,7 +159,8 @@
           <div class="tags" aria-label="Subsea Lens technologies"><span>Python</span><span>Multi-agent AI</span><span>Evidence grounding</span><span>Agent evaluation</span></div>
           <div class="project-links">
             <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
-            <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/docs/REPORT.md">Architecture &amp; reliability</a>
+            <a href="#subsea-architecture-title">Architecture walkthrough</a>
+            <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/docs/REPORT.md">Implementation &amp; reliability</a>
             <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/docs/RESULTS.md">Test results</a>
             <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/docs/ONE_PAGE_BRIEF.pdf">One-page overview</a>
           </div>
@@ -169,6 +170,35 @@
           <div class="figure-image"><img src="https://raw.githubusercontent.com/ntnguyen-so/subsea-integrity-copilot/main/docs/assets/brief-agent-assisted.png" alt="Subsea Lens dashboard highlighting a suspected leak, a suggested inspection area, and separate sensor problems" loading="lazy" decoding="async"></div>
           <figcaption><span>Simulated pipeline investigation</span><strong>112 pressure instruments</strong></figcaption>
         </figure>
+        <section class="project-architecture" aria-labelledby="subsea-architecture-title">
+          <p class="eyebrow">HOW I ENGINEERED IT</p>
+          <h4 id="subsea-architecture-title">An agent loop with an evidence boundary.</h4>
+          <p class="architecture-intro">I separate what the model can decide from what the application must enforce. The agents can investigate competing explanations, but they cannot change the evidence window, expand their permissions or approve physical action.</p>
+          <div class="architecture-grid">
+            <div>
+              <h5>Why these agent roles?</h5>
+              <p>Sensor Quality checks whether readings are trustworthy before Event Diagnosis investigates possible causes. The Response Coordinator plans the constrained workflow and writes the report. These are <strong>three roles working in sequence</strong>, not parallel workers; planning and report writing belong to the same coordinator.</p>
+            </div>
+            <div>
+              <h5>What does the model choose?</h5>
+              <p>After code-owned intake, the model can select scoped history searches, open original records and request measured comparisons. I retain the actual tool arguments, results and public selection reasons, so a reviewer can distinguish a model choice from an application-required read.</p>
+            </div>
+            <div>
+              <h5>What prevents an unchecked answer?</h5>
+              <p>A separate grounding review checks the draft against its sources. Code validates the result and permits only bounded corrections. Unresolved checks or unavailable evidence withhold the report. PostgreSQL reservations and LangGraph checkpoints preserve scope and spent budgets across restarts.</p>
+            </div>
+            <div>
+              <h5>How do I test the extra complexity?</h5>
+              <p>I compare a fixed workflow, one Investigator and the existing specialists on the same frozen inputs. The Investigator is an <strong>opt-in development strategy</strong>, not an extra agent in the default path. Hybrid retrieval and reranking stay in a separate lab; lexical retrieval remains the runtime default.</p>
+            </div>
+          </div>
+          <figure class="architecture-figure">
+            <a href="subsea-lens-architecture.svg" aria-label="Open the full-size Subsea Lens architecture diagram">
+              <img src="subsea-lens-architecture.svg" width="1280" height="1235" alt="Architecture showing the serial specialist workflow and optional single Investigator sharing read-only tools, source-grounding review, bounded corrections and a code-controlled publication gate" loading="lazy" decoding="async">
+            </a>
+            <figcaption><span>Code-owned controls, model choices and failure paths</span><a href="Subsea_Lens_Architecture.pdf" download>Download architecture (PDF)</a></figcaption>
+          </figure>
+        </section>
       </article>
 
     </section>
