@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" role="img" aria-labelledby="title description">
+  <title id="title">CustomerOps conceptual workflow</title>
+  <desc id="description">Synthetic records feed a durable task coordinator and specialist agents with scoped read-only tools. Checked findings become drafts for human review. Tenant isolation, budgets, tracing and auditing surround the workflow. This is a conceptual diagram of a local prototype, not a captured execution.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#17584b"/>
+    </marker>
+  </defs>
+  <rect width="640" height="640" fill="#ffffff"/>
+  <g stroke="#17584b" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M320 125 V155"/>
+    <path d="M320 269 V299"/>
+    <path d="M320 413 V443"/>
+  </g>
+  <g stroke="#d6ddd1" stroke-width="2">
+    <rect x="32" y="24" width="576" height="100" rx="14" fill="#fbf4df"/>
+    <rect x="32" y="168" width="576" height="100" rx="14" fill="#eff3ed"/>
+    <rect x="32" y="312" width="576" height="100" rx="14" fill="#eff3ed"/>
+    <rect x="32" y="456" width="576" height="100" rx="14" fill="#eff3ed"/>
+  </g>
+  <g text-anchor="middle" font-family="Segoe UI, Arial, sans-serif">
+    <g fill="#172d2c" font-size="30" font-weight="600">
+      <text x="320" y="67">Synthetic events &amp; records</text>
+      <text x="320" y="211">Durable task coordinator</text>
+      <text x="320" y="355">Specialist agents</text>
+      <text x="320" y="499">Drafts for human review</text>
+    </g>
+    <g fill="#536360" font-size="22">
+      <text x="320" y="101">Billing, changes and case history</text>
+      <text x="320" y="245">Persisted scope, budgets and recovery</text>
+      <text x="320" y="389">Read-only tools and evidence checks</text>
+      <text x="320" y="533">No sending or cloud changes</text>
+    </g>
+    <text x="320" y="611" fill="#17584b" font-size="21">Tenant isolation | Budgets | Trace &amp; audit</text>
+  </g>
+</svg>

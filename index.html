@@ -104,7 +104,7 @@
     <section class="section container" id="projects" aria-labelledby="projects-title">
       <div class="section-heading">
         <div><p class="eyebrow">SELECTED PROJECTS</p><h2 id="projects-title">A closer look at my work.</h2></div>
-        <p>These projects share a focus on marine sensor data: detecting anomalies, making them interpretable, and investigating possible causes. They span published ML research and an end-to-end AI application, with source code and evaluation evidence. Browse all my publications on <a href="https://scholar.google.com/citations?user=yYJKmZEAAAAJ&amp;hl=en">Google Scholar</a>.</p>
+        <p>These projects span marine anomaly detection and governed AI workflows for cloud operations. Explore the research, public code and evaluation evidence, alongside an architecture overview of my local CustomerOps prototype. Browse all my publications on <a href="https://scholar.google.com/citations?user=yYJKmZEAAAAJ&amp;hl=en">Google Scholar</a>.</p>
       </div>
 
       <article class="project" id="adapad" aria-labelledby="adapad-title">
@@ -167,6 +167,26 @@
         <figure class="project-visual">
           <div class="figure-image"><img src="https://raw.githubusercontent.com/ntnguyen-so/subsea-integrity-copilot/main/docs/assets/brief-agent-assisted.png" alt="Subsea Lens dashboard highlighting a suspected leak, a suggested inspection area, and separate sensor problems" loading="lazy" decoding="async"></div>
           <figcaption><span>Simulated pipeline investigation</span><strong>112 pressure instruments</strong></figcaption>
+        </figure>
+      </article>
+
+      <article class="project" id="customerops" aria-labelledby="customerops-title">
+        <div class="project-content">
+          <p class="project-index">04 / AI ENGINEERING PROJECT</p>
+          <h3 id="customerops-title">CustomerOps</h3>
+          <p class="project-tagline">Governed multi-agent workflows for cloud operations.</p>
+          <p>I built CustomerOps as a local prototype for investigating cloud-cost changes and preparing customer-response drafts. Cost-analysis, follow-up and verification specialists work within a shared runtime, with tenant-specific rules and read-only tools.</p>
+          <p>I designed durable task coordination with persisted parent-child handoffs, checkpoint/resume and bounded model/tool budgets. A gateway checks tool requests, PostgreSQL isolates tenants, and deterministic code controls financial calculations and workflow state.</p>
+          <p>I built the operator dashboard, evidence-linked findings, draft-review workflow and tracing, with separate deterministic checks and advisory LLM-as-judge evaluation. Drafts require human approval; agents cannot send messages or change cloud resources.</p>
+          <div class="tags" aria-label="CustomerOps technologies"><span>Python</span><span>Multi-agent AI</span><span>Durable workflows</span><span>Tenant isolation</span></div>
+          <div class="project-links">
+            <a href="customerops.html">Architecture &amp; project scope</a>
+          </div>
+          <p class="boundary">Local prototype using synthetic data. Drafts require human approval; this is not a production deployment.</p>
+        </div>
+        <figure class="project-visual">
+          <div class="figure-image"><img src="customerops-workflow.svg" alt="Conceptual CustomerOps workflow: synthetic records, durable task coordination, scoped specialist agents, and drafts for human review" loading="lazy" decoding="async"></div>
+          <figcaption><span>Conceptual architecture</span><strong>Local, draft-only prototype</strong></figcaption>
         </figure>
       </article>
 
