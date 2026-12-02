@@ -5,14 +5,53 @@
 .case-study-lead { margin-block: .8rem 1.1rem; color: var(--ink); font-size: 1.2rem; font-weight: 600; }
 .case-study p { color: var(--muted); font-size: .94rem; }
 .case-study .case-study-lead { color: var(--ink); font-size: 1.2rem; }
-.case-study section { margin-top: 2rem; }
+.case-study section { margin-top: 3rem; }
 .case-study h2 { margin-bottom: .8rem; font-size: 1.4rem; letter-spacing: -.025em; }
-.workflow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; list-style: none; margin: 1.5rem 0; padding: 0; }
-.workflow li { position: relative; border-top: 2px solid var(--green); padding-top: .65rem; }
-.workflow li + li::before { content: "\2192"; position: absolute; left: -1.5rem; top: 2.6rem; color: var(--green); }
-.workflow-number { font-size: .7rem; font-weight: 700; color: var(--green); }
-.workflow h3 { margin: .4rem 0 .6rem; font-size: 1rem; letter-spacing: -.015em; }
-.workflow p { font-size: .86rem; }
+.architecture-summary { border-left: 3px solid var(--green); padding-left: 1rem; margin-top: 1.2rem; }
+.case-study-nav { display: flex; flex-wrap: wrap; gap: .7rem 1.5rem; padding-block: 1.1rem; border-bottom: 1px solid var(--line); font-size: .85rem; }
+.case-study .section-kicker { color: var(--green); font-size: .7rem; font-weight: 700; letter-spacing: .08em; margin-bottom: .7rem; }
+.architecture-diagram { margin-block: 1.5rem; padding: 1.4rem; border: 1px solid #cdd8cf; border-radius: 12px; background: #edf1ea; }
+.diagram-label, .lane-label { color: var(--green); font-size: .75rem; font-weight: 600; margin-bottom: .9rem; }
+.diagram-node { min-width: 0; border: 1px solid #b7c9bd; border-radius: 8px; padding: 1rem; background: #fffef9; }
+.diagram-node .node-kind { display: block; margin-bottom: .55rem; color: var(--green); font-size: .64rem; font-weight: 700; line-height: 1.5; letter-spacing: .045em; }
+.diagram-node h3 { font-size: 1rem; line-height: 1.3; letter-spacing: -.015em; }
+.diagram-node p { font-size: .83rem; margin-top: .55rem; line-height: 1.6; }
+.code-node { background: #e5ebe4; border-color: #aabeb1; }
+.coordinator-node { border-top: 3px solid var(--green); }
+.review-node { background: #fff8e4; border-color: #cfbb7b; }
+.flow-connector { position: relative; width: 2px; height: 25px; margin-inline: auto; background: var(--green); }
+.flow-connector::after { content: ""; position: absolute; width: 8px; height: 8px; bottom: 1px; left: -3px; border-right: 2px solid var(--green); border-bottom: 2px solid var(--green); transform: rotate(45deg); }
+.diagram-lane { border: 1px dashed #9ab29f; border-radius: 9px; padding: 1rem; }
+.flow-row { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) 24px minmax(0, 1fr); align-items: stretch; }
+.flow-row > .flow-connector { width: 24px; height: 2px; align-self: center; }
+.flow-row > .flow-connector::after { left: auto; right: 1px; bottom: -3px; transform: rotate(-45deg); }
+.diagram-route { border-left: 2px dashed #8ca792; margin-top: 1rem; padding: .2rem 0 .2rem .8rem; font-size: .8rem; color: var(--muted); }
+.return-path { position: relative; margin: .8rem 1rem 1.1rem; border: 2px solid #6b8d76; border-top: 0; border-radius: 0 0 8px 8px; padding: .6rem .8rem; }
+.return-path::before { content: ""; position: absolute; left: -5px; top: 1px; width: 8px; height: 8px; border-left: 2px solid #6b8d76; border-top: 2px solid #6b8d76; transform: rotate(45deg); }
+.return-path span { display: block; color: #365447; font-size: .8rem; line-height: 1.55; }
+.architecture-diagram figcaption { color: var(--muted); font-size: .78rem; line-height: 1.65; margin-top: 1rem; }
+.decision-branches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding-top: 1.5rem; }
+.decision-branches > .diagram-node { position: relative; }
+.decision-branches > .diagram-node::before { content: ""; position: absolute; width: 2px; height: 1.5rem; background: var(--green); top: -1.5rem; left: 50%; }
+.accepted-node { border-top: 3px solid #287254; }
+.revision-node { border-top: 3px solid #a7822c; }
+.revision-node .return-path { margin: .8rem 0 0; padding-inline: .6rem; }
+.withheld-node { border-top: 3px solid #a55d4f; }
+.design-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-block: 1.5rem; }
+.design-pair > div { border-top: 2px solid var(--green); padding-top: .8rem; }
+.design-pair h3 { font-size: 1rem; letter-spacing: -.015em; margin-bottom: .6rem; }
+.case-study .implementation-link { font-size: .8rem; margin-top: 1rem; }
+.case-study code { font-size: .9em; overflow-wrap: anywhere; }
+.pattern-list { margin-block: 1.2rem; }
+.pattern-list article { padding-block: 1rem; border-bottom: 1px solid var(--line); }
+.pattern-list h3 { font-size: 1rem; letter-spacing: -.015em; margin-block: .4rem .5rem; }
+.pattern-status { color: var(--green); font-size: .64rem; letter-spacing: .05em; font-weight: 700; }
+.deferred-status { color: #875d29; }
+.comparison-table-wrap { margin-block: 1.5rem; }
+.comparison-table { width: 100%; border-collapse: collapse; font-size: .84rem; line-height: 1.5; }
+.comparison-table caption { text-align: left; color: var(--muted); font-size: .8rem; margin-bottom: .7rem; }
+.comparison-table th, .comparison-table td { border-bottom: 1px solid var(--line); padding: .65rem .55rem; text-align: left; }
+.comparison-table thead { background: #e8eee5; }
 .review-note { border-left: 3px solid var(--green); background: #edf0e8; padding: .8rem 1rem; }
 .case-study .boundary { font-size: .8rem; }
 .technical-references { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1.4rem; }
@@ -22,8 +61,15 @@
 
 @media (max-width: 680px) {
   .case-study { padding-block: 2rem; }
-  .workflow { grid-template-columns: 1fr; gap: 2rem; }
-  .workflow li + li::before { content: "\2193"; left: 0; top: -1.9rem; }
+  .case-study section { margin-top: 2.2rem; }
+  .architecture-diagram { padding: 1rem; }
+  .diagram-lane { padding: .75rem; }
+  .flow-row, .decision-branches, .design-pair { grid-template-columns: 1fr; }
+  .flow-row > .flow-connector { width: 2px; height: 25px; }
+  .flow-row > .flow-connector::after { right: auto; left: -3px; bottom: 1px; transform: rotate(45deg); }
+  .decision-branches { gap: 1.5rem; }
+  .comparison-table { font-size: .75rem; }
+  .comparison-table th, .comparison-table td { padding: .55rem .3rem; }
 }
 
 @media print {
@@ -32,18 +78,31 @@
   .site-header, .skip-link, .site-footer, .document-actions { display: none; }
   .case-study { width: auto; max-width: none; padding: 0; }
   .case-study-heading { padding-bottom: 3mm; }
+  .case-study-nav { display: none; }
   .case-study h1 { font-size: 28pt; }
   .case-study .eyebrow { font-size: 8pt; margin-bottom: 2mm; }
   .case-study .case-study-lead { font-size: 12pt; margin-block: 2mm; }
-  .case-study p { font-size: 9.5pt; }
+  .case-study p { font-size: 10pt; }
   .case-study p + p { margin-top: 2mm; }
-  .case-study section { margin-top: 4mm; }
-  .case-study h2 { font-size: 12pt; margin-bottom: 2mm; }
-  .workflow { grid-template-columns: repeat(3, 1fr); gap: 5mm; margin: 3mm 0; break-inside: avoid; }
-  .workflow li { padding-top: 1.5mm; }
-  .workflow h3 { font-size: 10pt; margin-block: 1mm; }
-  .workflow p { font-size: 9pt; }
-  .workflow li + li::before { content: "\2192"; left: -4mm; top: 9mm; }
+  .case-study section { margin-top: 6mm; }
+  .case-study h2 { font-size: 14pt; margin-bottom: 2mm; break-after: avoid; }
+  .case-study .section-kicker { font-size: 8pt; break-after: avoid; }
+  .architecture-diagram { padding: 4mm; margin-block: 4mm; break-inside: avoid; }
+  .diagram-node { padding: 3mm; }
+  .diagram-node h3 { font-size: 10pt; }
+  .diagram-node p { font-size: 9pt; }
+  .diagram-node .node-kind { font-size: 7pt; }
+  .flow-row { grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) 24px minmax(0, 1fr); }
+  .flow-row > .flow-connector { width: 24px; height: 2px; }
+  .flow-row > .flow-connector::after { left: auto; right: 1px; bottom: -3px; transform: rotate(-45deg); }
+  .decision-branches { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .design-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .diagram-label, .lane-label { font-size: 8pt; }
+  .architecture-diagram figcaption, .diagram-route, .return-path span { font-size: 8.5pt; }
+  .design-pair, .pattern-list article, .comparison-table-wrap { break-inside: avoid; }
+  .design-pair h3, .pattern-list h3 { font-size: 11pt; }
+  .comparison-table { font-size: 9pt; }
+  .comparison-table caption { font-size: 8.5pt; }
   .review-note { padding: 2mm 3mm; break-inside: avoid; }
   .case-study .boundary { font-size: 8.5pt; margin-top: 2mm; }
   .technical-references { margin-top: 4mm; padding-top: 2mm; }

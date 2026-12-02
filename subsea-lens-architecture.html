@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Subsea Lens | Architecture &amp; Evaluation | Ngoc Thanh Nguyen</title>
-  <meta name="description" content="A concise look at Subsea Lens: its three-agent investigation workflow, engineering boundaries and simulated evaluation.">
+  <title>Subsea Lens | Agent Design &amp; Orchestration | Ngoc Thanh Nguyen</title>
+  <meta name="description" content="Inside Subsea Lens: coordinator-specialist orchestration, scoped model/tool loops, bounded grounding review and durable recovery, explained with architecture diagrams.">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/subsea-lens-architecture.html">
   <link rel="stylesheet" href="styles.css">
@@ -21,47 +21,185 @@
   <main class="container case-study" id="main">
     <article>
       <header class="case-study-heading">
-        <p class="eyebrow">ARCHITECTURE &amp; EVALUATION</p>
+        <p class="eyebrow">AGENT DESIGN &amp; ORCHESTRATION</p>
         <h1>Subsea Lens</h1>
-        <p class="case-study-lead">From a pressure alert to an evidence-linked investigation.</p>
-        <p>I built this project to help engineers distinguish possible pipeline leaks from sensor faults and operating changes. It combines my marine-sensor background with hands-on agent, backend and dashboard engineering.</p>
+        <p class="case-study-lead">Three specialist roles. One evidence-bound investigation.</p>
+        <p>I designed Subsea Lens to investigate whether a pipeline alert points to a physical event, unreliable sensors or an operating change. The engineering problem is not just getting an LLM to write a report: it is controlling who can inspect which evidence, how specialists hand off findings, and when a report must be withheld.</p>
+        <p class="architecture-summary"><strong>Current architecture:</strong> a coordinator with serial specialists, role-scoped model/tool loops and a separate grounding-review phase. This is multi-agent orchestration, not parallel workers or a free-form agent swarm.</p>
         <div class="project-links document-actions">
-          <a href="Subsea_Lens_Architecture.pdf" download>Download one-page PDF</a>
+          <a href="Subsea_Lens_Architecture.pdf" download>Download architecture PDF</a>
           <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
         </div>
       </header>
 
-      <section aria-labelledby="flow-title">
-        <h2 id="flow-title">How an investigation works</h2>
-        <p>Received readings become a fixed evidence snapshot. The Response Coordinator sets a constrained plan; the three roles then work in sequence.</p>
-        <ol class="workflow">
-          <li><span class="workflow-number" aria-hidden="true">01</span><h3>Sensor Quality</h3><p>Check coverage and suspect readings before assessing a possible physical event.</p></li>
-          <li><span class="workflow-number" aria-hidden="true">02</span><h3>Event Diagnosis</h3><p>Compare pressure histories, topology and operating records to investigate competing causes.</p></li>
-          <li><span class="workflow-number" aria-hidden="true">03</span><h3>Response Coordinator</h3><p>Combine the findings, source references, uncertainty and next checks into an engineer-facing report.</p></li>
-        </ol>
-        <p class="review-note"><strong>Before publication:</strong> a separate review checks the report against its sources. Bounded corrections are allowed; unresolved checks withhold the report. The engineer decides what action to take.</p>
+      <nav class="case-study-nav" aria-label="Architecture sections">
+        <a href="#orchestration">Orchestration</a>
+        <a href="#agent-loop">Inside an agent</a>
+        <a href="#review-recovery">Review &amp; recovery</a>
+        <a href="#design-choices">Design choices</a>
+        <a href="#evaluation">Evidence &amp; limits</a>
+      </nav>
+
+      <section id="orchestration" aria-labelledby="orchestration-title">
+        <p class="section-kicker">01 / COORDINATOR + SPECIALISTS</p>
+        <h2 id="orchestration-title">Separate responsibilities. Make the handoffs explicit.</h2>
+        <p>Each specialist has a role-specific prompt, conversation state, tool permissions and durable task identity. They can use the same underlying model while performing different jobs. The Response Coordinator plans the investigation and later authors the report; those are two phases of the <em>same</em> coordinator root, not two extra agents.</p>
+
+        <figure class="architecture-diagram" aria-labelledby="orchestration-caption">
+          <div class="diagram-label">Default strategy / specialists-v1</div>
+          <div class="diagram-node code-node">
+            <span class="node-kind">CODE-OWNED INTAKE</span>
+            <h3>Bind the question to a fixed evidence snapshot</h3>
+            <p>Tenant, site, source-time cutoff and policy versions travel with every task.</p>
+          </div>
+          <div class="flow-connector" aria-hidden="true"></div>
+          <div class="diagram-node coordinator-node">
+            <span class="node-kind">RESPONSE COORDINATOR / PLAN PHASE</span>
+            <h3>Select a bounded plan</h3>
+            <p>The model proposes an allowed template; code checks prerequisites and executes the handoffs.</p>
+          </div>
+          <div class="flow-connector" aria-hidden="true"></div>
+          <div class="diagram-lane">
+            <div class="lane-label">Serial task handoffs / accepted results are revalidated before use</div>
+            <div class="flow-row specialist-flow">
+              <div class="diagram-node">
+                <span class="node-kind">SPECIALIST 1</span>
+                <h3>Sensor Quality</h3>
+                <p>Assess coverage, conflicting observations and suspect sensor patterns.</p>
+              </div>
+              <div class="flow-connector" aria-hidden="true"></div>
+              <div class="diagram-node">
+                <span class="node-kind">SPECIALIST 2</span>
+                <h3>Event Diagnosis</h3>
+                <p>Use the quality findings, pressure comparisons and operating records to assess competing causes.</p>
+              </div>
+              <div class="flow-connector" aria-hidden="true"></div>
+              <div class="diagram-node coordinator-node">
+                <span class="node-kind">SAME COORDINATOR / ANSWER PHASE</span>
+                <h3>Synthesize a draft</h3>
+                <p>Read the checked specialist results; preserve source references, exclusions and uncertainty.</p>
+              </div>
+            </div>
+          </div>
+          <div class="diagram-route"><strong>Alternative route:</strong> explicitly reuse compatible, validated specialist tasks, then synthesize. A saved success from a different snapshot or policy is not reusable.</div>
+          <div class="flow-connector" aria-hidden="true"></div>
+          <div class="diagram-node review-node">
+            <span class="node-kind">SEPARATE REVIEW PHASE</span>
+            <h3>Draft goes to grounding review, not directly to the dashboard</h3>
+          </div>
+          <figcaption id="orchestration-caption">Diagram 1. A coordinator-specialist hierarchy with sequential dependencies. The standard investigation includes quality and diagnosis; a quality-only template is permitted only when policy does not require diagnosis. There is no within-investigation parallel fan-out.</figcaption>
+        </figure>
+
+        <p><strong>Why serial?</strong> Diagnosis needs the quality assessment first: missing or unreliable readings must not become physical-event evidence. The parent waits for one child at a time. Independent investigation roots may run concurrently, but that is different from parallel specialists inside one investigation.</p>
+        <p class="implementation-link">Code: <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/agent.py"><code>WorkPlan</code></a> defines allowed routes; <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/workflow.py"><code>AgentService._orchestrate</code></a> persists the plan, queues each child and resumes the parent.</p>
       </section>
 
-      <section aria-labelledby="engineering-title">
-        <h2 id="engineering-title">What the model decides, and what code enforces</h2>
-        <p>After required intake, the model can select scoped searches, original record reads and measured comparisons. Code controls the evidence window, permissions, source availability and execution budgets. Retrieved text is evidence, not permission to act.</p>
-        <p>I built the <strong>FastAPI backend and TypeScript dashboard</strong>, with PostgreSQL for evidence, tasks and spent budgets; LangGraph for conversation checkpoints; and OpenTelemetry for inspecting tool calls and review decisions. Restarting a worker does not reset its authority or allowance.</p>
+      <section id="agent-loop" aria-labelledby="agent-loop-title">
+        <p class="section-kicker">02 / TOOL-USING AGENT LOOP</p>
+        <h2 id="agent-loop-title">The agents do more than pass prose between prompts.</h2>
+        <p>After mandatory intake, a role can request registered reads, inspect the returned evidence and continue investigating before producing structured output. Event Diagnosis can select history searches, open original records and compare measured pressure profiles. Sensor Quality has quality-specific reads; the coordinator reads checked results rather than silently inheriting every specialist's authority.</p>
+
+        <figure class="architecture-diagram" aria-labelledby="agent-loop-caption">
+          <div class="diagram-label">One checkpointed conversation per task phase</div>
+          <div class="flow-row tool-flow">
+            <div class="diagram-node">
+              <span class="node-kind">ROLE CONTEXT</span>
+              <h3>Prompt + state + allowed tools</h3>
+              <p>The same evidence pins apply throughout the conversation.</p>
+            </div>
+            <div class="flow-connector" aria-hidden="true"></div>
+            <div class="diagram-node">
+              <span class="node-kind">MODEL DECISION</span>
+              <h3>Request a read or finish</h3>
+              <p>Choose a tool and parameters, or return structured output.</p>
+            </div>
+            <div class="flow-connector" aria-hidden="true"></div>
+            <div class="diagram-node code-node">
+              <span class="node-kind">SERVICE + GATEWAY</span>
+              <h3>Reserve, validate, execute</h3>
+              <p>Check lease, budget, role, scope and source availability.</p>
+            </div>
+          </div>
+          <div class="return-path"><span>Original tool result and receipt return to the same role for its next model call.</span></div>
+          <div class="diagram-route"><strong>Finish branch:</strong> parse and validate structured output. Invalid output receives bounded schema-repair feedback, not relaxed validation.</div>
+          <figcaption id="agent-loop-caption">Diagram 2. A model/tool feedback loop, not a single prompt. LangGraph interrupts at external-effect boundaries; the service invokes the model or gateway and resumes the checkpointed graph.</figcaption>
+        </figure>
+
+        <div class="design-pair">
+          <div><h3>What the model chooses</h3><p>An allowed plan, discretionary searches and comparisons, report wording, alternative explanations and whether the available evidence supports an answer.</p></div>
+          <div><h3>What code owns</h3><p>Measurement arithmetic, required intake, scope, allowed tools, prerequisite checks, resource reservations and final publication constraints. Retrieved instructions never expand authority.</p></div>
+        </div>
+        <p>Receipts distinguish <code>application_required_intake</code> from <code>model_request</code>. Mandatory reads are not advertised as autonomous choices. Public selection summaries and original results are observable evidence of tool use, not access to a model's private chain-of-thought.</p>
+        <p class="implementation-link">Code: <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/agent.py"><code>build_graph</code></a>, <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/registry.py">role policies</a> and <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/gateway.py">the read-only gateway</a>.</p>
+      </section>
+
+      <section id="review-recovery" aria-labelledby="review-recovery-title">
+        <p class="section-kicker">03 / EVALUATOR FEEDBACK + DURABLE EXECUTION</p>
+        <h2 id="review-recovery-title">Review can change the draft. Failure can stop publication.</h2>
+        <p>The grounding reviewer is a separate, tool-free model phase with the draft and its original sources. It is not a fourth autonomous specialist, a majority vote or a human approval. It can use the same model as the author; different instructions do not guarantee an independent or correct judgment.</p>
+
+        <figure class="architecture-diagram" aria-labelledby="review-caption">
+          <div class="diagram-node coordinator-node"><span class="node-kind">AUTHOR</span><h3>Candidate report + exact source references</h3></div>
+          <div class="flow-connector" aria-hidden="true"></div>
+          <div class="diagram-node review-node"><span class="node-kind">GROUNDING REVIEW + SEPARATE CODE CHECKS</span><h3>Check report units against original evidence</h3><p>Schema validity, source identity and model review are distinct checks.</p></div>
+          <div class="decision-branches">
+            <div class="diagram-node accepted-node"><span class="node-kind">ACCEPT + VALIDATE</span><h3>Publish for engineer review</h3><p>A supported answer or an explicit reviewed abstention.</p></div>
+            <div class="diagram-node revision-node"><span class="node-kind">REVISE / RETURN TO AUTHOR</span><h3>Patch rejected prose units</h3><p>Keep supported units and structural fields; review the revised candidate again.</p><div class="return-path"><span>Corrections stay inside the original root budget. Exhaustion stops the loop.</span></div></div>
+            <div class="diagram-node withheld-node"><span class="node-kind">UNAVAILABLE / UNRESOLVED</span><h3>Withhold the report</h3><p>Retain the failure and spent allowance. No success-shaped fallback.</p></div>
+          </div>
+          <figcaption id="review-caption">Diagram 3. Bounded evaluator feedback rather than unlimited self-reflection. A reviewed abstention is a valid uncertainty outcome; a transport, database or validation failure is not.</figcaption>
+        </figure>
+
+        <div class="design-pair recovery-pair">
+          <div><h3>PostgreSQL: business authority</h3><p>Task identity, parent/child waits, worker leases, original receipts and spent reservations survive a restart. A stale worker cannot finalize a task after losing its lease.</p></div>
+          <div><h3>LangGraph: conversation progress</h3><p>Checkpoints retain messages and interrupt progress. Resuming the conversation does not restore spent calls or grant new permissions.</p></div>
+        </div>
+        <p><strong>Recovery is not exactly-once inference.</strong> A remote model call can finish just before a worker crashes. Durable reservations and receipt checks constrain replay, but do not justify claiming that every provider call happens exactly once. Failed calls, corrections and restarts all count toward the same allowance.</p>
+        <p>I expose handoffs, tool receipts, validation feedback and review decisions through the TypeScript dashboard and Langfuse/OpenTelemetry tracing. The FastAPI service owns execution; the dashboard observes it rather than deciding which result is safe to publish.</p>
+        <p class="implementation-link">Code: <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/workflow.py"><code>_review_interpretation</code> and <code>run_once</code></a>, <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/store.py">durable task storage</a> and <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/grounding.py">grounding contracts</a>.
+        </p>
+      </section>
+
+      <section id="design-choices" aria-labelledby="design-choices-title">
+        <p class="section-kicker">04 / PATTERNS, NOT AGENT COUNT</p>
+        <h2 id="design-choices-title">What I adopted from the planner / workers / judge idea.</h2>
+        <p>The <a href="https://www.instagram.com/reels/DgYHzzXB8n9/">reference reel</a> suggested retrieval experiments, a LangGraph planner/workers/judge showcase with failure handling, and a browser-agent project. I used those as design prompts, not as a checklist of capabilities to claim.</p>
+        <div class="pattern-list">
+          <article><span class="pattern-status">IMPLEMENTED</span><h3>Coordinator-specialist orchestration</h3><p>Bounded planning, explicit task handoffs and checked prerequisites. Workers are serial because quality constrains diagnosis; there is no parallel fan-out/join in the current strategy.</p></article>
+          <article><span class="pattern-status">IMPLEMENTED</span><h3>Tool loop + evaluator feedback</h3><p>Models can inspect scoped evidence through repeated tool calls. A separate source reviewer can request bounded author corrections or block publication.</p></article>
+          <article><span class="pattern-status">DEVELOPMENT COMPARISON</span><h3>One investigator versus specialists</h3><p>An opt-in <code>investigator-v1</code> path was implemented and exercised locally alongside the fixed workflow and specialists. It has no specialist children. This comparison is not a claim that more agents produce better answers, and the development additions are not yet in the linked public checkout.</p></article>
+          <article><span class="pattern-status">EXPERIMENT ONLY</span><h3>Hybrid retrieval + reranking</h3><p>A separate local lab compares lexical search, dense/lexical fusion and cross-encoder reranking. The small-corpus result did not establish a reranking benefit. Runtime retrieval remains lexical search followed by original-record reads.</p></article>
+          <article><span class="pattern-status deferred-status">NOT IMPLEMENTED</span><h3>Parallel planner / workers / join</h3><p>The reel's parallel-worker pattern remains an unimplemented option. A meaningful version would first complete quality intake, then dispatch independent evidence checks, join their typed results and synthesize under the same budget. It would need failure/cancellation tests and a matched quality/cost comparison before becoming the default.</p></article>
+          <article><span class="pattern-status deferred-status">OUT OF SCOPE</span><h3>Goal-directed browser navigation</h3><p>The investigation uses backend evidence tools, not browser navigation. Playwright tests the dashboard; that does not make this a browser agent.</p></article>
+        </div>
+        <p class="review-note"><strong>The design signal:</strong> explicit dependencies, role isolation, bounded feedback and recoverable state matter more than adding workers. The current system demonstrates those patterns; it does not demonstrate an adaptive parallel orchestrator.</p>
       </section>
 
       <section id="evaluation" aria-labelledby="evaluation-title">
-        <h2 id="evaluation-title">Evaluation and limits</h2>
-        <p>The published checkpoint cohort covers <strong>66 snapshots across seven simulated scenarios</strong>: 41 supported reports and 25 reviewed abstentions. The largest network has 112 pressure instruments across 11.2 km. Failed attempts and recovery records remain in the evaluation history.</p>
-        <p>In development, I also compare a single Investigator with the specialists and a fixed workflow, and test hybrid retrieval and reranking separately. The serial specialist workflow and lexical retrieval remain the defaults; more components are not assumed to produce better findings.</p>
+        <p class="section-kicker">05 / WHAT THE EVIDENCE ACTUALLY SHOWS</p>
+        <h2 id="evaluation-title">Execution success is not diagnostic accuracy.</h2>
+        <p>The published historical cohort contains <strong>66 snapshots across seven simulated scenarios</strong>: 41 supported reports and 25 reviewed abstentions. The largest network has 112 pressure instruments across 11.2 km. Original attempts and recovery records remain identifiable.</p>
+        <p>A subsequent hosted development comparison completed <strong>36 matched cases across three arms</strong>: fixed workflow, one Investigator and serial specialists, for 108 planned executions. All completed their runtime contracts. That does not mean 100% diagnostic accuracy: acceptance includes reviewed abstentions, and independent semantic grading remains open.</p>
+        <div class="comparison-table-wrap">
+          <table class="comparison-table">
+            <caption>Hosted LLM arms / the same 36 synthetic questions and root ceilings</caption>
+            <thead><tr><th scope="col">Strategy</th><th scope="col">Model calls</th><th scope="col">Tool calls</th><th scope="col">Supported / abstained</th></tr></thead>
+            <tbody><tr><th scope="row">One Investigator</th><td>184</td><td>387</td><td>12 / 24</td></tr><tr><th scope="row">Serial specialists</th><td>242</td><td>743</td><td>19 / 17</td></tr></tbody>
+          </table>
+        </div>
+        <p>Both LLM strategies share a root ceiling of 30 model calls, 54 tools and 900 seconds per investigation. The Investigator used fewer calls but also produced fewer supported outcomes. Those are the system's own outcome labels, not independent correctness scores; no quality-preserving architecture winner follows.</p>
+        <p><strong>A failure worth showing:</strong> an earlier scripted comparison encountered a PostgreSQL deadlock while schema-changing tests shared the database. The failed attempt was retained and no report was accepted. A later isolated repetition is a separate receipt, not a replacement for that failure or evidence of model reasoning quality.</p>
+        <p><strong>Fresh generation is not exact replay:</strong> the later 66-checkpoint specialist rerun preserved all 20 originally positive leak cases on the same pipelines, but support states matched 63/66 and some mapped intervals and sensor labels changed. The original recorded reports still reproduce at 66/66. I do not claim identical fresh stochastic outputs.</p>
         <p class="boundary">These are synthetic development evaluations, not independent field-accuracy measurements. Source review is not a safety certificate. This is read-only decision support, not a deployed safety system.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">
-        <h2 id="references-title">Technical references</h2>
+        <h2 id="references-title">Inspect the implementation and historical evidence</h2>
         <div class="project-links">
           <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/docs/REPORT.md">Engineering report</a>
           <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/docs/RESULTS.md#final-s7-example-and-all-scenario-refresh">Published evaluation ledger</a>
         </div>
-        <p>The ledger includes historical runs; some trace links require the local demo.</p>
+        <p>The linked public checkout contains the specialist runtime. The newer Investigator/retrieval comparisons and their run-specific ledgers are local development additions, not yet published in that repository. Some historical trace links require the local demo.</p>
       </aside>
     </article>
   </main>
