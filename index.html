@@ -153,8 +153,8 @@
           <h3 id="subsea-title">Subsea Lens</h3>
           <p class="project-tagline">Multi-agent investigation of marine sensor anomalies.</p>
           <p>I built Subsea Lens to extend my marine-sensor work from detecting anomalies to investigating them. Using subsea pipeline monitoring as the case study, it helps engineers distinguish possible leaks from sensor faults and operating changes.</p>
-          <p>I designed a LangGraph workflow in which three specialist agents check sensor quality, investigate possible causes and prepare an evidence-linked report. A separate review requests bounded corrections or withholds the report when checks fail.</p>
-          <p>I built the FastAPI backend, PostgreSQL evidence store and TypeScript dashboard, with checkpointed recovery and OpenTelemetry tracing. Published evaluations cover <strong>66 checkpoints across seven simulated scenarios</strong>, including simultaneous leaks and sensor faults. The largest test network has <strong>112 pressure instruments across 11.2 km</strong>; the records retain failures and cases where the system withheld a conclusion.</p>
+          <p>I designed a serial workflow in which three agent roles check sensor quality, investigate possible causes and prepare a source-linked report with map findings. Code controls the handoffs; a separate review requests bounded corrections or withholds the report when checks fail.</p>
+          <p>I built the FastAPI backend, PostgreSQL evidence store and TypeScript dashboard, with checkpointed recovery and OpenTelemetry tracing. I test the system with simulated leaks, sensor faults and operating changes. The largest test network has <strong>112 pressure instruments across 11.2 km</strong>.</p>
           <div class="tags" aria-label="Subsea Lens technologies"><span>Python</span><span>Multi-agent AI</span><span>Evidence grounding</span><span>Agent evaluation</span></div>
           <div class="project-links">
             <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
