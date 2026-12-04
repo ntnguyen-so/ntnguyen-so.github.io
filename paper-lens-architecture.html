@@ -23,9 +23,8 @@
       <header class="case-study-heading">
         <p class="eyebrow">AGENTIC RAG &amp; EVALUATION</p>
         <h1>Paper Lens</h1>
-        <p class="case-study-lead">Research answers that show their evidence and preserve their failures.</p>
-        <p>I built Paper Lens to make answers across approximately 1,000 AI and ML papers inspectable. A user can read the exact supporting quotations and open the original paper at the cited page.</p>
-        <p>This document explains how I bounded the agentic workflow, kept retrieval pragmatic, designed the service boundary and used held-out evaluation as a release gate rather than a marketing score.</p>
+        <p class="case-study-lead">Ask a research question. Inspect the answer, quotation and original paper in one view.</p>
+        <p>I built the corpus pipeline, retrieval stack, bounded agentic workflow, semantic review, browser application and service controls behind the product.</p>
         <p class="architecture-summary"><strong>Current status:</strong> public repository, runnable browser application, verified 997-paper corpus/release controls and tested local/service operations.</p>
       </header>
 
@@ -37,14 +36,21 @@
       </nav>
 
       <figure class="project-visual case-study-preview">
-        <div class="figure-image"><a class="preview-link" href="paper-lens-desktop.png" target="_blank" rel="noopener" aria-label="Open the Paper Lens application screenshot at full size"><img src="paper-lens-desktop.png" alt="Paper Lens showing a research question, grounded answer, exact quotations and source papers" loading="eager" decoding="async"></a></div>
-        <figcaption><span>Browser application · open image for full size</span><strong>Question, grounded answer and original evidence</strong></figcaption>
+        <div class="figure-image"><img src="paper-lens-product.png" alt="Paper Lens showing a cited answer and source evidence cards in the same view" loading="eager" decoding="async"></div>
+        <figcaption><span>Answer and evidence</span><strong>Citation IDs, supporting passages and source papers remain together</strong></figcaption>
       </figure>
+
+      <div class="case-study-at-glance" aria-label="Paper Lens at a glance">
+        <article><span>User job</span><p>Move from a focused research question to inspectable evidence without trusting a black-box summary.</p></article>
+        <article><span>Agentic boundary</span><p>The model can plan scoped searches and review an answer; code owns sources, budgets, stopping and abstention.</p></article>
+        <article><span>Operational proof</span><p>358 offline tests, 12 browser fixtures, 61 HTTPS checks and independent Windows/Linux CI.</p></article>
+        <article><span>Open boundary</span><p>Two frozen scientific-pair cohorts reached 9/20, below the semantic release gate.</p></article>
+      </div>
 
       <section id="workflow" aria-labelledby="workflow-title">
         <p class="section-kicker">01 / BOUNDED AGENTIC WORKFLOW</p>
         <h2 id="workflow-title">Let the model plan searches, not control the system.</h2>
-        <p>Simple questions go directly to retrieval. Harder questions can be decomposed into at most three source-scoped searches, with one deterministic corrective lookup when a selected comparison paper is missing. Code owns source identity, limits, stopping and validation.</p>
+        <p>Simple questions go directly to retrieval. Harder questions can use at most three source-scoped searches and one deterministic corrective lookup. Code owns source identity, limits, stopping and validation.</p>
 
         <figure class="architecture-diagram" aria-labelledby="workflow-caption">
           <div class="diagram-label">One request / fixed evidence and inference budgets</div>

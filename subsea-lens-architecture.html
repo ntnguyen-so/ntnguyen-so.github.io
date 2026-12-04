@@ -23,9 +23,8 @@
       <header class="case-study-heading">
         <p class="eyebrow">AGENT DESIGN &amp; ORCHESTRATION</p>
         <h1>Subsea Lens</h1>
-        <p class="case-study-lead">Three specialist roles. One evidence-bound investigation.</p>
-        <p>I built Subsea Lens to extend my marine-sensor work from detecting anomalies to investigating them. Using subsea pipeline monitoring as the case study, it helps engineers distinguish possible leaks from sensor faults and operating changes.</p>
-        <p>This document explains how the agents coordinate an investigation, use evidence tools, review their findings and recover progress across worker restarts.</p>
+        <p class="case-study-lead">From a pressure alert to a source-linked inspection priority.</p>
+        <p>I built the dashboard, backend, evidence tools and three-role workflow that help an engineer distinguish possible leaks from sensor faults and operating changes.</p>
         <p class="architecture-summary"><strong>Current status:</strong> public repository, runnable local product demo and production-oriented controls evaluated on simulated scenarios.</p>
       </header>
 
@@ -38,14 +37,21 @@
       </nav>
 
       <figure class="project-visual case-study-preview">
-        <div class="figure-image"><a class="preview-link" href="subsea-investigation-running.png" target="_blank" rel="noopener" aria-label="Open the Subsea Lens investigation screenshot at full size"><img src="subsea-investigation-running.png" alt="Subsea Lens investigation workspace showing the selected alert, evidence and specialist-agent progress" loading="eager" decoding="async"></a></div>
-        <figcaption><span>Investigation workspace · open image for full size</span><strong>One alert, its evidence and specialist progress</strong></figcaption>
+        <div class="figure-image"><img src="subsea-lens-product.png" alt="Subsea Lens showing an unresolved warning, pipeline map, pressure trend and active investigation status" loading="eager" decoding="async"></div>
+        <figcaption><span>Investigation workspace</span><strong>One alert, its pressure evidence and current investigation status</strong></figcaption>
       </figure>
+
+      <div class="case-study-at-glance" aria-label="Subsea Lens at a glance">
+        <article><span>User job</span><p>Decide what to inspect when a pressure change could be a leak, sensor fault or operating event.</p></article>
+        <article><span>Agent roles</span><p>Sensor Quality checks the data; Event Diagnosis compares causes; the coordinator prepares a reviewed report.</p></article>
+        <article><span>Control boundary</span><p>Code pins the evidence snapshot, runs handoffs, enforces budgets and withholds unsupported reports.</p></article>
+        <article><span>Evaluation</span><p>66 simulated checkpoints produced 41 supported reports and 25 reviewed abstentions; all 792 operational checks passed.</p></article>
+      </div>
 
       <section id="orchestration" aria-labelledby="orchestration-title">
         <p class="section-kicker">01 / COORDINATOR + SPECIALISTS</p>
         <h2 id="orchestration-title">Give each agent a clear job.</h2>
-        <p>I separated sensor quality, event diagnosis and response preparation so each role can focus on a different part of the investigation. Each has its own prompt, conversation state, evidence tools and task identity. Application code runs them in order; the Response Coordinator combines their checked findings into the report.</p>
+        <p>Sensor quality, event diagnosis and response preparation have separate roles, tools and task identities. Application code runs them in order; the coordinator combines checked findings into the report.</p>
 
         <figure class="architecture-diagram" aria-labelledby="orchestration-caption">
           <div class="diagram-label">Default strategy / specialists-v1</div>
