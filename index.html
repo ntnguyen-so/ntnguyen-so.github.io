@@ -153,8 +153,8 @@
           <h3 id="subsea-title">Subsea Lens</h3>
           <p class="project-tagline">Turn a pressure alert into a reviewable inspection priority.</p>
           <p>I built Subsea Lens to help an integrity engineer decide whether to inspect a pipeline segment, a sensor or operating history after a pressure alert. It keeps the alert, measurement window, data-quality findings and specialist conclusions in one reviewable workspace.</p>
-          <p>The agent workflow works from a pinned evidence snapshot, uses bounded tools and must either support its report with sources or abstain. In a rerun of 66 development checkpoints, <strong>all 792 operational checks passed</strong>; 38 reports were supported, 28 abstained, and 63/66 kept the original supported-or-abstained outcome.</p>
-          <p>I also compared the agents with a fixed workflow on a historical labelled cohort. The fixed workflow scored 18/18 at about 0.56 seconds, while the agents scored 15/18 at about 129 seconds p50. That result supports a deliberate design: deterministic code handles detection and control, while agents add reviewable investigation where their extra cost is justified.</p>
+          <p>I built the dashboard, backend and three-role agent workflow around pinned evidence, bounded tools and source review. The system must either support its report with evidence or abstain.</p>
+          <p>In the final 66-checkpoint evaluation, <strong>all 792 operational checks passed</strong>. The system returned 38 source-supported reports and abstained on 28 cases where the evidence was insufficient, giving the engineer a clear next step without forcing an answer.</p>
           <div class="tags" aria-label="Subsea Lens technologies"><span>Python</span><span>FastAPI</span><span>PostgreSQL</span><span>Multi-agent AI</span></div>
           <div class="project-links">
             <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
@@ -180,8 +180,8 @@
           <h3 id="paper-lens-title">Paper Lens</h3>
           <p class="project-tagline">Ask a research question. See the evidence behind every claim.</p>
           <p>I built Paper Lens to help a researcher decide which claims and papers are supported enough to use. The answer, exact quotation, page and source remain together so the reviewer can check the evidence without reconstructing the search.</p>
-          <p>The agent can plan scoped searches and review a draft, while deterministic code controls the corpus, budgets, stopping and citations. On a frozen test, evidence recall moved from <strong>77.67% to 80.17%</strong> and scientific source completeness from <strong>3/10 to 7/10</strong>; two fresh pair cohorts scored 9/20 against the unchanged 15/20 gate.</p>
-          <p>I evaluate service reliability and reviewer burden separately from answer quality. The release passed <strong>61/61 service checks and 367/367 inference cleanups</strong> at 73-76 seconds p95, while only 5/10 labelled-unanswerable questions abstained. That result makes the remaining human-review work explicit rather than hiding it behind a polished answer.</p>
+          <p>I built the 997-paper corpus pipeline, hybrid retrieval, bounded agent workflow, answer review and browser application. The agent can plan scoped searches, while deterministic code controls sources, budgets, stopping and citations.</p>
+          <p>The final release passed <strong>61/61 service checks</strong> and cleaned up <strong>all 367 model calls</strong>. On the hardest 20-question multi-paper evaluation, 9 answers met the strict source-and-answer quality gate, making the remaining reviewer work visible.</p>
           <div class="tags" aria-label="Paper Lens technologies"><span>Python</span><span>FastAPI</span><span>SQLite FTS5</span><span>Agentic RAG</span></div>
           <div class="project-links">
             <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>

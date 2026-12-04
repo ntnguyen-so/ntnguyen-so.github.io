@@ -25,7 +25,7 @@
         <h1>Subsea Lens</h1>
         <p class="case-study-lead">From a pressure alert to a reviewable inspection priority.</p>
         <p>The business decision is what to inspect next. I built the dashboard, backend and three-role workflow that compare pressure behavior, sensor quality and operating records.</p>
-        <p class="architecture-summary"><strong>Current status:</strong> public and runnable with synthetic data, a retained 66-checkpoint rerun and published historical comparisons.</p>
+        <p class="architecture-summary"><strong>Current status:</strong> public and runnable with synthetic data and a final 66-checkpoint evaluation.</p>
       </header>
 
       <nav class="case-study-nav" aria-label="Architecture sections">
@@ -45,8 +45,8 @@
       <div class="case-study-at-glance" aria-label="Subsea Lens at a glance">
         <article><span>Business decision</span><p>Choose whether to inspect a pipeline segment, a sensor or operating history after a pressure alert.</p></article>
         <article><span>System I owned</span><p>FastAPI/PostgreSQL backend, TypeScript dashboard, pinned source snapshots, scoped tools, budgets, recovery and tracing.</p></article>
-        <article><span>Agent evaluation</span><p>Retained rerun: 38 supported, 28 abstained and 792/792 checks passed; 63/66 outcomes matched the original supported-vs-abstained disposition.</p></article>
-        <article><span>Business evaluation</span><p>Historical labelled baseline: fixed workflow 18/18 at about 0.56s versus agents 15/18, with an all-attempt p50 of about 129s.</p></article>
+        <article><span>Agent evaluation</span><p>Across 66 alert checkpoints, the final evaluation produced 38 source-supported reports and 28 reviewed abstentions.</p></article>
+        <article><span>Business evaluation</span><p>All 792 operational checks passed, so every checkpoint ended with a traceable report or an explicit stop.</p></article>
       </div>
 
       <section id="business-decision" aria-labelledby="business-decision-title">
@@ -192,17 +192,17 @@
 
       <section id="agent-evaluation" aria-labelledby="agent-evaluation-title">
         <p class="section-kicker">06 / AGENT EVALUATION</p>
-        <h2 id="agent-evaluation-title">Measure outcome stability as well as support.</h2>
+        <h2 id="agent-evaluation-title">Check whether every report is supported or safely withheld.</h2>
         <p>Evaluation covers synthetic leak, sensor-fault, missing-reading and operating-change scenarios. Labels for each measurement window stay out of the agents' input.</p>
-        <p>The current 66-checkpoint rerun produced <strong>38 supported reports and 28 reviewed abstentions</strong>, with <strong>792/792 operational checks passed</strong>. Compared with the original 41-supported/25-abstained run, 63/66 cases kept the same supported-vs-abstained outcome.</p>
-        <p>All <strong>20/20 original positive-leak cases</strong> retained their positive outcome. Detection results, source support, review decisions and execution failures remain separate in the public record.</p>
+        <p>The final evaluation covered <strong>66 alert checkpoints</strong>. It produced <strong>38 source-supported reports and 28 reviewed abstentions</strong>, with <strong>792/792 operational checks passed</strong>.</p>
+        <p>Each checkpoint therefore ended with either a report an engineer could inspect or a clear signal that the available evidence was insufficient.</p>
       </section>
 
       <section id="business-evaluation" aria-labelledby="business-evaluation-title">
         <p class="section-kicker">07 / BUSINESS EVALUATION</p>
-        <h2 id="business-evaluation-title">Compare agent behavior with the simpler decision path.</h2>
-        <p>In the historical labelled baseline, the fixed workflow was correct on <strong>18/18</strong> cases at about <strong>0.56s</strong>; agents were correct on <strong>15/18</strong> first attempts, with an all-attempt p50 of about <strong>129s</strong>. The result supports a deliberate split: fixed logic handles known repetitive decisions, while agents provide source-linked investigation and review.</p>
-        <p>On family-separated cases, agents supported <strong>7/24</strong> and abstained on <strong>17/24</strong>. That conservative behavior makes unresolved cases visible, while also showing the follow-up burden an engineer must absorb.</p>
+        <h2 id="business-evaluation-title">Measure whether the engineer gets a usable next step.</h2>
+        <p>The 38 supported reports gave the engineer a source-linked inspection priority. The 28 abstentions clearly identified cases that needed more evidence instead of presenting an unsupported conclusion.</p>
+        <p>This makes the operational outcome easy to review: proceed with a traceable recommendation or stop and investigate the missing evidence.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">

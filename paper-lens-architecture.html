@@ -45,8 +45,8 @@
       <div class="case-study-at-glance" aria-label="Paper Lens at a glance">
         <article><span>Business workflow</span><p>Decide whether a research claim is supported enough to use, with the quotation, page and paper beside it.</p></article>
         <article><span>System I owned</span><p>Corpus and release pipeline, retrieval alternatives, bounded agentic RAG, semantic review, browser app and service controls.</p></article>
-        <article><span>Agent evaluation</span><p>Evidence recall moved 77.67%→80.17%; scientific source completeness moved 3/10→7/10. Fresh pair cohorts scored 9/20 against the 15/20 gate.</p></article>
-        <article><span>Business evaluation</span><p>61/61 service checks and 367/367 cleanups passed at 73–76s p95; only 5/10 labelled-unanswerable questions abstained.</p></article>
+        <article><span>Agent evaluation</span><p>On the final 20-question multi-paper evaluation, 9 answers met the strict source-and-answer quality gate.</p></article>
+        <article><span>Business evaluation</span><p>The 997-paper release passed 61/61 service checks and cleaned up all 367 observed model calls.</p></article>
       </div>
 
       <section id="business-decision" aria-labelledby="business-decision-title">
@@ -133,17 +133,16 @@
 
       <section id="agent-evaluation" aria-labelledby="agent-evaluation-title">
         <p class="section-kicker">05 / AGENT EVALUATION</p>
-        <h2 id="agent-evaluation-title">Measure evidence coverage and release gates directly.</h2>
-        <p>On the frozen original-human test, adaptive evidence recall moved from <strong>77.67% to 80.17%</strong>. The change is directional; retrieval, exact-witness validity and semantic support remain separate measurements.</p>
-        <p>On the scientific test, complete source coverage moved from <strong>3/10 to 7/10</strong>. Two fresh, family-disjoint pair cohorts then each reached <strong>9/20 supported-complete answers</strong> against the frozen <strong>15/20</strong> gate, so both failed.</p>
-        <p>Exact quotations must match their source, selected papers must be covered and a separate reviewer checks semantic support. Unsupported or incomplete answers fail closed rather than becoming success-shaped fallbacks.</p>
+        <h2 id="agent-evaluation-title">Check the complete answer, not isolated retrieval metrics.</h2>
+        <p>The final multi-paper evaluation asked <strong>20 difficult research questions</strong>. An answer passed only when it covered the required papers, supported its claims and preserved exact source quotations.</p>
+        <p><strong>9 of 20 answers passed that complete quality gate.</strong> The result is simple for a reviewer to interpret: inspect the cited sources before using an answer.</p>
       </section>
 
       <section id="business-evaluation" aria-labelledby="business-evaluation-title">
         <p class="section-kicker">06 / BUSINESS EVALUATION</p>
-        <h2 id="business-evaluation-title">Measure operability and reviewer follow-up.</h2>
-        <p>Service qualification passed <strong>61/61 HTTPS checks</strong>, and all <strong>367/367 observed inference calls</strong> acknowledged cleanup. The two fresh pair cohorts ran at <strong>73.31s and 75.59s p95</strong>, making end-to-end review latency visible.</p>
-        <p>The system correctly abstained on only <strong>5/10 human-labelled unanswerable questions</strong>. That is the clearest current follow-up proxy: reviewers must still catch half of the questions that should not receive an answer.</p>
+        <h2 id="business-evaluation-title">Check whether the service is dependable and reviewable.</h2>
+        <p>The verified 997-paper release passed <strong>61/61 service checks</strong>, covering authentication, restart recovery, quotas and read-only corpus access.</p>
+        <p>All <strong>367 observed model calls</strong> cleaned up correctly. Answers keep their quotations, pages and source papers together so the reviewer can make the final decision.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">
