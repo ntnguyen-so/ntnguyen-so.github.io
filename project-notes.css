@@ -9,6 +9,7 @@
 .case-study h2 { margin-bottom: .8rem; font-size: 1.4rem; letter-spacing: -.025em; }
 .architecture-summary { border-left: 3px solid var(--green); padding-left: 1rem; margin-top: 1.2rem; }
 .case-study-nav { display: flex; flex-wrap: wrap; gap: .7rem 1.5rem; padding-block: 1.1rem; border-bottom: 1px solid var(--line); font-size: .85rem; }
+.case-study-preview { margin-top: 1.5rem; }
 .case-study .section-kicker { color: var(--green); font-size: .7rem; font-weight: 700; letter-spacing: .08em; margin-bottom: .7rem; }
 .architecture-diagram { margin-block: 1.5rem; padding: 1.4rem; border: 1px solid #cdd8cf; border-radius: 12px; background: #edf1ea; }
 .diagram-label, .lane-label { color: var(--green); font-size: .75rem; font-weight: 600; margin-bottom: .9rem; }

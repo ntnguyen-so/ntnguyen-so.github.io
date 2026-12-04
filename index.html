@@ -162,8 +162,17 @@
           </div>
           <p class="boundary">This is a demonstration using simulated data, not a deployed safety system. Engineers must review its findings before taking action.</p>
         </div>
-        <figure class="project-visual">
-          <div class="figure-image"><img src="https://raw.githubusercontent.com/ntnguyen-so/subsea-integrity-copilot/main/docs/assets/brief-agent-assisted.png" alt="Subsea Lens dashboard highlighting a suspected leak, a suggested inspection area, and separate sensor problems" loading="lazy" decoding="async"></div>
+        <figure class="project-visual workflow-card workflow-card-subsea">
+          <div class="workflow-canvas">
+            <div class="workflow-status"><span class="workflow-status-dot"></span>PINNED INVESTIGATION</div>
+            <ol class="workflow-steps">
+              <li class="workflow-step" style="--step: 0"><span class="workflow-step-number">01</span><div><strong>Sensor snapshot</strong><small>Fixed time and evidence scope</small></div></li>
+              <li class="workflow-step" style="--step: 1"><span class="workflow-step-number">02</span><div><strong>Quality specialist</strong><small>Gaps, conflicts and suspect readings</small></div></li>
+              <li class="workflow-step" style="--step: 2"><span class="workflow-step-number">03</span><div><strong>Event diagnosis</strong><small>Compare leaks, faults and operating changes</small></div></li>
+              <li class="workflow-step" style="--step: 3"><span class="workflow-step-number">04</span><div><strong>Grounding review</strong><small>Accept, revise or withhold the report</small></div></li>
+            </ol>
+            <div class="workflow-outcome"><span>ENGINEER DECISION</span><strong>Source-linked findings</strong></div>
+          </div>
           <figcaption><span>Simulated pipeline investigation</span><strong>112 pressure instruments</strong></figcaption>
         </figure>
       </article>
@@ -178,12 +187,22 @@
           <p>The project compares BM25, dense, hybrid and reranked retrieval and records development selection separately from held-out evaluation. Adaptive answering improved evidence recall on the original-human test set from <strong>77.67% to 80.17%</strong>. Fresh multi-paper qualification cohorts exposed a harder limit: both reached only <strong>9/20 supported-complete answers</strong>, so I preserved the failures and did not claim production qualification.</p>
           <div class="tags"><span>Python</span><span>Agentic RAG</span><span>Hybrid retrieval</span><span>Evaluation</span></div>
           <div class="project-links">
+            <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>
             <a href="paper-lens-architecture.html">Architecture &amp; evaluation</a>
           </div>
           <p class="boundary">This is an evaluated research system, not a production-qualified scientific assistant. Users should inspect the cited paper before relying on an answer.</p>
         </div>
-        <figure class="project-visual">
-          <div class="figure-image"><img src="paper-lens-rerank-desktop.png" alt="Paper Lens showing a research answer with hybrid retrieval and reranking selected" loading="lazy" decoding="async"></div>
+        <figure class="project-visual workflow-card workflow-card-paper">
+          <div class="workflow-canvas">
+            <div class="workflow-status"><span class="workflow-status-dot"></span>BOUNDED AGENTIC RAG</div>
+            <ol class="workflow-steps">
+              <li class="workflow-step" style="--step: 0"><span class="workflow-step-number">01</span><div><strong>Research question</strong><small>Selected papers and source previews</small></div></li>
+              <li class="workflow-step" style="--step: 1"><span class="workflow-step-number">02</span><div><strong>Scoped retrieval</strong><small>Direct search or bounded decomposition</small></div></li>
+              <li class="workflow-step" style="--step: 2"><span class="workflow-step-number">03</span><div><strong>Evidence gate</strong><small>Required sources and exact quotations</small></div></li>
+              <li class="workflow-step" style="--step: 3"><span class="workflow-step-number">04</span><div><strong>Semantic review</strong><small>Answer from evidence or abstain</small></div></li>
+            </ol>
+            <div class="workflow-outcome"><span>INSPECTABLE OUTPUT</span><strong>Answer + cited passages</strong></div>
+          </div>
           <figcaption><span>Inspectable research answers</span><strong>Exact source quotations</strong></figcaption>
         </figure>
       </article>

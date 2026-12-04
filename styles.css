@@ -85,6 +85,25 @@ h1 span { color: var(--accent); }
 .project-visual { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: white; }
 .figure-image { display: flex; align-items: center; justify-content: center; min-height: 260px; padding: 1.25rem; }
 .figure-image img { max-height: 330px; object-fit: contain; }
+.workflow-card { --flow-accent: #1d6b5b; --flow-soft: #dcebe3; background: #f7faf6; }
+.workflow-card-subsea { --flow-accent: #176f78; --flow-soft: #d8eceb; }
+.workflow-card-paper { --flow-accent: #6b5921; --flow-soft: #f1e8c9; }
+.workflow-canvas { position: relative; min-height: 420px; padding: 1.5rem; overflow: hidden; background: radial-gradient(circle at 85% 12%, var(--flow-soft), transparent 34%), linear-gradient(145deg, #f8faf5, #eef2ea); }
+.workflow-canvas::before { content: ""; position: absolute; inset: 0; opacity: .35; background-image: linear-gradient(rgba(23, 88, 75, .08) 1px, transparent 1px), linear-gradient(90deg, rgba(23, 88, 75, .08) 1px, transparent 1px); background-size: 24px 24px; }
+.workflow-status, .workflow-steps, .workflow-outcome { position: relative; z-index: 1; }
+.workflow-status { display: flex; align-items: center; gap: .55rem; color: var(--flow-accent); font-size: .66rem; font-weight: 800; letter-spacing: .12em; }
+.workflow-status-dot { width: .55rem; height: .55rem; border: 2px solid var(--flow-accent); border-radius: 50%; background: #fff; animation: workflow-status-pulse 2.4s ease-out infinite; }
+.workflow-steps { display: grid; gap: .65rem; list-style: none; margin: 1.25rem 0 0; padding: 0 0 0 1.55rem; }
+.workflow-steps::before { content: ""; position: absolute; top: .7rem; bottom: .7rem; left: .5rem; width: 2px; background: color-mix(in srgb, var(--flow-accent) 35%, transparent); }
+.workflow-steps::after { content: ""; position: absolute; top: .65rem; left: .25rem; width: .55rem; height: .55rem; border-radius: 50%; background: var(--flow-accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--flow-accent) 14%, transparent); animation: workflow-trace 7.2s ease-in-out infinite; }
+.workflow-step { display: grid; grid-template-columns: 2.1rem 1fr; gap: .75rem; align-items: center; min-height: 62px; padding: .7rem .8rem; border: 1px solid color-mix(in srgb, var(--flow-accent) 22%, #d7ded6); border-radius: 8px; background: rgba(255, 255, 252, .88); box-shadow: 0 8px 20px rgba(28, 54, 46, .04); animation: workflow-step-focus 7.2s ease-in-out infinite; animation-delay: calc(var(--step) * 1.35s); }
+.workflow-step-number { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--flow-soft); color: var(--flow-accent); font-size: .65rem; font-weight: 800; }
+.workflow-step strong, .workflow-step small { display: block; }
+.workflow-step strong { font-size: .9rem; letter-spacing: -.01em; }
+.workflow-step small { margin-top: .18rem; color: var(--muted); font-size: .72rem; line-height: 1.45; }
+.workflow-outcome { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .85rem; padding: .8rem .9rem; border-left: 3px solid var(--flow-accent); background: #fff8df; }
+.workflow-outcome span { color: var(--flow-accent); font-size: .62rem; font-weight: 800; letter-spacing: .08em; }
+.workflow-outcome strong { text-align: right; font-size: .8rem; }
 figcaption { display: flex; flex-wrap: wrap; gap: .4rem 1rem; justify-content: space-between; padding: 1rem 1.25rem; background: #edf0e8; font-size: .75rem; border-top: 1px solid var(--line); }
 figcaption span { color: var(--muted); }
 .boundary { font-size: .76rem; color: #59665e; border-left: 2px solid #baa25e; padding-left: .8rem; margin-top: 1.2rem; }
@@ -147,6 +166,9 @@ figcaption span { color: var(--muted); }
   .project h3 { font-size: 2rem; }
   .figure-image { min-height: 180px; padding: 1rem; }
   .figure-image img { max-height: 280px; }
+  .workflow-canvas { min-height: 0; padding: 1.1rem; }
+  .workflow-outcome { align-items: flex-start; flex-direction: column; }
+  .workflow-outcome strong { text-align: left; }
   .principles { gap: 2rem; }
   .approach-section { padding-block: 3rem; }
   .about-grid { gap: 2rem; }
@@ -157,4 +179,20 @@ figcaption span { color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .workflow-status-dot, .workflow-steps::after, .workflow-step { animation: none; }
+}
+
+@keyframes workflow-status-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--flow-accent) 30%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 8px transparent; }
+}
+
+@keyframes workflow-trace {
+  0%, 8% { top: .65rem; }
+  92%, 100% { top: calc(100% - 1.2rem); }
+}
+
+@keyframes workflow-step-focus {
+  0%, 18%, 100% { border-color: color-mix(in srgb, var(--flow-accent) 22%, #d7ded6); transform: translateX(0); }
+  8% { border-color: var(--flow-accent); box-shadow: 0 10px 24px color-mix(in srgb, var(--flow-accent) 15%, transparent); transform: translateX(3px); }
 }
