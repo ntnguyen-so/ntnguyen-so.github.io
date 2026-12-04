@@ -154,7 +154,7 @@
           <p class="project-tagline">Turn a pressure alert into a reviewable inspection priority.</p>
           <p>I built Subsea Lens to help an integrity engineer decide whether to inspect a pipeline segment, a sensor or operating history after a pressure alert. It keeps the alert, measurement window, data-quality findings and specialist conclusions in one reviewable workspace.</p>
           <p>I built the dashboard, backend and three-role agent workflow around pinned evidence, bounded tools and source review. The system must either support its report with evidence or abstain.</p>
-          <p>In the final 66-checkpoint evaluation, <strong>all 792 operational checks passed</strong>. The system returned 38 source-supported reports and abstained on 28 cases where the evidence was insufficient, giving the engineer a clear next step without forcing an answer.</p>
+          <p>Across 66 test alerts, the system gave a source-supported inspection recommendation in 38 cases and explicitly said there was not enough evidence in 28. Every run passed its evidence, isolation, recovery and traceability checks.</p>
           <div class="tags" aria-label="Subsea Lens technologies"><span>Python</span><span>FastAPI</span><span>PostgreSQL</span><span>Multi-agent AI</span></div>
           <div class="project-links">
             <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
@@ -181,7 +181,7 @@
           <p class="project-tagline">Ask a research question. See the evidence behind every claim.</p>
           <p>I built Paper Lens to help a researcher decide which claims and papers are supported enough to use. The answer, exact quotation, page and source remain together so the reviewer can check the evidence without reconstructing the search.</p>
           <p>I built the 997-paper corpus pipeline, hybrid retrieval, bounded agent workflow, answer review and browser application. The agent can plan scoped searches, while deterministic code controls sources, budgets, stopping and citations.</p>
-          <p>The final release passed <strong>61/61 service checks</strong> and cleaned up <strong>all 367 model calls</strong>. On the hardest 20-question multi-paper evaluation, 9 answers met the strict source-and-answer quality gate, making the remaining reviewer work visible.</p>
+          <p>On 20 difficult questions that required comparing multiple papers, 9 answers met the full bar for complete sources, supported claims and exact quotations. The service passed its deployment checks, but the result makes the product's role clear: speed up evidence review while the researcher makes the final call.</p>
           <div class="tags" aria-label="Paper Lens technologies"><span>Python</span><span>FastAPI</span><span>SQLite FTS5</span><span>Agentic RAG</span></div>
           <div class="project-links">
             <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>

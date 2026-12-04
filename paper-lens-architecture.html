@@ -45,8 +45,8 @@
       <div class="case-study-at-glance" aria-label="Paper Lens at a glance">
         <article><span>Business workflow</span><p>Decide whether a research claim is supported enough to use, with the quotation, page and paper beside it.</p></article>
         <article><span>System I owned</span><p>Corpus and release pipeline, retrieval alternatives, bounded agentic RAG, semantic review, browser app and service controls.</p></article>
-        <article><span>Agent evaluation</span><p>On the final 20-question multi-paper evaluation, 9 answers met the strict source-and-answer quality gate.</p></article>
-        <article><span>Business evaluation</span><p>The 997-paper release passed 61/61 service checks and cleaned up all 367 observed model calls.</p></article>
+        <article><span>Agent evaluation</span><p>On 20 difficult multi-paper questions, 9 answers had complete sources, supported claims and exact quotations.</p></article>
+        <article><span>Business evaluation</span><p>The service passed its deployment checks; researchers can inspect every answer against the original papers.</p></article>
       </div>
 
       <section id="business-decision" aria-labelledby="business-decision-title">
@@ -100,13 +100,13 @@
       <section id="retrieval" aria-labelledby="retrieval-title">
         <p class="section-kicker">03 / PRAGMATIC RETRIEVAL</p>
         <h2 id="retrieval-title">Measure each retrieval stage before keeping it.</h2>
-        <p>I implemented BM25, dense, hybrid and reranked search as explicit alternatives. Development evaluation measures human evidence recall and complete source coverage rather than assuming that a more complex pipeline must be better.</p>
+        <p>I implemented BM25, dense, hybrid and reranked search as explicit alternatives. I compared them with two practical questions: did the search find the expected evidence, and did it include every paper needed for the comparison?</p>
         <p>Lexical search uses SQLite FTS5; semantic search uses pinned local embeddings and exact cosine similarity. With approximately 58,000 passages, the corpus fits comfortably in one process. A distributed vector database would add operational complexity without solving a measured bottleneck.</p>
 
         <div class="comparison-table-wrap">
           <table class="comparison-table">
             <caption>Original-human development retrieval comparison across 50 cases.</caption>
-            <thead><tr><th>Method</th><th>Evidence recall</th><th>Complete comparison sources</th></tr></thead>
+            <thead><tr><th>Method</th><th>Expected evidence found</th><th>Questions with all required papers</th></tr></thead>
             <tbody>
               <tr><td>BM25</td><td>75.62%</td><td>17/20</td></tr>
               <tr><td>Dense</td><td>83.46%</td><td>20/20</td></tr>
@@ -123,7 +123,7 @@
         <h2 id="operations-title">Treat the corpus and the provider as production dependencies.</h2>
         <p>Immutable releases bind the paper corpus, extraction reports and encoder identity. A request pins one release, activation is atomic and previous citations remain resolvable after rollback. Extraction warnings travel with the evidence instead of disappearing behind a successful answer.</p>
         <p>The local demo uses loopback access and the owner's authenticated inference client. A separate service mode adds HTTPS enforcement, authentication, CSRF protection, bounded admission, persistent quotas and sanitized metrics. Provider failures and spent inference calls remain visible.</p>
-        <p>The verified release also passed 358 offline tests and 12 browser fixtures before the service qualification.</p>
+        <p>The verified release also passed offline, browser and service checks before publication.</p>
         <div class="pattern-list">
           <article><h3>Keep indexing outside the request path</h3><p>Acquisition, PDF parsing, OCR, table qualification and embedding construction complete before a release can serve traffic.</p></article>
           <article><h3>Fail closed on unsupported evidence</h3><p>Missing selected papers, altered quotations and unsupported claims produce an abstention or error, not a success-shaped fallback.</p></article>
@@ -135,14 +135,14 @@
         <p class="section-kicker">05 / AGENT EVALUATION</p>
         <h2 id="agent-evaluation-title">Check the complete answer, not isolated retrieval metrics.</h2>
         <p>The final multi-paper evaluation asked <strong>20 difficult research questions</strong>. An answer passed only when it covered the required papers, supported its claims and preserved exact source quotations.</p>
-        <p><strong>9 of 20 answers passed that complete quality gate.</strong> The result is simple for a reviewer to interpret: inspect the cited sources before using an answer.</p>
+        <p><strong>9 of 20 answers met that complete bar.</strong> For a researcher, the meaning is simple: Paper Lens accelerates evidence review, while the cited papers remain the basis for the final decision.</p>
       </section>
 
       <section id="business-evaluation" aria-labelledby="business-evaluation-title">
         <p class="section-kicker">06 / BUSINESS EVALUATION</p>
         <h2 id="business-evaluation-title">Check whether the service is dependable and reviewable.</h2>
-        <p>The verified 997-paper release passed <strong>61/61 service checks</strong>, covering authentication, restart recovery, quotas and read-only corpus access.</p>
-        <p>All <strong>367 observed model calls</strong> cleaned up correctly. Answers keep their quotations, pages and source papers together so the reviewer can make the final decision.</p>
+        <p>The verified 997-paper release passed its service checks for authentication, restart recovery, quotas and read-only corpus access.</p>
+        <p>Model sessions cleaned up correctly, and answers keep their quotations, pages and source papers together so the reviewer can make the final decision.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">

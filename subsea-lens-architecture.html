@@ -45,8 +45,8 @@
       <div class="case-study-at-glance" aria-label="Subsea Lens at a glance">
         <article><span>Business decision</span><p>Choose whether to inspect a pipeline segment, a sensor or operating history after a pressure alert.</p></article>
         <article><span>System I owned</span><p>FastAPI/PostgreSQL backend, TypeScript dashboard, pinned source snapshots, scoped tools, budgets, recovery and tracing.</p></article>
-        <article><span>Agent evaluation</span><p>Across 66 alert checkpoints, the final evaluation produced 38 source-supported reports and 28 reviewed abstentions.</p></article>
-        <article><span>Business evaluation</span><p>All 792 operational checks passed, so every checkpoint ended with a traceable report or an explicit stop.</p></article>
+        <article><span>Agent evaluation</span><p>Across 66 test alerts, 38 produced a supported inspection recommendation and 28 stopped because the evidence was insufficient.</p></article>
+        <article><span>Business evaluation</span><p>Every test ended with a reviewable next step or a clear request for more evidence.</p></article>
       </div>
 
       <section id="business-decision" aria-labelledby="business-decision-title">
@@ -194,15 +194,15 @@
         <p class="section-kicker">06 / AGENT EVALUATION</p>
         <h2 id="agent-evaluation-title">Check whether every report is supported or safely withheld.</h2>
         <p>Evaluation covers synthetic leak, sensor-fault, missing-reading and operating-change scenarios. Labels for each measurement window stay out of the agents' input.</p>
-        <p>The final evaluation covered <strong>66 alert checkpoints</strong>. It produced <strong>38 source-supported reports and 28 reviewed abstentions</strong>, with <strong>792/792 operational checks passed</strong>.</p>
-        <p>Each checkpoint therefore ended with either a report an engineer could inspect or a clear signal that the available evidence was insufficient.</p>
+        <p>The final evaluation covered <strong>66 test alerts</strong>. In 38 cases, the system produced a source-supported inspection recommendation. In the other 28, it clearly reported that the available evidence was insufficient.</p>
+        <p>Every test also passed the checks for evidence use, execution limits, recovery, data isolation and traceability.</p>
       </section>
 
       <section id="business-evaluation" aria-labelledby="business-evaluation-title">
         <p class="section-kicker">07 / BUSINESS EVALUATION</p>
         <h2 id="business-evaluation-title">Measure whether the engineer gets a usable next step.</h2>
-        <p>The 38 supported reports gave the engineer a source-linked inspection priority. The 28 abstentions clearly identified cases that needed more evidence instead of presenting an unsupported conclusion.</p>
-        <p>This makes the operational outcome easy to review: proceed with a traceable recommendation or stop and investigate the missing evidence.</p>
+        <p>The result is directly useful to an engineer: proceed with a traceable inspection recommendation, or stop and investigate what evidence is missing.</p>
+        <p>The evaluation measures whether the workflow produces that usable decision—not whether an internal component merely completed successfully.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">
