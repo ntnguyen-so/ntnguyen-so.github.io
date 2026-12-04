@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper Lens | Agentic RAG &amp; Evaluation | Ngoc Thanh Nguyen</title>
+  <meta name="description" content="Inside Paper Lens: bounded agentic retrieval, inspectable source quotations, pragmatic search architecture and honest held-out evaluation.">
+  <meta name="theme-color" content="#132b2b">
+  <link rel="canonical" href="https://ngocthanhnguyen.me/paper-lens-architecture.html">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="project-notes.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="container navigation" aria-label="Main navigation">
+      <a class="brand" href="index.html"><span class="monogram">NT</span> Ngoc Thanh Nguyen<span class="brand-degree">, PhD</span></a>
+      <div class="nav-links"><a href="index.html#projects">All projects</a><a href="https://github.com/ntnguyen-so">GitHub</a></div>
+    </nav>
+  </header>
+  <main class="container case-study" id="main">
+    <article>
+      <header class="case-study-heading">
+        <p class="eyebrow">AGENTIC RAG &amp; EVALUATION</p>
+        <h1>Paper Lens</h1>
+        <p class="case-study-lead">Research answers that show their evidence and preserve their failures.</p>
+        <p>I built Paper Lens to make answers across approximately 1,000 AI and ML papers inspectable. A user can read the exact supporting quotations and open the original paper at the cited page.</p>
+        <p>This document explains how I bounded the agentic workflow, kept retrieval pragmatic, designed the service boundary and used held-out evaluation as a release gate rather than a marketing score.</p>
+      </header>
+
+      <nav class="case-study-nav" aria-label="Architecture sections">
+        <a href="#workflow">Workflow</a>
+        <a href="#retrieval">Retrieval</a>
+        <a href="#operations">Operations</a>
+        <a href="#evaluation">Evaluation</a>
+      </nav>
+
+      <section id="workflow" aria-labelledby="workflow-title">
+        <p class="section-kicker">01 / BOUNDED AGENTIC WORKFLOW</p>
+        <h2 id="workflow-title">Let the model plan searches, not control the system.</h2>
+        <p>Simple questions go directly to retrieval. Harder questions can be decomposed into at most three source-scoped searches, with one deterministic corrective lookup when a selected comparison paper is missing. Code owns source identity, limits, stopping and validation.</p>
+
+        <figure class="architecture-diagram" aria-labelledby="workflow-caption">
+          <div class="diagram-label">One request / fixed evidence and inference budgets</div>
+          <div class="flow-row">
+            <div class="diagram-node code-node">
+              <span class="node-kind">ROUTE</span>
+              <h3>Direct or planned retrieval</h3>
+              <p>Use selected-paper previews to create bounded search intents only when the question needs them.</p>
+            </div>
+            <div class="flow-connector" aria-hidden="true"></div>
+            <div class="diagram-node">
+              <span class="node-kind">RETRIEVE + GATE</span>
+              <h3>Select qualified evidence</h3>
+              <p>Search each intent, preserve source identity and stop when required papers are not covered.</p>
+            </div>
+            <div class="flow-connector" aria-hidden="true"></div>
+            <div class="diagram-node coordinator-node">
+              <span class="node-kind">ANSWER OR ABSTAIN</span>
+              <h3>Draft from exact quotations</h3>
+              <p>Every supported claim carries witness text that deterministic validation can match to the source.</p>
+            </div>
+          </div>
+          <div class="flow-connector" aria-hidden="true"></div>
+          <div class="diagram-node review-node">
+            <span class="node-kind">SEPARATE REVIEW</span>
+            <h3>Check semantic support before returning the answer</h3>
+            <p>The reviewer rejects adjacent facts, incomplete lists and claims that change the requested relation or semantic type.</p>
+          </div>
+          <figcaption id="workflow-caption">Diagram 1. The model can plan scoped searches and review an answer; deterministic code controls the workflow boundary.</figcaption>
+        </figure>
+
+        <div class="design-pair">
+          <div><h3>Agentic where judgment helps</h3><p>The model interprets a complex question, proposes scoped searches and assesses whether the final claims are supported.</p></div>
+          <div><h3>Deterministic where reliability matters</h3><p>Code enforces the call ceiling, deadline, source scope, evidence budget, citation matching and explicit abstention path.</p></div>
+        </div>
+      </section>
+
+      <section id="retrieval" aria-labelledby="retrieval-title">
+        <p class="section-kicker">02 / PRAGMATIC RETRIEVAL</p>
+        <h2 id="retrieval-title">Measure each retrieval stage before keeping it.</h2>
+        <p>I implemented BM25, dense, hybrid and reranked search as explicit alternatives. Development evaluation measures human evidence recall and complete source coverage rather than assuming that a more complex pipeline must be better.</p>
+        <p>Lexical search uses SQLite FTS5; semantic search uses pinned local embeddings and exact cosine similarity. With approximately 58,000 passages, the corpus fits comfortably in one process. A distributed vector database would add operational complexity without solving a measured bottleneck.</p>
+
+        <div class="comparison-table-wrap">
+          <table class="comparison-table">
+            <caption>Original-human development retrieval comparison across 50 cases.</caption>
+            <thead><tr><th>Method</th><th>Evidence recall</th><th>Complete comparison sources</th></tr></thead>
+            <tbody>
+              <tr><td>BM25</td><td>75.62%</td><td>17/20</td></tr>
+              <tr><td>Dense</td><td>83.46%</td><td>20/20</td></tr>
+              <tr><td>Hybrid</td><td>82.28%</td><td>19/20</td></tr>
+              <tr><td>Rerank</td><td>83.04%</td><td>19/20</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="review-note">The system keeps retrieval methods comparable and records why a configuration was selected. Extra stages have to earn their latency through measured multi-paper evidence coverage.</p>
+      </section>
+
+      <section id="operations" aria-labelledby="operations-title">
+        <p class="section-kicker">03 / SERVICE &amp; RELEASE BOUNDARY</p>
+        <h2 id="operations-title">Treat the corpus and the provider as production dependencies.</h2>
+        <p>Immutable releases bind the paper corpus, extraction reports and encoder identity. A request pins one release, activation is atomic and previous citations remain resolvable after rollback. Extraction warnings travel with the evidence instead of disappearing behind a successful answer.</p>
+        <p>The local demo uses loopback access and the owner's authenticated inference client. A separate service mode adds HTTPS enforcement, authentication, CSRF protection, bounded admission, persistent quotas and sanitized metrics. Provider failures and spent inference calls remain visible.</p>
+        <div class="pattern-list">
+          <article><h3>Keep indexing outside the request path</h3><p>Acquisition, PDF parsing, OCR, table qualification and embedding construction complete before a release can serve traffic.</p></article>
+          <article><h3>Fail closed on unsupported evidence</h3><p>Missing selected papers, altered quotations and unsupported claims produce an abstention or error, not a success-shaped fallback.</p></article>
+          <article><h3>Separate service readiness from answer quality</h3><p>Authentication, quotas, restart persistence and container checks cannot substitute for semantic evaluation.</p></article>
+        </div>
+      </section>
+
+      <section id="evaluation" aria-labelledby="evaluation-title">
+        <p class="section-kicker">04 / HONEST QUALIFICATION</p>
+        <h2 id="evaluation-title">A failed gate is still a useful result.</h2>
+        <p>On the frozen original-human test, adaptive answering improved evidence recall from <strong>77.67% to 80.17%</strong> and token F1 from <strong>0.3497 to 0.3715</strong>. The confidence intervals for answer quality still include zero, so I treat the result as directional rather than conclusive.</p>
+        <p>The harder release gate uses fresh, family-disjoint scientific pairs. Two independently prepared held-out cohorts each reached only <strong>9/20 supported-complete answers</strong>, below the required 15/20. I kept the threshold, preserved both failures and left the main held-out untouched once pair qualification had already blocked the release.</p>
+        <p class="boundary">Paper Lens is an evaluated research system, not a production-qualified scientific assistant. Users should inspect the cited paper before relying on an answer.</p>
+      </section>
+
+      <aside class="technical-references" aria-labelledby="references-title">
+        <h2 id="references-title">Project status</h2>
+        <p>The source repository is not currently public. This page presents the architecture, measured results and release limitation without exposing private project files.</p>
+      </aside>
+    </article>
+  </main>
+  <footer class="container site-footer">
+    <p>Ngoc Thanh Nguyen, PhD</p><a href="index.html#paper-lens">Back to the project</a>
+  </footer>
+</body>
+</html>

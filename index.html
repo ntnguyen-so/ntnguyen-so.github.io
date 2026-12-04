@@ -104,7 +104,7 @@
     <section class="section container" id="projects" aria-labelledby="projects-title">
       <div class="section-heading">
         <div><p class="eyebrow">SELECTED PROJECTS</p><h2 id="projects-title">A closer look at my work.</h2></div>
-        <p>These projects span marine anomaly detection and evidence-grounded AI investigation. Explore the research, public code and evaluation evidence. Browse all my publications on <a href="https://scholar.google.com/citations?user=yYJKmZEAAAAJ&amp;hl=en">Google Scholar</a>.</p>
+        <p>These projects span marine anomaly detection, evidence-grounded AI investigation and research search. Explore the research, public code and evaluation evidence. Browse all my publications on <a href="https://scholar.google.com/citations?user=yYJKmZEAAAAJ&amp;hl=en">Google Scholar</a>.</p>
       </div>
 
       <article class="project" id="adapad" aria-labelledby="adapad-title">
@@ -165,6 +165,26 @@
         <figure class="project-visual">
           <div class="figure-image"><img src="https://raw.githubusercontent.com/ntnguyen-so/subsea-integrity-copilot/main/docs/assets/brief-agent-assisted.png" alt="Subsea Lens dashboard highlighting a suspected leak, a suggested inspection area, and separate sensor problems" loading="lazy" decoding="async"></div>
           <figcaption><span>Simulated pipeline investigation</span><strong>112 pressure instruments</strong></figcaption>
+        </figure>
+      </article>
+
+      <article class="project" id="paper-lens" aria-labelledby="paper-lens-title">
+        <div class="project-content">
+          <p class="project-index">04 / AI ENGINEERING PROJECT</p>
+          <h3 id="paper-lens-title">Paper Lens</h3>
+          <p class="project-tagline">Evidence-grounded answers across approximately 1,000 AI and ML papers.</p>
+          <p>I built Paper Lens to make research answers inspectable. Users can ask a question, read the exact supporting quotations and open the original paper at the cited page instead of treating a generated answer as the evidence.</p>
+          <p>I designed a bounded agentic RAG workflow: simple questions go directly to retrieval, while harder questions can be decomposed into at most three source-scoped searches. Deterministic code controls retrieval, source identity, correction and stopping; a separate model reviews the final answer, which must answer from qualified evidence or abstain.</p>
+          <p>The project compares BM25, dense, hybrid and reranked retrieval and records development selection separately from held-out evaluation. Adaptive answering improved evidence recall on the original-human test set from <strong>77.67% to 80.17%</strong>. Fresh multi-paper qualification cohorts exposed a harder limit: both reached only <strong>9/20 supported-complete answers</strong>, so I preserved the failures and did not claim production qualification.</p>
+          <div class="tags"><span>Python</span><span>Agentic RAG</span><span>Hybrid retrieval</span><span>Evaluation</span></div>
+          <div class="project-links">
+            <a href="paper-lens-architecture.html">Architecture &amp; evaluation</a>
+          </div>
+          <p class="boundary">This is an evaluated research system, not a production-qualified scientific assistant. Users should inspect the cited paper before relying on an answer.</p>
+        </div>
+        <figure class="project-visual">
+          <div class="figure-image"><img src="paper-lens-rerank-desktop.png" alt="Paper Lens showing a research answer with hybrid retrieval and reranking selected" loading="lazy" decoding="async"></div>
+          <figcaption><span>Inspectable research answers</span><strong>Exact source quotations</strong></figcaption>
         </figure>
       </article>
 
