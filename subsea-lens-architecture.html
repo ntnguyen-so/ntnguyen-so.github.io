@@ -26,6 +26,7 @@
         <p class="case-study-lead">Three specialist roles. One evidence-bound investigation.</p>
         <p>I built Subsea Lens to extend my marine-sensor work from detecting anomalies to investigating them. Using subsea pipeline monitoring as the case study, it helps engineers distinguish possible leaks from sensor faults and operating changes.</p>
         <p>This document explains how the agents coordinate an investigation, use evidence tools, review their findings and recover progress across worker restarts.</p>
+        <p class="architecture-summary"><strong>Current status:</strong> public repository, runnable local product demo and production-oriented controls evaluated on simulated scenarios.</p>
       </header>
 
       <nav class="case-study-nav" aria-label="Architecture sections">
@@ -35,6 +36,11 @@
         <a href="#design-choices">Design choices</a>
         <a href="#evaluation">Evaluation</a>
       </nav>
+
+      <figure class="project-visual case-study-preview">
+        <div class="figure-image"><a class="preview-link" href="subsea-investigation-running.png" target="_blank" rel="noopener" aria-label="Open the Subsea Lens investigation screenshot at full size"><img src="subsea-investigation-running.png" alt="Subsea Lens investigation workspace showing the selected alert, evidence and specialist-agent progress" loading="eager" decoding="async"></a></div>
+        <figcaption><span>Investigation workspace · open image for full size</span><strong>One alert, its evidence and specialist progress</strong></figcaption>
+      </figure>
 
       <section id="orchestration" aria-labelledby="orchestration-title">
         <p class="section-kicker">01 / COORDINATOR + SPECIALISTS</p>
@@ -174,14 +180,16 @@
         <p class="section-kicker">05 / EVALUATION</p>
         <h2 id="evaluation-title">Evaluate the workflow as well as the answer.</h2>
         <p>I test simulated leaks, sensor faults, missing readings and operating changes. Evaluation compares each report with synthetic labels for the same measurement window; those labels stay out of the agents' input.</p>
+        <p>A retained 66-checkpoint audit produced <strong>41 supported reports and 25 reviewed abstentions</strong>; all <strong>792 operational checks passed</strong>. These are workflow and support checks on simulated scenarios, not field-accuracy evidence. The final isolated regression passed 565 tests with 105 skipped, alongside Ruff and strict mypy checks.</p>
         <p>Detection quality, source support and execution failures are checked separately. An accepted report does not by itself establish a correct diagnosis.</p>
-        <p class="boundary">I evaluate Subsea Lens using simulated pipeline data. It provides read-only decision support: engineers review the evidence and findings before taking action.</p>
+        <p class="boundary">Subsea Lens is a public, runnable local product demo with production-oriented controls. Field data validation, deployment review and safety approval remain required before operational use.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">
         <h2 id="references-title">Read the implementation</h2>
         <div class="project-links">
           <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot#readme">Source code &amp; setup</a>
+          <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/docs/RESULTS.md">Qualification record</a>
         </div>
       </aside>
     </article>

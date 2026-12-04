@@ -26,6 +26,7 @@
         <p class="case-study-lead">Research answers that show their evidence and preserve their failures.</p>
         <p>I built Paper Lens to make answers across approximately 1,000 AI and ML papers inspectable. A user can read the exact supporting quotations and open the original paper at the cited page.</p>
         <p>This document explains how I bounded the agentic workflow, kept retrieval pragmatic, designed the service boundary and used held-out evaluation as a release gate rather than a marketing score.</p>
+        <p class="architecture-summary"><strong>Current status:</strong> public repository, runnable browser application, verified 997-paper corpus/release controls and tested local/service operations.</p>
       </header>
 
       <nav class="case-study-nav" aria-label="Architecture sections">
@@ -36,8 +37,8 @@
       </nav>
 
       <figure class="project-visual case-study-preview">
-        <div class="figure-image"><img src="paper-lens-rerank-desktop.png" alt="Paper Lens showing a research answer with hybrid retrieval and reranking selected" loading="eager" decoding="async"></div>
-        <figcaption><span>Browser application</span><strong>Answer, evidence and original source</strong></figcaption>
+        <div class="figure-image"><a class="preview-link" href="paper-lens-desktop.png" target="_blank" rel="noopener" aria-label="Open the Paper Lens application screenshot at full size"><img src="paper-lens-desktop.png" alt="Paper Lens showing a research question, grounded answer, exact quotations and source papers" loading="eager" decoding="async"></a></div>
+        <figcaption><span>Browser application · open image for full size</span><strong>Question, grounded answer and original evidence</strong></figcaption>
       </figure>
 
       <section id="workflow" aria-labelledby="workflow-title">
@@ -115,11 +116,12 @@
       </section>
 
       <section id="evaluation" aria-labelledby="evaluation-title">
-        <p class="section-kicker">04 / HONEST QUALIFICATION</p>
-        <h2 id="evaluation-title">A failed gate is still a useful result.</h2>
+        <p class="section-kicker">04 / READINESS &amp; ANSWER QUALITY</p>
+        <h2 id="evaluation-title">Separate engineering readiness from scientific answer quality.</h2>
+        <p>The verified release passed 358 offline tests, 12 browser fixtures and 61 HTTPS container checks covering authentication, CSRF, read-only execution, provider failures, quotas and restart persistence. Independent Windows and Linux CI repeated the service qualification.</p>
         <p>On the frozen original-human test, adaptive answering improved evidence recall from <strong>77.67% to 80.17%</strong> and token F1 from <strong>0.3497 to 0.3715</strong>. The confidence intervals for answer quality still include zero, so I treat the result as directional rather than conclusive.</p>
         <p>The harder release gate uses fresh, family-disjoint scientific pairs. Two independently prepared held-out cohorts each reached only <strong>9/20 supported-complete answers</strong>, below the required 15/20. I kept the threshold, preserved both failures and left the main held-out untouched once pair qualification had already blocked the release.</p>
-        <p class="boundary">Paper Lens is an evaluated research system, not a production-qualified scientific assistant. Users should inspect the cited paper before relying on an answer.</p>
+        <p class="boundary">The codebase and service controls are public, runnable and release-engineered. Multi-paper scientific answers are not qualified for unsupervised use; users should inspect the cited paper.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">

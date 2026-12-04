@@ -111,3 +111,42 @@
   .technical-references .project-links { font-size: 8.5pt; margin-top: 0; }
   .technical-references p { font-size: 8pt; margin-top: 1mm; }
 }
+
+.case-study-preview .figure-image {
+  min-height: 0;
+  padding: 0;
+  background: #edf1ee;
+}
+
+.case-study-preview .preview-link {
+  display: block;
+  cursor: zoom-in;
+}
+
+.case-study-preview .figure-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+}
+
+.case-study .diagram-label,
+.case-study .lane-label {
+  font-size: .78rem;
+  line-height: 1.4;
+}
+
+.case-study .architecture-diagram figcaption,
+.case-study .diagram-route,
+.case-study .return-path span {
+  font-size: .82rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 680px) {
+  .case-study .diagram-label,
+  .case-study .lane-label {
+    font-size: .82rem;
+  }
+}
