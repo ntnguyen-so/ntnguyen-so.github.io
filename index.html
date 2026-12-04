@@ -151,10 +151,10 @@
         <div class="project-content">
           <p class="project-index">03 / AI ENGINEERING PROJECT</p>
           <h3 id="subsea-title">Subsea Lens</h3>
-          <p class="project-tagline">Multi-agent investigation of marine sensor anomalies.</p>
-          <p>I built Subsea Lens to extend my marine-sensor work from detecting anomalies to investigating them. Using subsea pipeline monitoring as the case study, it helps engineers distinguish possible leaks from sensor faults and operating changes.</p>
-          <p>I designed a serial workflow in which three agent roles check sensor quality, investigate possible causes and prepare a source-linked report with map findings. Code controls the handoffs; a separate review requests bounded corrections or withholds the report when checks fail.</p>
-          <p>I built the FastAPI backend, PostgreSQL evidence store and TypeScript dashboard, with checkpointed recovery and OpenTelemetry tracing. I test the system with simulated leaks, sensor faults and operating changes. The largest test network has <strong>112 pressure instruments across 11.2 km</strong>.</p>
+          <p class="project-tagline">Turn a pressure alert into a source-linked inspection priority.</p>
+          <p>I built Subsea Lens for integrity engineers who need to decide what to inspect when a pressure change could be a leak, a sensor fault or an operating event. It brings the network, measurements, operating records and investigation into one workspace.</p>
+          <p>The experience moves from alert triage to agent-assisted investigation and a reviewed report. Three specialist roles check data quality, compare possible causes and prepare map findings; code controls the handoffs and withholds unsupported conclusions.</p>
+          <p>I built the FastAPI backend, PostgreSQL evidence store and TypeScript dashboard, with checkpointed recovery and OpenTelemetry tracing. I test simulated leaks, sensor faults, missing readings and operating changes across a network of <strong>112 pressure instruments and 11.2 km of pipeline</strong>.</p>
           <div class="tags" aria-label="Subsea Lens technologies"><span>Python</span><span>Multi-agent AI</span><span>Evidence grounding</span><span>Agent evaluation</span></div>
           <div class="project-links">
             <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
@@ -162,18 +162,26 @@
           </div>
           <p class="boundary">This is a demonstration using simulated data, not a deployed safety system. Engineers must review its findings before taking action.</p>
         </div>
-        <figure class="project-visual workflow-card workflow-card-subsea">
-          <div class="workflow-canvas">
-            <div class="workflow-status"><span class="workflow-status-dot"></span>PINNED INVESTIGATION</div>
-            <ol class="workflow-steps">
-              <li class="workflow-step" style="--step: 0"><span class="workflow-step-number">01</span><div><strong>Sensor snapshot</strong><small>Fixed time and evidence scope</small></div></li>
-              <li class="workflow-step" style="--step: 1"><span class="workflow-step-number">02</span><div><strong>Quality specialist</strong><small>Gaps, conflicts and suspect readings</small></div></li>
-              <li class="workflow-step" style="--step: 2"><span class="workflow-step-number">03</span><div><strong>Event diagnosis</strong><small>Compare leaks, faults and operating changes</small></div></li>
-              <li class="workflow-step" style="--step: 3"><span class="workflow-step-number">04</span><div><strong>Grounding review</strong><small>Accept, revise or withhold the report</small></div></li>
-            </ol>
-            <div class="workflow-outcome"><span>ENGINEER DECISION</span><strong>Source-linked findings</strong></div>
+        <figure class="project-visual product-demo product-demo-three">
+          <div class="demo-browser">
+            <div class="demo-browser-bar"><span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><strong>SUBSEA LENS / INVESTIGATION</strong><span>READ ONLY</span></div>
+            <div class="demo-viewport">
+              <article class="demo-frame" style="--frame: 0">
+                <img src="subsea-alerts.png" alt="Subsea Lens pipeline map showing pressure alerts, missing readings and sensor concerns">
+                <div class="demo-story"><span>01 / DETECT</span><strong>See the network, not one anomaly score.</strong><p>Separate pressure alerts, missing data and instrument concerns before asking for a cause.</p></div>
+              </article>
+              <article class="demo-frame" style="--frame: 1">
+                <img src="subsea-investigation-running.png" alt="Subsea Lens dashboard while agents investigate pressure and operating evidence">
+                <div class="demo-story"><span>02 / INVESTIGATE</span><strong>Follow the evidence while the agents work.</strong><p>Inspect the pinned alert, measurements and specialist progress in one read-only workspace.</p></div>
+              </article>
+              <article class="demo-frame" style="--frame: 2">
+                <img src="subsea-report.png" alt="Subsea Lens map showing a reviewed inspection priority and separate sensor concerns">
+                <div class="demo-story"><span>03 / DECIDE</span><strong>Move from alert to a reviewed inspection priority.</strong><p>Open the supporting sources before an engineer decides what to check next.</p></div>
+              </article>
+            </div>
+            <div class="demo-progress" aria-hidden="true"></div>
           </div>
-          <figcaption><span>Simulated pipeline investigation</span><strong>112 pressure instruments</strong></figcaption>
+          <figcaption><span>Guided product story</span><strong>Alert → evidence → decision</strong></figcaption>
         </figure>
       </article>
 
@@ -181,9 +189,9 @@
         <div class="project-content">
           <p class="project-index">04 / AI ENGINEERING PROJECT</p>
           <h3 id="paper-lens-title">Paper Lens</h3>
-          <p class="project-tagline">Evidence-grounded answers across approximately 1,000 AI and ML papers.</p>
-          <p>I built Paper Lens to make research answers inspectable. Users can ask a question, read the exact supporting quotations and open the original paper at the cited page instead of treating a generated answer as the evidence.</p>
-          <p>I designed a bounded agentic RAG workflow: simple questions go directly to retrieval, while harder questions can be decomposed into at most three source-scoped searches. Deterministic code controls retrieval, source identity, correction and stopping; a separate model reviews the final answer, which must answer from qualified evidence or abstain.</p>
+          <p class="project-tagline">Ask a research question. See the evidence behind every claim.</p>
+          <p>I built Paper Lens for engineers and researchers who need to move from a question to the relevant literature without trusting a black-box summary. It searches approximately 1,000 full-text AI and ML papers and keeps the answer, quotations and original pages together.</p>
+          <p>The product supports direct search, paper comparison and evidence-grounded answers. A bounded agentic workflow can plan scoped retrieval, but deterministic code owns source identity, evidence limits and stopping; a separate model reviews the answer or requires it to abstain.</p>
           <p>The project compares BM25, dense, hybrid and reranked retrieval and records development selection separately from held-out evaluation. Adaptive answering improved evidence recall on the original-human test set from <strong>77.67% to 80.17%</strong>. Fresh multi-paper qualification cohorts exposed a harder limit: both reached only <strong>9/20 supported-complete answers</strong>, so I preserved the failures and did not claim production qualification.</p>
           <div class="tags"><span>Python</span><span>Agentic RAG</span><span>Hybrid retrieval</span><span>Evaluation</span></div>
           <div class="project-links">
@@ -192,18 +200,22 @@
           </div>
           <p class="boundary">This is an evaluated research system, not a production-qualified scientific assistant. Users should inspect the cited paper before relying on an answer.</p>
         </div>
-        <figure class="project-visual workflow-card workflow-card-paper">
-          <div class="workflow-canvas">
-            <div class="workflow-status"><span class="workflow-status-dot"></span>BOUNDED AGENTIC RAG</div>
-            <ol class="workflow-steps">
-              <li class="workflow-step" style="--step: 0"><span class="workflow-step-number">01</span><div><strong>Research question</strong><small>Selected papers and source previews</small></div></li>
-              <li class="workflow-step" style="--step: 1"><span class="workflow-step-number">02</span><div><strong>Scoped retrieval</strong><small>Direct search or bounded decomposition</small></div></li>
-              <li class="workflow-step" style="--step: 2"><span class="workflow-step-number">03</span><div><strong>Evidence gate</strong><small>Required sources and exact quotations</small></div></li>
-              <li class="workflow-step" style="--step: 3"><span class="workflow-step-number">04</span><div><strong>Semantic review</strong><small>Answer from evidence or abstain</small></div></li>
-            </ol>
-            <div class="workflow-outcome"><span>INSPECTABLE OUTPUT</span><strong>Answer + cited passages</strong></div>
+        <figure class="project-visual product-demo product-demo-two">
+          <div class="demo-browser">
+            <div class="demo-browser-bar"><span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><strong>PAPER LENS / RESEARCH</strong><span>LOCAL CORPUS</span></div>
+            <div class="demo-viewport">
+              <article class="demo-frame" style="--frame: 0">
+                <img src="paper-lens-desktop.png" alt="Paper Lens showing a research question, answer and source evidence">
+                <div class="demo-story"><span>01 / ASK</span><strong>Start with the research question.</strong><p>Search the local corpus or ask for an answer grounded in the indexed papers.</p></div>
+              </article>
+              <article class="demo-frame" style="--frame: 1">
+                <img src="paper-lens-rerank-desktop.png" alt="Paper Lens showing hybrid retrieval with reranking and cited evidence">
+                <div class="demo-story"><span>02 / VERIFY</span><strong>Read the answer beside its evidence.</strong><p>Inspect exact quotations and open the cited page instead of trusting the summary alone.</p></div>
+              </article>
+            </div>
+            <div class="demo-progress" aria-hidden="true"></div>
           </div>
-          <figcaption><span>Inspectable research answers</span><strong>Exact source quotations</strong></figcaption>
+          <figcaption><span>Guided product story</span><strong>Question → answer → evidence</strong></figcaption>
         </figure>
       </article>
 
