@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://ngocthanhnguyen.me/">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261204-4">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -151,29 +151,25 @@
         <div class="project-content">
           <p class="project-index">03 / AI ENGINEERING PROJECT</p>
           <h3 id="subsea-title">Subsea Lens</h3>
-          <p class="project-tagline">Turn a pressure alert into a source-linked inspection priority.</p>
-          <p class="project-status"><span>Public repository</span><span>Runnable locally</span><span>Measured evaluation</span></p>
-          <div class="project-facts">
-            <article><span>Product</span><p>A local investigation workspace that connects an alert to pressure trends, sensor quality, operating records and a reviewed report.</p></article>
-            <article><span>I built</span><p>The FastAPI/PostgreSQL backend, TypeScript dashboard, evidence tools, three-role workflow, review loop, recovery and tracing.</p></article>
-            <article><span>Evidence</span><p>A retained 66-checkpoint synthetic audit passed <strong>all 792 operational checks</strong>: 41 supported reports and 25 reviewed abstentions.</p></article>
-          </div>
-          <div class="tags" aria-label="Subsea Lens technologies"><span>Python</span><span>Multi-agent AI</span><span>Evidence grounding</span><span>Agent evaluation</span></div>
+          <p class="project-tagline">Turn a pressure alert into a reviewable inspection priority.</p>
+          <p>I built Subsea Lens to help an integrity engineer decide whether to inspect a pipeline segment, a sensor or operating history after a pressure alert. It keeps the alert, measurement window, data-quality findings and specialist conclusions in one reviewable workspace.</p>
+          <p>The agent workflow works from a pinned evidence snapshot, uses bounded tools and must either support its report with sources or abstain. In a rerun of 66 development checkpoints, <strong>all 792 operational checks passed</strong>; 38 reports were supported, 28 abstained, and 63/66 kept the original supported-or-abstained outcome.</p>
+          <p>I also compared the agents with a fixed workflow on a historical labelled cohort. The fixed workflow scored 18/18 at about 0.56 seconds, while the agents scored 15/18 at about 129 seconds p50. That result supports a deliberate design: deterministic code handles detection and control, while agents add reviewable investigation where their extra cost is justified.</p>
+          <div class="tags" aria-label="Subsea Lens technologies"><span>Python</span><span>FastAPI</span><span>PostgreSQL</span><span>Multi-agent AI</span></div>
           <div class="project-links">
             <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
             <a id="subsea-architecture-title" href="subsea-lens-architecture.html">Architecture &amp; evaluation</a>
           </div>
-          <p class="boundary">Public and runnable with simulated data. Field validation and safety approval are not claimed.</p>
         </div>
         <figure class="project-visual product-showcase">
           <div class="demo-browser">
             <div class="demo-browser-bar"><span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><strong>SUBSEA LENS / LIVE INVESTIGATION</strong><span>LOCAL DEMO</span></div>
             <img class="product-shot" src="subsea-lens-product.png" alt="Subsea Lens showing an unresolved warning, pipeline map, pressure trend and active investigation status" loading="lazy" decoding="async">
           </div>
-          <figcaption class="product-storyline" aria-label="Subsea Lens process: triage, investigate, decide">
-            <div><span>01 / TRIAGE</span><strong>See the alert in context.</strong><p>Pressure behavior, missing data and quality flags stay visible together.</p></div>
-            <div><span>02 / INVESTIGATE</span><strong>Follow the evidence.</strong><p>Specialists compare sensor quality, operating history and possible causes.</p></div>
-            <div><span>03 / DECIDE</span><strong>Review before acting.</strong><p>The report links each finding to its source or abstains when support is missing.</p></div>
+          <figcaption class="product-storyline" aria-label="Subsea Lens process: frame, investigate, review">
+            <div><span>01 / FRAME</span><strong>Put the decision in context.</strong><p>Pressure behavior, missing data and quality flags stay visible together.</p></div>
+            <div><span>02 / INVESTIGATE</span><strong>Test competing causes.</strong><p>Specialists inspect fixed sources within role and execution limits.</p></div>
+            <div><span>03 / REVIEW</span><strong>Decide what to inspect.</strong><p>The engineer gets a source-linked priority or an explicit abstention.</p></div>
           </figcaption>
         </figure>
       </article>
@@ -183,28 +179,24 @@
           <p class="project-index">04 / AI ENGINEERING PROJECT</p>
           <h3 id="paper-lens-title">Paper Lens</h3>
           <p class="project-tagline">Ask a research question. See the evidence behind every claim.</p>
-          <p class="project-status"><span>Public repository</span><span>997-paper corpus release</span><span>Service controls tested</span></p>
-          <div class="project-facts">
-            <article><span>Product</span><p>A local research assistant over 997 papers. Answers, exact quotations, citation IDs and source papers stay in the same view.</p></article>
-            <article><span>I built</span><p>The corpus/release pipeline, BM25 and semantic retrieval, bounded agentic RAG, answer review, browser application and service controls.</p></article>
-            <article><span>Evidence</span><p>The release passed 358 offline tests, 12 browser fixtures, <strong>61 HTTPS checks</strong> and Windows/Linux CI. Human-test evidence recall improved from 77.67% to 80.17%.</p></article>
-          </div>
-          <div class="tags"><span>Python</span><span>Agentic RAG</span><span>Hybrid retrieval</span><span>Evaluation</span></div>
+          <p>I built Paper Lens to help a researcher decide which claims and papers are supported enough to use. The answer, exact quotation, page and source remain together so the reviewer can check the evidence without reconstructing the search.</p>
+          <p>The agent can plan scoped searches and review a draft, while deterministic code controls the corpus, budgets, stopping and citations. On a frozen test, evidence recall moved from <strong>77.67% to 80.17%</strong> and scientific source completeness from <strong>3/10 to 7/10</strong>; two fresh pair cohorts scored 9/20 against the unchanged 15/20 gate.</p>
+          <p>I evaluate service reliability and reviewer burden separately from answer quality. The release passed <strong>61/61 service checks and 367/367 inference cleanups</strong> at 73-76 seconds p95, while only 5/10 labelled-unanswerable questions abstained. That result makes the remaining human-review work explicit rather than hiding it behind a polished answer.</p>
+          <div class="tags" aria-label="Paper Lens technologies"><span>Python</span><span>FastAPI</span><span>SQLite FTS5</span><span>Agentic RAG</span></div>
           <div class="project-links">
             <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>
             <a href="paper-lens-architecture.html">Architecture &amp; evaluation</a>
           </div>
-          <p class="boundary">Public and runnable. Scientific answers remain decision support; two frozen multi-paper cohorts did not pass the higher semantic release gate.</p>
         </div>
         <figure class="project-visual product-showcase">
           <div class="demo-browser">
-            <div class="demo-browser-bar"><span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><strong>PAPER LENS / ANSWER &amp; EVIDENCE</strong><span>PUBLIC APP</span></div>
+            <div class="demo-browser-bar"><span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><strong>PAPER LENS / ANSWER &amp; SOURCE REVIEW</strong><span>PUBLIC APP</span></div>
             <img class="product-shot" src="paper-lens-product.png" alt="Paper Lens showing a cited answer and source evidence cards in the same view" loading="lazy" decoding="async">
           </div>
-          <figcaption class="product-storyline" aria-label="Paper Lens process: ask, answer, verify">
-            <div><span>01 / ASK</span><strong>Start with a focused question.</strong><p>Search one paper or compare findings across selected sources.</p></div>
+          <figcaption class="product-storyline" aria-label="Paper Lens process: define, answer, review">
+            <div><span>01 / DEFINE</span><strong>Frame the research decision.</strong><p>Search one paper or compare findings across selected sources.</p></div>
             <div><span>02 / ANSWER</span><strong>Keep claims inspectable.</strong><p>The response carries citation IDs and exact witness quotations.</p></div>
-            <div><span>03 / VERIFY</span><strong>Open the source.</strong><p>Evidence cards keep the original paper and page beside the answer.</p></div>
+            <div><span>03 / REVIEW</span><strong>Decide whether to use it.</strong><p>The original paper and page stay beside the answer for verification.</p></div>
           </figcaption>
         </figure>
       </article>

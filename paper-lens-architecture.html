@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Paper Lens | Agentic RAG &amp; Evaluation | Ngoc Thanh Nguyen</title>
-  <meta name="description" content="Inside Paper Lens: bounded agentic retrieval, inspectable source quotations, pragmatic search architecture and honest held-out evaluation.">
+  <meta name="description" content="How Paper Lens supports research review with bounded retrieval, exact source quotations, abstention and defensible workflow evaluation.">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/paper-lens-architecture.html">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="project-notes.css">
+  <link rel="stylesheet" href="styles.css?v=20261204-4">
+  <link rel="stylesheet" href="project-notes.css?v=20261204-4">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -23,33 +23,42 @@
       <header class="case-study-heading">
         <p class="eyebrow">AGENTIC RAG &amp; EVALUATION</p>
         <h1>Paper Lens</h1>
-        <p class="case-study-lead">Ask a research question. Inspect the answer, quotation and original paper in one view.</p>
-        <p>I built the corpus pipeline, retrieval stack, bounded agentic workflow, semantic review, browser application and service controls behind the product.</p>
-        <p class="architecture-summary"><strong>Current status:</strong> public repository, runnable browser application, verified 997-paper corpus/release controls and tested local/service operations.</p>
+        <p class="case-study-lead">From a research question to a reviewable answer and source set.</p>
+        <p>The business decision is whether a claim is supported enough to use. I built the corpus pipeline, retrieval stack, bounded workflow, semantic review, browser application and service controls.</p>
+        <p class="architecture-summary"><strong>Current status:</strong> public and runnable with a verified 997-paper release, frozen evaluation cohorts and tested service operations.</p>
       </header>
 
       <nav class="case-study-nav" aria-label="Architecture sections">
-        <a href="#workflow">Workflow</a>
+        <a href="#business-decision">Business workflow</a>
+        <a href="#workflow">Agent workflow</a>
         <a href="#retrieval">Retrieval</a>
         <a href="#operations">Operations</a>
-        <a href="#evaluation">Evaluation</a>
+        <a href="#agent-evaluation">Agent evaluation</a>
+        <a href="#business-evaluation">Business evaluation</a>
       </nav>
 
       <figure class="project-visual case-study-preview">
         <div class="figure-image"><img src="paper-lens-product.png" alt="Paper Lens showing a cited answer and source evidence cards in the same view" loading="eager" decoding="async"></div>
-        <figcaption><span>Answer and evidence</span><strong>Citation IDs, supporting passages and source papers remain together</strong></figcaption>
+        <figcaption><span>Answer and source review</span><strong>Citation IDs, supporting passages and source papers remain together</strong></figcaption>
       </figure>
 
       <div class="case-study-at-glance" aria-label="Paper Lens at a glance">
-        <article><span>User job</span><p>Move from a focused research question to inspectable evidence without trusting a black-box summary.</p></article>
-        <article><span>Agentic boundary</span><p>The model can plan scoped searches and review an answer; code owns sources, budgets, stopping and abstention.</p></article>
-        <article><span>Operational proof</span><p>358 offline tests, 12 browser fixtures, 61 HTTPS checks and independent Windows/Linux CI.</p></article>
-        <article><span>Open boundary</span><p>Two frozen scientific-pair cohorts reached 9/20, below the semantic release gate.</p></article>
+        <article><span>Business workflow</span><p>Decide whether a research claim is supported enough to use, with the quotation, page and paper beside it.</p></article>
+        <article><span>System I owned</span><p>Corpus and release pipeline, retrieval alternatives, bounded agentic RAG, semantic review, browser app and service controls.</p></article>
+        <article><span>Agent evaluation</span><p>Evidence recall moved 77.67%→80.17%; scientific source completeness moved 3/10→7/10. Fresh pair cohorts scored 9/20 against the 15/20 gate.</p></article>
+        <article><span>Business evaluation</span><p>61/61 service checks and 367/367 cleanups passed at 73–76s p95; only 5/10 labelled-unanswerable questions abstained.</p></article>
       </div>
 
+      <section id="business-decision" aria-labelledby="business-decision-title">
+        <p class="section-kicker">01 / BUSINESS WORKFLOW</p>
+        <h2 id="business-decision-title">Keep source review inside the answer workflow.</h2>
+        <p>A researcher may need one fact from one paper or a comparison across selected papers. The useful outcome is a claim the researcher can accept, reject or investigate from the original source.</p>
+        <p>Paper Lens keeps the answer, citation ID, exact quotation, page and source paper together. The user remains responsible for deciding whether the evidence is sufficient.</p>
+      </section>
+
       <section id="workflow" aria-labelledby="workflow-title">
-        <p class="section-kicker">01 / BOUNDED AGENTIC WORKFLOW</p>
-        <h2 id="workflow-title">Let the model plan searches, not control the system.</h2>
+        <p class="section-kicker">02 / BOUNDED AGENTIC WORKFLOW</p>
+        <h2 id="workflow-title">Let the model plan scoped searches while code controls the system.</h2>
         <p>Simple questions go directly to retrieval. Harder questions can use at most three source-scoped searches and one deterministic corrective lookup. Code owns source identity, limits, stopping and validation.</p>
 
         <figure class="architecture-diagram" aria-labelledby="workflow-caption">
@@ -79,7 +88,7 @@
             <h3>Check semantic support before returning the answer</h3>
             <p>The reviewer rejects adjacent facts, incomplete lists and claims that change the requested relation or semantic type.</p>
           </div>
-          <figcaption id="workflow-caption">Diagram 1. The model can plan scoped searches and review an answer; deterministic code controls the workflow boundary.</figcaption>
+          <figcaption id="workflow-caption">Diagram 1. The model can plan scoped searches and review an answer; deterministic code controls the workflow scope.</figcaption>
         </figure>
 
         <div class="design-pair">
@@ -89,7 +98,7 @@
       </section>
 
       <section id="retrieval" aria-labelledby="retrieval-title">
-        <p class="section-kicker">02 / PRAGMATIC RETRIEVAL</p>
+        <p class="section-kicker">03 / PRAGMATIC RETRIEVAL</p>
         <h2 id="retrieval-title">Measure each retrieval stage before keeping it.</h2>
         <p>I implemented BM25, dense, hybrid and reranked search as explicit alternatives. Development evaluation measures human evidence recall and complete source coverage rather than assuming that a more complex pipeline must be better.</p>
         <p>Lexical search uses SQLite FTS5; semantic search uses pinned local embeddings and exact cosine similarity. With approximately 58,000 passages, the corpus fits comfortably in one process. A distributed vector database would add operational complexity without solving a measured bottleneck.</p>
@@ -110,24 +119,31 @@
       </section>
 
       <section id="operations" aria-labelledby="operations-title">
-        <p class="section-kicker">03 / SERVICE &amp; RELEASE BOUNDARY</p>
+        <p class="section-kicker">04 / SERVICE &amp; RELEASE OPERATIONS</p>
         <h2 id="operations-title">Treat the corpus and the provider as production dependencies.</h2>
         <p>Immutable releases bind the paper corpus, extraction reports and encoder identity. A request pins one release, activation is atomic and previous citations remain resolvable after rollback. Extraction warnings travel with the evidence instead of disappearing behind a successful answer.</p>
         <p>The local demo uses loopback access and the owner's authenticated inference client. A separate service mode adds HTTPS enforcement, authentication, CSRF protection, bounded admission, persistent quotas and sanitized metrics. Provider failures and spent inference calls remain visible.</p>
+        <p>The verified release also passed 358 offline tests and 12 browser fixtures before the service qualification.</p>
         <div class="pattern-list">
           <article><h3>Keep indexing outside the request path</h3><p>Acquisition, PDF parsing, OCR, table qualification and embedding construction complete before a release can serve traffic.</p></article>
           <article><h3>Fail closed on unsupported evidence</h3><p>Missing selected papers, altered quotations and unsupported claims produce an abstention or error, not a success-shaped fallback.</p></article>
-          <article><h3>Separate service readiness from answer quality</h3><p>Authentication, quotas, restart persistence and container checks cannot substitute for semantic evaluation.</p></article>
+          <article><h3>Measure service readiness and answer quality separately</h3><p>Authentication, quotas, restart persistence and container checks are tracked separately from semantic evaluation.</p></article>
         </div>
       </section>
 
-      <section id="evaluation" aria-labelledby="evaluation-title">
-        <p class="section-kicker">04 / READINESS &amp; ANSWER QUALITY</p>
-        <h2 id="evaluation-title">Separate engineering readiness from scientific answer quality.</h2>
-        <p>The verified release passed 358 offline tests, 12 browser fixtures and 61 HTTPS container checks covering authentication, CSRF, read-only execution, provider failures, quotas and restart persistence. Independent Windows and Linux CI repeated the service qualification.</p>
-        <p>On the frozen original-human test, adaptive answering improved evidence recall from <strong>77.67% to 80.17%</strong> and token F1 from <strong>0.3497 to 0.3715</strong>. The confidence intervals for answer quality still include zero, so I treat the result as directional rather than conclusive.</p>
-        <p>The harder release gate uses fresh, family-disjoint scientific pairs. Two independently prepared held-out cohorts each reached only <strong>9/20 supported-complete answers</strong>, below the required 15/20. I kept the threshold, preserved both failures and left the main held-out untouched once pair qualification had already blocked the release.</p>
-        <p class="boundary">The codebase and service controls are public, runnable and release-engineered. Multi-paper scientific answers are not qualified for unsupervised use; users should inspect the cited paper.</p>
+      <section id="agent-evaluation" aria-labelledby="agent-evaluation-title">
+        <p class="section-kicker">05 / AGENT EVALUATION</p>
+        <h2 id="agent-evaluation-title">Measure evidence coverage and release gates directly.</h2>
+        <p>On the frozen original-human test, adaptive evidence recall moved from <strong>77.67% to 80.17%</strong>. The change is directional; retrieval, exact-witness validity and semantic support remain separate measurements.</p>
+        <p>On the scientific test, complete source coverage moved from <strong>3/10 to 7/10</strong>. Two fresh, family-disjoint pair cohorts then each reached <strong>9/20 supported-complete answers</strong> against the frozen <strong>15/20</strong> gate, so both failed.</p>
+        <p>Exact quotations must match their source, selected papers must be covered and a separate reviewer checks semantic support. Unsupported or incomplete answers fail closed rather than becoming success-shaped fallbacks.</p>
+      </section>
+
+      <section id="business-evaluation" aria-labelledby="business-evaluation-title">
+        <p class="section-kicker">06 / BUSINESS EVALUATION</p>
+        <h2 id="business-evaluation-title">Measure operability and reviewer follow-up.</h2>
+        <p>Service qualification passed <strong>61/61 HTTPS checks</strong>, and all <strong>367/367 observed inference calls</strong> acknowledged cleanup. The two fresh pair cohorts ran at <strong>73.31s and 75.59s p95</strong>, making end-to-end review latency visible.</p>
+        <p>The system correctly abstained on only <strong>5/10 human-labelled unanswerable questions</strong>. That is the clearest current follow-up proxy: reviewers must still catch half of the questions that should not receive an answer.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">
