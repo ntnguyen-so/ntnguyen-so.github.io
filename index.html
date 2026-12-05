@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://ngocthanhnguyen.me/">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/">
-  <link rel="stylesheet" href="styles.css?v=20261205-2">
+  <link rel="stylesheet" href="styles.css?v=20261205-3">
   <script>document.documentElement.classList.add("has-js");</script>
 </head>
 <body>
@@ -164,8 +164,16 @@
         </div>
         <figure class="project-visual product-showcase">
           <div class="demo-browser">
-            <div class="demo-browser-bar"><span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><strong>SUBSEA LENS / LIVE INVESTIGATION</strong><span>LOCAL DEMO</span></div>
-            <div class="evidence-demo evidence-demo-subsea" data-evidence-demo aria-hidden="true">
+            <div class="demo-browser-bar">
+              <span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <strong>SUBSEA LENS / LIVE INVESTIGATION</strong>
+              <div class="demo-playback-controls">
+                <span>PAUSE TO INSPECT</span>
+                <button type="button" data-demo-toggle aria-controls="subsea-evidence-demo" aria-pressed="false">Pause</button>
+                <button type="button" data-demo-replay aria-controls="subsea-evidence-demo">Replay</button>
+              </div>
+            </div>
+            <div class="evidence-demo evidence-demo-subsea" id="subsea-evidence-demo" data-evidence-demo aria-hidden="true">
               <aside class="evidence-nav">
                 <div class="evidence-brand"><span>SL</span><strong>Subsea Lens</strong></div>
                 <div class="evidence-nav-items">
@@ -217,20 +225,38 @@
                       <article class="evidence-check evidence-stage-2">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CHECK 02 / COMPETING CAUSES</small><strong>P2 and P7 have different explanations</strong></div>
+                          <div><small>CHECK 02 / OPERATING CONTEXT</small><strong>P2 matches a recorded operating change</strong></div>
                         </div>
-                        <p>P2 matches a +0.4 bar operating change; P7 matches a -0.75 bar gateway test.</p>
-                        <blockquote>The proposed P5 valve exercise was not approved or recorded as executed.</blockquote>
-                        <span class="evidence-citation">Current operating-history records</span>
+                        <p>The pressure movement at P2 aligns with a +0.4 bar operating adjustment.</p>
+                        <blockquote>This section has a recorded alternative explanation, so it is not the first inspection target.</blockquote>
+                        <span class="evidence-citation">P2 operating-history record</span>
                       </article>
                       <article class="evidence-check evidence-stage-3">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CHECK 03 / INSPECTION FOCUS</small><strong>P5 has the strongest paired local loss</strong></div>
+                          <div><small>CHECK 03 / TEST HISTORY</small><strong>P7 matches a recorded gateway test</strong></div>
+                        </div>
+                        <p>The -0.75 bar movement at P7 aligns with the gateway-test record.</p>
+                        <blockquote>The system keeps that explanation attached instead of treating every pressure drop as the same event.</blockquote>
+                        <span class="evidence-citation">P7 gateway-test record</span>
+                      </article>
+                      <article class="evidence-check evidence-stage-4">
+                        <div class="check-heading">
+                          <span class="check-mark"><i></i></span>
+                          <div><small>CHECK 04 / CROSS-GATEWAY PATTERN</small><strong>P5 has the strongest paired local loss</strong></div>
                         </div>
                         <p>ST4 and ST5 show paired drops of roughly 1.30–1.35 bar across separate gateways.</p>
-                        <blockquote>Saved run B prioritizes P5 from 700–900 m, with 500–1100 m kept as comparison context.</blockquote>
-                        <span class="evidence-citation">P5 pressure comparison · saved reviewed report</span>
+                        <blockquote>The proposed P5 valve exercise was not approved or recorded as executed.</blockquote>
+                        <span class="evidence-citation">P5 paired-sensor pressure comparison</span>
+                      </article>
+                      <article class="evidence-check evidence-stage-5">
+                        <div class="check-heading">
+                          <span class="check-mark"><i></i></span>
+                          <div><small>CHECK 05 / DECISION GUARDRAIL</small><strong>Priority is bounded to 700–900 m</strong></div>
+                        </div>
+                        <p>Saved run B narrows the first inspection interval while retaining 500–1100 m as comparison context.</p>
+                        <blockquote>The result is a planning priority for human review, not a confirmed physical leak boundary.</blockquote>
+                        <span class="evidence-citation">Saved reviewed report · explicit uncertainty retained</span>
                       </article>
                       <div class="evidence-decision">
                         <div><small>REVIEW COMPLETE</small><strong>Prioritize P5 / 700–900 m</strong><p>A planning interval for human review, not a confirmed physical leak boundary.</p></div>
@@ -283,8 +309,16 @@
         </div>
         <figure class="project-visual product-showcase">
           <div class="demo-browser">
-            <div class="demo-browser-bar"><span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><strong>PAPER LENS / ANSWER &amp; SOURCE REVIEW</strong><span>PUBLIC APP</span></div>
-            <div class="evidence-demo evidence-demo-paper" data-evidence-demo aria-hidden="true">
+            <div class="demo-browser-bar">
+              <span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <strong>PAPER LENS / ANSWER &amp; SOURCE REVIEW</strong>
+              <div class="demo-playback-controls">
+                <span>PAUSE TO INSPECT</span>
+                <button type="button" data-demo-toggle aria-controls="paper-evidence-demo" aria-pressed="false">Pause</button>
+                <button type="button" data-demo-replay aria-controls="paper-evidence-demo">Replay</button>
+              </div>
+            </div>
+            <div class="evidence-demo evidence-demo-paper" id="paper-evidence-demo" data-evidence-demo aria-hidden="true">
               <aside class="evidence-nav">
                 <div class="evidence-brand"><span>PL</span><strong>Paper Lens</strong></div>
                 <div class="evidence-nav-items">
@@ -327,29 +361,47 @@
                       <article class="evidence-check evidence-stage-1">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CLAIM 01 / PROBLEM</small><strong>Cosine objectives can impede gradients</strong></div>
+                          <div><small>CHECK 01 / QUESTION SCOPE</small><strong>The answer is bounded to the AnglE paper</strong></div>
                         </div>
-                        <p>Cosine-based objectives have saturation zones that hinder text-embedding training.</p>
-                        <blockquote>The cited AnglE passage supports the vanishing-gradient explanation for STS.</blockquote>
-                        <span class="evidence-citation">Citation [1] · AnglE paper · page retained</span>
+                        <p>The live qualification asks for the problem AnglE addresses and the approach it proposes.</p>
+                        <blockquote>The selected source remains the original paper inside the qualified 997-paper release.</blockquote>
+                        <span class="evidence-citation">Qualified corpus · scoped research question</span>
                       </article>
                       <article class="evidence-check evidence-stage-2">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CLAIM 02 / APPROACH</small><strong>Optimize angles in complex space</strong></div>
+                          <div><small>CHECK 02 / CLAIM 01</small><strong>Cosine objectives can impede gradients</strong></div>
                         </div>
-                        <p>AnglE proposes angle optimization to avoid cosine saturation and improve embeddings.</p>
-                        <blockquote>The answer preserves the paper's proposed mechanism instead of returning a generic summary.</blockquote>
-                        <span class="evidence-citation">Citation [1] · exact witness checked</span>
+                        <p>Cosine-based objectives have saturation zones that hinder text-embedding training.</p>
+                        <blockquote>The cited passage supports the vanishing-gradient explanation for semantic textual similarity.</blockquote>
+                        <span class="evidence-citation">Citation [1] · problem statement retained</span>
                       </article>
                       <article class="evidence-check evidence-stage-3">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>FINAL REVIEW / TRACEABILITY</small><strong>Both claims resolve to the original paper</strong></div>
+                          <div><small>CHECK 03 / CLAIM 02</small><strong>AnglE optimizes angles in complex space</strong></div>
                         </div>
-                        <p>The browser qualification opened the cited source and retained its page locations.</p>
-                        <blockquote>Eight source passages remain beside the answer for researcher verification.</blockquote>
-                        <span class="evidence-citation">Citation IDs checked · source panel available</span>
+                        <p>The proposed approach avoids cosine saturation and aims to produce better text embeddings.</p>
+                        <blockquote>The answer preserves the paper's proposed mechanism instead of returning a generic summary.</blockquote>
+                        <span class="evidence-citation">Citation [1] · approach statement retained</span>
+                      </article>
+                      <article class="evidence-check evidence-stage-4">
+                        <div class="check-heading">
+                          <span class="check-mark"><i></i></span>
+                          <div><small>CHECK 04 / CITATION TRACE</small><strong>Both claims resolve to the original paper</strong></div>
+                        </div>
+                        <p>The browser qualification opened citation [1] and retained the relevant page locations.</p>
+                        <blockquote>The reviewer can move from each answer claim back to the source rather than trusting a generated summary alone.</blockquote>
+                        <span class="evidence-citation">Citation ID checked · pages 1, 2 and 4–5 retained</span>
+                      </article>
+                      <article class="evidence-check evidence-stage-5">
+                        <div class="check-heading">
+                          <span class="check-mark"><i></i></span>
+                          <div><small>CHECK 05 / SOURCE REVIEW</small><strong>Eight passages remain open for verification</strong></div>
+                        </div>
+                        <p>The answer and retrieved source evidence stay together in the browser application.</p>
+                        <blockquote>The observed qualification completed in 16.42 seconds without removing the researcher's final judgment.</blockquote>
+                        <span class="evidence-citation">8 passages · observed live qualification</span>
                       </article>
                       <div class="evidence-decision">
                         <div><small>ANSWER COMPLETE</small><strong>2 cited claims / 8 source passages</strong><p>The actual result completed in 16.42 seconds with its evidence still openable.</p></div>
@@ -443,6 +495,19 @@
   </footer>
   <script>
     const evidenceDemos = document.querySelectorAll("[data-evidence-demo]");
+    const setPauseState = (demo, paused) => {
+      demo.classList.toggle("is-paused", paused);
+      const button = document.querySelector(`[data-demo-toggle][aria-controls="${demo.id}"]`);
+      if (!button) return;
+      button.textContent = paused ? "Resume" : "Pause";
+      button.setAttribute("aria-pressed", String(paused));
+    };
+    const replayDemo = (demo) => {
+      setPauseState(demo, false);
+      demo.classList.remove("is-playing", "is-complete");
+      void demo.offsetWidth;
+      demo.classList.add("is-playing");
+    };
     if (!("IntersectionObserver" in window)) {
       evidenceDemos.forEach((demo) => demo.classList.add("is-complete"));
     } else {
@@ -455,6 +520,20 @@
       }, { threshold: 0.3 });
       evidenceDemos.forEach((demo) => evidenceObserver.observe(demo));
     }
+    document.querySelectorAll("[data-demo-toggle]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const demo = document.getElementById(button.getAttribute("aria-controls"));
+        if (!demo) return;
+        if (!demo.classList.contains("is-playing") && !demo.classList.contains("is-complete")) replayDemo(demo);
+        setPauseState(demo, !demo.classList.contains("is-paused"));
+      });
+    });
+    document.querySelectorAll("[data-demo-replay]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const demo = document.getElementById(button.getAttribute("aria-controls"));
+        if (demo) replayDemo(demo);
+      });
+    });
   </script>
 </body>
 </html>
