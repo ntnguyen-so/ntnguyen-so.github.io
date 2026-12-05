@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://ngocthanhnguyen.me/">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/">
-  <link rel="stylesheet" href="styles.css?v=20261205-1">
+  <link rel="stylesheet" href="styles.css?v=20261205-2">
   <script>document.documentElement.classList.add("has-js");</script>
 </head>
 <body>
@@ -173,29 +173,29 @@
                   <span>Alerts</span>
                   <span>Evidence</span>
                 </div>
-                <div class="evidence-project"><strong>North Sea demo</strong><span>Segment P1 / Alert S7</span></div>
+                <div class="evidence-project"><strong>S7 saved case</strong><span>P5 inspection focus</span></div>
               </aside>
               <div class="evidence-app">
                 <header class="evidence-app-header">
                   <div><strong>Alert investigation</strong><span>Pressure event / 10:42 UTC</span></div>
-                  <span class="evidence-snapshot">EVIDENCE PINNED</span>
+                  <span class="evidence-snapshot">SAVED RUN / S7</span>
                 </header>
                 <div class="evidence-body">
                   <aside class="evidence-sources">
-                    <p class="evidence-label">SOURCE SNAPSHOT</p>
+                    <p class="evidence-label">REAL EVIDENCE SNAPSHOT</p>
                     <div class="source-row" style="--stage: 0">
                       <span class="source-number">01</span>
-                      <div><strong>Pressure window</strong><small>Before and during alert</small></div>
+                      <div><strong>6,623 readings</strong><small>98.56% usable coverage</small></div>
                       <b>READY</b>
                     </div>
                     <div class="source-row" style="--stage: 1">
                       <span class="source-number">02</span>
-                      <div><strong>Sensor health</strong><small>Coverage and conflicts</small></div>
+                      <div><strong>P5 paired sensors</strong><small>ST3 through ST6</small></div>
                       <b>READY</b>
                     </div>
                     <div class="source-row" style="--stage: 2">
                       <span class="source-number">03</span>
-                      <div><strong>Operating history</strong><small>Recorded changes</small></div>
+                      <div><strong>Operating records</strong><small>P2, P7 and P5 context</small></div>
                       <b>READY</b>
                     </div>
                   </aside>
@@ -203,47 +203,67 @@
                     <div class="evidence-flow">
                       <div class="evidence-question">
                         <span>ALERT S7</span>
-                        <div><h4>What should the engineer inspect first?</h4><p>A sustained pressure change spans one connected pipeline region.</p></div>
+                        <div><h4>Which region should the engineer inspect first?</h4><p>Seven sections, 112 instruments and 11.2 km of simulated pipeline.</p></div>
                       </div>
                       <article class="evidence-check evidence-stage-1">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CHECK 01 / DATA QUALITY</small><strong>The pressure pattern is usable</strong></div>
+                          <div><small>CHECK 01 / DATA QUALITY</small><strong>98.56% of observations are usable</strong></div>
                         </div>
-                        <p>Paired instruments move together and retain enough coverage for review.</p>
-                        <blockquote>Missing readings are kept as unknown; they are not treated as normal pressure.</blockquote>
-                        <span class="evidence-citation">Pressure window + sensor-quality review</span>
+                        <p>6,623 of 6,720 expected observations remain available for the saved review.</p>
+                        <blockquote>Missing readings stay unknown; paired P5 sensors still preserve the local pattern.</blockquote>
+                        <span class="evidence-citation">S7 window [60,120) · source clock 125</span>
                       </article>
                       <article class="evidence-check evidence-stage-2">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CHECK 02 / COMPETING CAUSES</small><strong>No recorded operation explains the full pattern</strong></div>
+                          <div><small>CHECK 02 / COMPETING CAUSES</small><strong>P2 and P7 have different explanations</strong></div>
                         </div>
-                        <p>The investigation compares the alert with current operating records instead of assuming a leak.</p>
-                        <blockquote>No matching executed operation covers the affected and comparison signals.</blockquote>
-                        <span class="evidence-citation">Operating-history review</span>
+                        <p>P2 matches a +0.4 bar operating change; P7 matches a -0.75 bar gateway test.</p>
+                        <blockquote>The proposed P5 valve exercise was not approved or recorded as executed.</blockquote>
+                        <span class="evidence-citation">Current operating-history records</span>
                       </article>
                       <article class="evidence-check evidence-stage-3">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CHECK 03 / INSPECTION FOCUS</small><strong>One bounded region should be checked first</strong></div>
+                          <div><small>CHECK 03 / INSPECTION FOCUS</small><strong>P5 has the strongest paired local loss</strong></div>
                         </div>
-                        <p>A connected pressure pattern supports a priority interval, not an exact leak location.</p>
-                        <blockquote>Inspect the P1 region between the nearest stronger and weaker station pairs.</blockquote>
-                        <span class="evidence-citation">Pressure comparison + localization guidance</span>
+                        <p>ST4 and ST5 show paired drops of roughly 1.30–1.35 bar across separate gateways.</p>
+                        <blockquote>Saved run B prioritizes P5 from 700–900 m, with 500–1100 m kept as comparison context.</blockquote>
+                        <span class="evidence-citation">P5 pressure comparison · saved reviewed report</span>
                       </article>
                       <div class="evidence-decision">
-                        <div><small>REVIEW COMPLETE</small><strong>Inspection priority ready</strong><p>Check the bounded P1 region first; keep physical confirmation and operator approval separate.</p></div>
-                        <span class="evidence-action">OPEN EVIDENCE MAP</span>
+                        <div><small>REVIEW COMPLETE</small><strong>Prioritize P5 / 700–900 m</strong><p>A planning interval for human review, not a confirmed physical leak boundary.</p></div>
+                        <span class="evidence-action">SHOW SAVED REPORT</span>
                       </div>
                     </div>
                   </section>
                 </div>
-                <div class="evidence-toast"><span>✓</span> Report ready — 3 checks linked to sources</div>
+                <div class="real-result-panel">
+                  <div class="real-result-heading">
+                    <div><small>ACTUAL SAVED OUTPUT / S7</small><strong>P5 inspection priority: 700–900 m</strong></div>
+                    <span>REVIEWED REPORT</span>
+                  </div>
+                  <div class="real-result-visual subsea-result-visual">
+                    <img src="subsea-report.png" alt="" loading="lazy" decoding="async">
+                    <div class="real-result-callout">
+                      <small>WHAT THE ENGINEER GETS</small>
+                      <strong>Inspect the strongest local loss first.</strong>
+                      <p>ST4–ST5 show paired drops around 1.30–1.35 bar. The overlay marks a priority, not a confirmed leak.</p>
+                    </div>
+                  </div>
+                  <div class="real-result-metrics">
+                    <div><strong>700–900 m</strong><span>saved inspection priority</span></div>
+                    <div><strong>98.56%</strong><span>observations usable</span></div>
+                    <div><strong>38 / 66</strong><span>test alerts recommended inspection</span></div>
+                    <div><strong>28 / 66</strong><span>explicitly asked for more evidence</span></div>
+                  </div>
+                </div>
+                <div class="evidence-toast"><span>✓</span> Saved result — inspect P5 at 700–900 m</div>
               </div>
             </div>
           </div>
-          <figcaption><span>Evidence-led investigation</span><strong>Sources load first. Checks finish one by one. The inspection priority appears last.</strong></figcaption>
+          <figcaption><span>Actual saved S7 result</span><strong>P5 / 700–900 m inspection priority, shown on the reviewed report map with measured coverage and evaluation outcomes.</strong></figcaption>
         </figure>
       </article>
 
@@ -272,29 +292,29 @@
                   <span>New question</span>
                   <span>Library</span>
                 </div>
-                <div class="evidence-project"><strong>Research library</strong><span>997 papers / fixed release</span></div>
+                <div class="evidence-project"><strong>Live qualification</strong><span>AnglE source review</span></div>
               </aside>
               <div class="evidence-app">
                 <header class="evidence-app-header">
-                  <div><strong>Answer review</strong><span>Question 042 / selected papers</span></div>
-                  <span class="evidence-snapshot">3 PAPERS SELECTED</span>
+                  <div><strong>Answer review</strong><span>Live qualification / AnglE</span></div>
+                  <span class="evidence-snapshot">ACTUAL ANSWER</span>
                 </header>
                 <div class="evidence-body">
                   <aside class="evidence-sources">
-                    <p class="evidence-label">SELECTED SOURCES</p>
+                    <p class="evidence-label">REAL ANSWER RECORD</p>
                     <div class="source-row" style="--stage: 0">
                       <span class="source-number">01</span>
-                      <div><strong>Detector adaptation</strong><small>Methods and limits</small></div>
+                      <div><strong>AnglE paper</strong><small>Pages 1, 2 and 4–5</small></div>
                       <b>READY</b>
                     </div>
                     <div class="source-row" style="--stage: 1">
                       <span class="source-number">02</span>
-                      <div><strong>Sensor drift</strong><small>Long-term field data</small></div>
+                      <div><strong>8 passages</strong><small>Retrieved source evidence</small></div>
                       <b>READY</b>
                     </div>
                     <div class="source-row" style="--stage: 2">
                       <span class="source-number">03</span>
-                      <div><strong>Operating context</strong><small>Changing conditions</small></div>
+                      <div><strong>Citation [1]</strong><small>Source ID checked</small></div>
                       <b>READY</b>
                     </div>
                   </aside>
@@ -302,47 +322,67 @@
                     <div class="evidence-flow">
                       <div class="evidence-question">
                         <span>RESEARCH QUESTION</span>
-                        <div><h4>When should a detector adapt instead of raising an alarm?</h4><p>Compare the selected papers and preserve each source's limits.</p></div>
+                        <div><h4>What problem does AnglE address, and what approach does it propose?</h4><p>Answer from the qualified 997-paper release and retain the original evidence.</p></div>
                       </div>
                       <article class="evidence-check evidence-stage-1">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CLAIM 01 / CONTEXT</small><strong>Changing conditions can look like faults</strong></div>
+                          <div><small>CLAIM 01 / PROBLEM</small><strong>Cosine objectives can impede gradients</strong></div>
                         </div>
-                        <p>The answer separates a new operating baseline from a short abnormal spike.</p>
-                        <blockquote>Seasonal and operational changes can shift the range treated as normal.</blockquote>
-                        <span class="evidence-citation">Paper 01 · exact passage · page retained</span>
+                        <p>Cosine-based objectives have saturation zones that hinder text-embedding training.</p>
+                        <blockquote>The cited AnglE passage supports the vanishing-gradient explanation for STS.</blockquote>
+                        <span class="evidence-citation">Citation [1] · AnglE paper · page retained</span>
                       </article>
                       <article class="evidence-check evidence-stage-2">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CLAIM 02 / ADAPTATION</small><strong>Adapt only after a stable change</strong></div>
+                          <div><small>CLAIM 02 / APPROACH</small><strong>Optimize angles in complex space</strong></div>
                         </div>
-                        <p>Persistent evidence supports adaptation; isolated or weakly supported changes remain alerts.</p>
-                        <blockquote>The new pattern must persist before it is accepted as the updated normal.</blockquote>
-                        <span class="evidence-citation">Paper 02 · exact passage · page retained</span>
+                        <p>AnglE proposes angle optimization to avoid cosine saturation and improve embeddings.</p>
+                        <blockquote>The answer preserves the paper's proposed mechanism instead of returning a generic summary.</blockquote>
+                        <span class="evidence-citation">Citation [1] · exact witness checked</span>
                       </article>
                       <article class="evidence-check evidence-stage-3">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CLAIM 03 / CROSS-PAPER REVIEW</small><strong>The answer keeps the safety boundary</strong></div>
+                          <div><small>FINAL REVIEW / TRACEABILITY</small><strong>Both claims resolve to the original paper</strong></div>
                         </div>
-                        <p>The sources support guarded adaptation, not learning every abrupt change away.</p>
-                        <blockquote>Adaptation needs context and review when a change may signal a real fault.</blockquote>
-                        <span class="evidence-citation">Papers 01–03 · support checked separately</span>
+                        <p>The browser qualification opened the cited source and retained its page locations.</p>
+                        <blockquote>Eight source passages remain beside the answer for researcher verification.</blockquote>
+                        <span class="evidence-citation">Citation IDs checked · source panel available</span>
                       </article>
                       <div class="evidence-decision">
-                        <div><small>REVIEW COMPLETE</small><strong>Answer ready for researcher review</strong><p>Adapt to stable operating changes; keep abrupt or weakly supported shifts as alerts.</p></div>
-                        <span class="evidence-action">OPEN QUOTATIONS</span>
+                        <div><small>ANSWER COMPLETE</small><strong>2 cited claims / 8 source passages</strong><p>The actual result completed in 16.42 seconds with its evidence still openable.</p></div>
+                        <span class="evidence-action">SHOW ACTUAL ANSWER</span>
                       </div>
                     </div>
                   </section>
                 </div>
-                <div class="evidence-toast"><span>✓</span> Answer ready — 3 claims traceable to sources</div>
+                <div class="real-result-panel">
+                  <div class="real-result-heading">
+                    <div><small>ACTUAL APPLICATION OUTPUT / ANGLE</small><strong>Two claims answered with citation [1]</strong></div>
+                    <span>CITATION IDS CHECKED</span>
+                  </div>
+                  <div class="real-result-visual paper-result-visual">
+                    <img src="paper-lens-product.png" alt="" loading="lazy" decoding="async">
+                    <div class="real-result-callout">
+                      <small>WHAT THE RESEARCHER GETS</small>
+                      <strong>A concrete answer, not a workflow diagram.</strong>
+                      <p>Problem: cosine saturation impedes gradients. Approach: angle optimization in complex space.</p>
+                    </div>
+                  </div>
+                  <div class="real-result-metrics">
+                    <div><strong>2 claims</strong><span>linked to citation [1]</span></div>
+                    <div><strong>8 passages</strong><span>available for source review</span></div>
+                    <div><strong>16.42 s</strong><span>observed total response</span></div>
+                    <div><strong>9 / 20</strong><span>full-bar multi-paper answers</span></div>
+                  </div>
+                </div>
+                <div class="evidence-toast"><span>✓</span> Actual answer — 2 claims / 8 passages / 16.42 s</div>
               </div>
             </div>
           </div>
-          <figcaption><span>Claim-by-claim review</span><strong>Each conclusion arrives with its quotation and source before the answer is marked ready.</strong></figcaption>
+          <figcaption><span>Actual AnglE answer</span><strong>Two cited claims, eight source passages and the original paper remain together in the real application output.</strong></figcaption>
         </figure>
       </article>
 
