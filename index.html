@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://ngocthanhnguyen.me/">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/">
-  <link rel="stylesheet" href="styles.css?v=20261205-4">
+  <link rel="stylesheet" href="styles.css?v=20261205-5">
   <script>document.documentElement.classList.add("has-js");</script>
 </head>
 <body>
@@ -153,8 +153,8 @@
           <p class="project-index">03 / AI ENGINEERING PROJECT</p>
           <h3 id="subsea-title">Subsea Lens</h3>
           <p class="project-tagline">Turn a pressure alert into a reviewable inspection priority.</p>
-          <p>I built Subsea Lens to help an integrity engineer decide whether to inspect a pipeline segment, a sensor or operating history after a pressure alert. It keeps the alert, measurement window, data-quality findings and specialist conclusions in one reviewable workspace.</p>
-          <p>I built the dashboard, backend and three-role agent workflow around pinned evidence, bounded tools and source review. The system must either support its report with evidence or abstain.</p>
+          <p>I built Subsea Lens for an integrity engineer facing a pressure alert. It brings the readings, operating records and specialist checks together to answer one practical question: where should we inspect first, and why?</p>
+          <p>In the saved S7 case, the system reviewed 11.2 km of simulated pipeline and narrowed the first field check to 200 m at P5. The engineer can see which sensors agree, rule out known operating changes and review the remaining uncertainty before acting.</p>
           <p>Across 66 test alerts, the system gave a source-supported inspection recommendation in 38 cases and explicitly said there was not enough evidence in 28. Every run passed its evidence, isolation, recovery and traceability checks.</p>
           <div class="tags" aria-label="Subsea Lens technologies"><span>Python</span><span>FastAPI</span><span>PostgreSQL</span><span>Multi-agent AI</span></div>
           <div class="project-links">
@@ -166,9 +166,9 @@
           <div class="demo-browser">
             <div class="demo-browser-bar">
               <span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <strong>SUBSEA LENS / ALERT REVIEW</strong>
+              <strong>SUBSEA LENS / SAVED INSPECTION RESULT</strong>
               <div class="demo-playback-controls">
-                <span>PAUSE AT ANY STEP</span>
+                <span>RESULT FIRST · PAUSE ANYTIME</span>
                 <button type="button" data-demo-toggle aria-controls="subsea-evidence-demo" aria-pressed="false">Pause</button>
                 <button type="button" data-demo-replay aria-controls="subsea-evidence-demo">Replay</button>
               </div>
@@ -267,15 +267,15 @@
                 </div>
                 <div class="real-result-panel">
                   <div class="real-result-heading">
-                    <div><small>ACTUAL SAVED OUTPUT / S7</small><strong>P5 inspection priority: 700–900 m</strong></div>
+                    <div><small>ACTUAL SAVED INSPECTION PLAN / S7</small><strong>P5 inspection priority: 700–900 m</strong></div>
                     <span>REVIEWED REPORT</span>
                   </div>
                   <div class="real-result-visual subsea-result-visual">
-                    <img src="subsea-report.png" alt="" loading="lazy" decoding="async">
+                    <img src="subsea-report.png" alt="" decoding="async">
                     <div class="real-result-callout">
-                      <small>WHAT THE ENGINEER GETS</small>
-                      <strong>A clear place to start the inspection.</strong>
-                      <p>Two independent sensors point to P5 at 700–900 m. The map shows where to look first without claiming that a leak is already confirmed.</p>
+                      <small>THE BUYER SEES THE VALUE FIRST</small>
+                      <strong>From 11.2 km of pipeline to a 200 m first inspection.</strong>
+                      <p>Two independent sensors point to P5 at 700–900 m. The engineer gets a practical starting point and the evidence needed to review it.</p>
                     </div>
                   </div>
                   <div class="real-result-metrics">
