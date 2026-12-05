@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://ngocthanhnguyen.me/">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/">
-  <link rel="stylesheet" href="styles.css?v=20261205-8">
+  <link rel="stylesheet" href="styles.css?v=20261205-9">
   <script src="workflow.js?v=20261205-1" defer></script>
 </head>
 <body>
@@ -370,16 +370,16 @@
           <div>
             <p class="project-index">03 / AI ENGINEERING · SYNTHETIC SCENARIO</p>
             <h3 id="subsea-title">Subsea Lens</h3>
-            <p class="project-tagline">Evidence-grounded investigation for subsea integrity</p>
+            <p class="project-tagline">From an ambiguous pressure alert to a defensible integrity decision</p>
           </div>
-          <p class="project-abstract">A subsea pressure alert does not reveal whether the cause is a leak, a faulty sensor or a normal operating change. Subsea Lens brings the relevant evidence into one review and turns it into an inspection priority that the engineer can verify.</p>
+          <p class="project-abstract">An integrity engineer rarely needs another red dot. The difficult question is whether an alert reflects a physical event, an instrumentation problem or a known operating change, and whether the available evidence is complete enough to act. Subsea Lens prepares that evidence for review before it proposes a next step.</p>
         </header>
         <div class="case-layout">
           <div class="project-content case-story">
-            <p>I built the evidence rules, investigation workflow, API, database, dashboard, evaluation and recovery behavior as one system. Measurements are first checked for completeness and quality, operating records are then used to remove known explanations, and only the remaining evidence can support the final report. The AI explains that bounded evidence rather than deciding what evidence is allowed.</p>
-            <p>In the saved synthetic incident, the system reviewed an <strong>11.2 km pipeline network</strong> and narrowed the first inspection to <strong>200 m at P5</strong>. The report kept the supporting sensor pattern beside the recommendation and stated that incomplete quality coverage prevented the system from claiming that a leak had been confirmed.</p>
-            <p>The evaluation also changed the architecture decision. On familiar labelled cases, a simpler rules-based workflow produced <strong>18 correct reports out of 18</strong> and was much faster than the agent workflow, which produced 15 out of 18. On a separate set of unfamiliar scenarios, the system withheld a recommendation in <strong>17 of 24 cases</strong> instead of forcing an answer.</p>
-            <p>These results show that agents should not be the default when deterministic logic already solves the task. They are justified only when flexible evidence gathering adds measurable value. The scenarios and data are synthetic, so the project does not establish field accuracy or replace an offshore safety process.</p>
+            <p>My doctoral research showed why this review is difficult. Marine measurements can be degraded by sensor failure, environmental disturbance, communication loss and human operation; even a pressure shift can follow sensor tilt or a maintenance-related depth change rather than a loss of containment. In practice, experienced engineers still spend time reconciling measurements, missing observations, sensor context and operating records before they can decide whether an alert should be escalated.</p>
+            <p>I built Subsea Lens around that decision rather than around anomaly detection alone. The system fixes the exact evidence window, preserves missing readings, checks each instrument against its own normal reference, separates physical proximity from shared communication paths and keeps the original records beside every conclusion. The model can organize and explain this evidence, but application rules control which evidence is comparable and when the system must stop without an answer.</p>
+            <p>The saved S7 investigation makes the difference visible. P2, P7 and P5 all look abnormal, yet they do not justify the same action. P2 moves with a recorded operating adjustment. Eight P7 readings share one gateway and align with an approved calibration test, so their agreement is not independent confirmation. At P5, paired instruments on separate gateways show the strongest persistent local loss, with no approved operating record that explains it.</p>
+            <p>The reviewed report therefore prioritizes <strong>P5 at 700–900 m</strong>, while keeping the wider 500–1,100 m pattern and the unresolved limitations visible. It does not claim that a leak has been located. On familiar labelled cases, a deterministic workflow produced <strong>18 correct reports out of 18</strong>, compared with 15 out of 18 for the slower agent workflow; on unfamiliar scenario families, the system withheld a recommendation in <strong>17 of 24 cases</strong>. The engineering conclusion was to keep deterministic logic for repeatable checks and use agents only where flexible evidence gathering earns its additional cost.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
               <a id="subsea-architecture-title" href="subsea-lens-architecture.html">Architecture &amp; evaluation</a>
@@ -517,11 +517,11 @@
           </div>
           <figcaption><strong>Real system output from synthetic scenario S7. The unexplained pressure pattern is strongest near P5, leading to a first inspection area of 700–900 m while the remaining uncertainty stays visible.</strong></figcaption>
         </figure>
-        <figure class="workflow-demo workflow-subsea" data-workflow data-interval="7000" aria-label="Animated Subsea Lens investigation workflow">
+        <figure class="workflow-demo workflow-subsea" data-workflow data-interval="8500" aria-label="Animated Subsea Lens integrity-engineer decision workflow">
           <div class="workflow-window">
             <header class="workflow-window-bar">
               <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <div class="workflow-window-title"><strong>SUBSEA LENS / SAVED INVESTIGATION S7</strong><span data-workflow-status></span></div>
+              <div class="workflow-window-title"><strong>SUBSEA LENS / INTEGRITY REVIEW S7</strong><span data-workflow-status></span></div>
               <div class="workflow-controls">
                 <button type="button" data-workflow-toggle>Pause</button>
                 <button type="button" data-workflow-replay>Replay</button>
@@ -529,64 +529,89 @@
             </header>
             <div class="workflow-app">
               <nav class="workflow-nav" aria-label="Subsea Lens workflow steps">
-                <button type="button" data-workflow-step data-label="Scope the alert"><span>01</span><strong>Scope</strong><small>See the whole pipeline before narrowing it.</small></button>
-                <button type="button" data-workflow-step data-label="Check the readings"><span>02</span><strong>Verify</strong><small>Confirm there is enough reliable evidence.</small></button>
-                <button type="button" data-workflow-step data-label="Remove known explanations"><span>03</span><strong>Eliminate</strong><small>Separate operating changes from unexplained movement.</small></button>
-                <button type="button" data-workflow-step data-label="Compare independent sensors"><span>04</span><strong>Corroborate</strong><small>Look for agreement across gateways.</small></button>
-                <button type="button" data-workflow-step data-label="Define the first inspection"><span>05</span><strong>Recommend</strong><small>Give the engineer a bounded next action.</small></button>
+                <button type="button" data-workflow-step data-label="Face an ambiguous alert"><span>01</span><strong>Alert</strong><small>Many red dots, but no defensible cause or action yet.</small></button>
+                <button type="button" data-workflow-step data-label="Assemble the missing context"><span>02</span><strong>Prepare</strong><small>Reconcile measurements, sensor context and operating records.</small></button>
+                <button type="button" data-workflow-step data-label="Decide what evidence can be trusted"><span>03</span><strong>Qualify</strong><small>Preserve gaps and compare only compatible observations.</small></button>
+                <button type="button" data-workflow-step data-label="Separate competing explanations"><span>04</span><strong>Interpret</strong><small>Similar alerts can require different engineering responses.</small></button>
+                <button type="button" data-workflow-step data-label="Issue a bounded integrity decision"><span>05</span><strong>Decide</strong><small>Prioritize the next check and state what remains unknown.</small></button>
               </nav>
               <div class="workflow-canvas">
-                <section class="workflow-frame" data-workflow-frame aria-label="Scope the subsea alert">
-                  <div class="workflow-frame-heading"><span>Scope the alert</span><h4>The pressure alert covers an 11.2 km pipeline network.</h4><p>The system begins with all seven sections visible so the first recommendation is not made from one isolated reading.</p></div>
-                  <div class="subsea-map-stage">
-                    <img src="subsea-report.png" alt="Full Subsea Lens pipeline map before the investigation is narrowed" loading="lazy">
-                    <div class="map-overlay map-overlay-network"><span>Alert S7</span><strong>7 sections · 11.2 km</strong><p>Pressure movement is visible at several locations. No inspection area has been chosen yet.</p></div>
+                <section class="workflow-frame" data-workflow-frame aria-label="An ambiguous subsea pressure alert">
+                  <div class="workflow-frame-heading"><span>The engineer's starting point</span><h4>The alert shows abnormal pressure across the network, but it does not explain what happened.</h4><p>Sensor faults, missing data, an operating change and a possible physical event appear in the same window. Acting on the number of red dots alone could send the wrong team to the wrong place.</p></div>
+                  <div class="subsea-alert-stage">
+                    <img src="subsea-lens-product.png" alt="Subsea Lens unresolved warning with pressure alerts across the S7 pipeline network" loading="lazy">
+                    <aside aria-label="Why the subsea alert remains unresolved">
+                      <span>Unresolved warning</span>
+                      <strong>An anomaly is not yet an integrity decision.</strong>
+                      <p>The engineer still has to establish which observations are trustworthy, which instruments share a failure path and whether operations already explain part of the pattern.</p>
+                      <div><b>112</b><small>instruments across seven connected sections</small></div>
+                      <div><b>3</b><small>competing explanation classes</small></div>
+                    </aside>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Check subsea readings">
-                  <div class="workflow-frame-heading"><span>Check the readings</span><h4>The workflow verifies the evidence before discussing a cause.</h4><p>Missing values remain missing, and weak sensors cannot support the final recommendation.</p></div>
-                  <div class="evidence-ledger">
-                    <div class="ledger-row is-ready"><span>01</span><div><strong>6,623 readings received</strong><p>98.56% of the expected alert window is available.</p></div><b>READY</b></div>
-                    <div class="ledger-row is-ready"><span>02</span><div><strong>Sensor quality checked</strong><p>Readings that fail the quality rules are removed from the decision.</p></div><b>READY</b></div>
-                    <div class="ledger-row is-ready"><span>03</span><div><strong>Independent gateways present</strong><p>The event can be compared across separate measurement paths.</p></div><b>READY</b></div>
-                    <div class="ledger-note"><strong>Evidence rule</strong><p>The system does not fill missing measurements merely to produce a complete-looking pattern.</p></div>
+                <section class="workflow-frame" data-workflow-frame aria-label="Assemble subsea integrity evidence">
+                  <div class="workflow-frame-heading"><span>The manual burden</span><h4>Before escalation, the engineer must reconstruct one coherent case from records that answer different questions.</h4><p>Measurements describe the pressure behavior; asset metadata explains depth, location and shared gateways; operating and maintenance records establish whether a visible change may already have a known explanation.</p></div>
+                  <div class="integrity-workbench">
+                    <article>
+                      <span>Measurement window</span>
+                      <strong>6,623 usable of 6,720 expected observations</strong>
+                      <p>Missing values stay visible. Each instrument is compared with its own normal level rather than with a sensor at another depth.</p>
+                      <b>Window [60,120) · source clock 125</b>
+                    </article>
+                    <article>
+                      <span>Sensor and network context</span>
+                      <strong>Physical neighbors are not the same as shared gateways</strong>
+                      <p>Several readings can agree because they share one communication or conversion path. That agreement cannot be treated as independent corroboration.</p>
+                      <b>112 instruments · paired A/B channels</b>
+                    </article>
+                    <article>
+                      <span>Operating history</span>
+                      <strong>Approved actions, drafts and missing records carry different weight</strong>
+                      <p>P2 has a recorded pressure-setting change. P7 has an approved gateway test. P5 has only an unapproved proposal, which does not establish that an action occurred.</p>
+                      <b>Original records remain open for review</b>
+                    </article>
+                    <div class="workbench-consequence"><span>Why this takes expertise</span><strong>The same pressure shape can support a different decision when depth, missingness, topology or maintenance context changes.</strong></div>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Remove known subsea explanations">
-                  <div class="workflow-frame-heading"><span>Remove known explanations</span><h4>Two visible changes have operating records that explain them.</h4><p>Known activities are removed before the workflow decides which signal still deserves attention.</p></div>
-                  <div class="explanation-board">
-                    <article><span>P2</span><strong>+0.4 bar movement</strong><p>A recorded operating adjustment occurred at the same time.</p><b>Explained · not first priority</b></article>
-                    <article><span>P7</span><strong>−0.75 bar movement</strong><p>The drop occurred during a documented gateway test.</p><b>Explained · not first priority</b></article>
-                    <article class="unexplained"><span>P5</span><strong>−1.30 to −1.35 bar</strong><p>No operating record explains the simultaneous movement.</p><b>Still unexplained</b></article>
-                  </div>
-                </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Compare independent subsea sensors">
-                  <div class="workflow-frame-heading"><span>Compare independent sensors</span><h4>Two sensors on separate gateways fall together at P5.</h4><p>Agreement across independent measurement paths makes one faulty sensor a less likely explanation.</p></div>
-                  <div class="sensor-pair-stage">
-                    <div class="pair-chart">
-                      <svg viewBox="0 0 760 330" role="img" aria-label="Two independent P5 sensors showing the same pressure drop">
-                        <g class="chart-grid"><path d="M70 55H720M70 115H720M70 175H720M70 235H720M70 295H720"/><path d="M70 55V295M200 55V295M330 55V295M460 55V295M590 55V295M720 55V295"/></g>
-                        <rect class="event-window" x="445" y="55" width="95" height="240" rx="8"/>
-                        <polyline class="pair-line pair-one trace-draw" points="70,109 90,110 110,101 130,109 150,101 170,105 190,102 210,109 230,104 250,104 270,105 290,101 310,109 330,103 350,101 370,105 390,100 410,104 430,103 450,104 470,232 490,226 510,223 530,232 550,233 570,224 590,226 610,223 630,234 650,233 670,231 690,227 710,227 720,223"/>
-                        <polyline class="pair-line pair-two trace-draw" points="70,127 90,130 110,125 130,131 150,128 170,132 190,136 210,127 230,136 250,129 270,132 290,131 310,134 330,135 350,133 370,125 390,124 410,128 430,134 450,125 470,253 490,259 510,251 530,255 550,256 570,259 590,261 610,252 630,250 650,261 670,254 690,250 710,253 720,258"/>
-                        <text x="82" y="88">ST4 / GATEWAY A</text><text x="82" y="151">ST5 / GATEWAY B</text><text x="455" y="78">P5 EVENT</text>
-                      </svg>
+                <section class="workflow-frame" data-workflow-frame aria-label="Qualify subsea integrity evidence">
+                  <div class="workflow-frame-heading"><span>Build the evidence packet</span><h4>The system makes the evidence comparable before anyone discusses physical cause.</h4><p>It fixes the time window and source versions, preserves the original rows and exclusions, normalizes documented units and checks whether the observations are complete enough to support the requested decision.</p></div>
+                  <div class="evidence-packet-stage">
+                    <img src="subsea-investigation-running.png" alt="Subsea Lens investigation workspace showing an unresolved warning, pipeline map, sensor trend and evidence review" loading="lazy">
+                    <div class="packet-checks">
+                      <div><i>01</i><p><strong>Quality before diagnosis</strong><span>Gaps and conflicting readings remain visible instead of becoming zero or a healthy default.</span></p></div>
+                      <div><i>02</i><p><strong>Comparable pressure evidence</strong><span>Units, reference, depth and per-sensor baselines are checked before changes are compared.</span></p></div>
+                      <div><i>03</i><p><strong>Traceable source boundary</strong><span>Every conclusion keeps its measurement rows, record revision and evidence time.</span></p></div>
+                      <div class="packet-stop"><i>!</i><p><strong>Insufficient evidence is a valid result</strong><span>If relevant neighbors are missing or conflicting, the system does not dismiss the alert.</span></p></div>
                     </div>
-                    <aside class="pair-result" aria-label="Subsea Lens corroboration result"><span>Independent agreement</span><strong>Both sensors fall together.</strong><p>The pattern is localized near P5 and remains unexplained after the operating records are checked.</p><b>Support found</b></aside>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Define the first subsea inspection">
-                  <div class="workflow-frame-heading"><span>Define the first inspection</span><h4>The final report narrows the first field check to 700–900 m at P5.</h4><p>This is an inspection priority supported by the saved evidence, not proof that a leak exists.</p></div>
+                <section class="workflow-frame" data-workflow-frame aria-label="Interpret competing subsea explanations">
+                  <div class="workflow-frame-heading"><span>Interpret, do not count alerts</span><h4>Three abnormal areas lead to three different engineering responses.</h4><p>The value comes from preserving the reason each pattern deserves a different next step, not from converting every anomaly into the same diagnosis.</p></div>
+                  <div class="explanation-board explanation-board-engineer">
+                    <article><span>P2 · OPERATING CONTEXT</span><strong>About +0.4 bar on paired instruments</strong><p>The timing and magnitude agree with a recorded pressure-setting change. An isolated spike still remains an instrumentation concern.</p><b>Review the sensor issue; do not prioritize a pipeline inspection here.</b></article>
+                    <article><span>P7 · SHARED PATH</span><strong>About −0.75 bar across eight readings</strong><p>The affected instruments share one gateway and align with an approved calibration test. The count exaggerates the amount of independent evidence.</p><b>Check the shared measurement path and retain physical uncertainty.</b></article>
+                    <article class="unexplained"><span>P5 · LOCAL PHYSICAL PATTERN</span><strong>About −1.30 to −1.35 bar at the strongest stations</strong><p>Paired instruments on separate gateways fall together, neighboring stations also move, and no approved operating record explains the change.</p><b>Prioritize a bounded field inspection.</b></article>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Issue a bounded subsea integrity decision">
+                  <div class="workflow-frame-heading"><span>The engineer's decision packet</span><h4>The report recommends what to check next and preserves the boundary of what the evidence can support.</h4><p>The physical action remains with the engineer. The system supplies a reviewable priority, the competing explanations and the unresolved evidence—not a safety certificate.</p></div>
                   <div class="subsea-result-stage">
-                    <img src="subsea-report.png" alt="Subsea Lens saved report highlighting P5 as the first inspection area" loading="lazy">
-                    <aside aria-label="Subsea Lens inspection recommendation"><span>Recommendation ready</span><strong>Inspect P5 at 700–900 m first.</strong><p>The branch pattern supports a localized event. Incomplete quality coverage keeps the conclusion at suspected-leak confidence.</p><div><b>11.2 km</b><small>network reviewed</small></div><div><b>200 m</b><small>first inspection area</small></div></aside>
+                    <img src="subsea-report.png" alt="Subsea Lens reviewed report highlighting P5 as the first inspection priority" loading="lazy">
+                    <aside aria-label="Subsea Lens bounded integrity recommendation">
+                      <span>Reviewed next step</span>
+                      <strong>Inspect P5 at 700–900 m first.</strong>
+                      <p>The strongest local loss is supported by paired instruments across separate gateways. Keep 500–1,100 m visible as comparison context, check the P7 gateway separately and retain the P2 instrumentation concern.</p>
+                      <div><b>200 m</b><small>first inspection priority</small></div>
+                      <div><b>No</b><small>confirmed leak boundary</small></div>
+                      <em>Still unknown: incomplete operating logs, partial health review and no field validation.</em>
+                    </aside>
                   </div>
                 </section>
               </div>
             </div>
             <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
           </div>
-          <figcaption><strong>The saved synthetic case is shown as a complete investigation: verify the readings, remove known explanations, compare independent sensors and only then define the first inspection area.</strong></figcaption>
+          <figcaption><strong>The workflow is designed around the integrity engineer's real decision: turn an ambiguous alert into a traceable inspection priority, instrumentation follow-up or explicit abstention without hiding missing or conflicting evidence.</strong></figcaption>
         </figure>
         </div>
       </article>

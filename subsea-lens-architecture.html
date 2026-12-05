@@ -7,7 +7,7 @@
   <meta name="description" content="How Subsea Lens supports inspection prioritization with bounded agents, source review, abstention and defensible workflow evaluation.">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/subsea-lens-architecture.html">
-  <link rel="stylesheet" href="styles.css?v=20261205-7">
+  <link rel="stylesheet" href="styles.css?v=20261205-9">
   <link rel="stylesheet" href="project-notes.css?v=20261204-5">
 </head>
 <body>
@@ -23,8 +23,8 @@
       <header class="case-study-heading">
         <p class="eyebrow">AGENT DESIGN &amp; ORCHESTRATION</p>
         <h1>Subsea Lens</h1>
-        <p class="case-study-lead">From a pressure alert to a reviewable inspection priority.</p>
-        <p>The business decision is what to inspect next. I built the dashboard, backend and three-role workflow that compare pressure behavior, sensor quality and operating records.</p>
+        <p class="case-study-lead">A pressure alert is not a diagnosis. The integrity engineer still has to decide whether the evidence supports a field inspection, an instrumentation check, an operating explanation or no conclusion yet.</p>
+        <p>I built the dashboard, backend and investigation workflow to assemble that decision packet from pressure behavior, measurement quality, sensor topology and operating records while preserving the original evidence and its limits.</p>
         <p class="architecture-summary"><strong>Current status:</strong> public and runnable with synthetic data. The agent workflow remains experimental because a simpler deterministic baseline performed better on known cases.</p>
       </header>
 
@@ -43,7 +43,7 @@
       </figure>
 
       <div class="case-study-at-glance">
-        <article><span>Business decision</span><p>Choose whether to inspect a pipeline segment, a sensor or operating history after a pressure alert.</p></article>
+        <article><span>Business decision</span><p>Decide whether the available evidence supports a bounded inspection, an instrumentation or operations follow-up, or an explicit abstention.</p></article>
         <article><span>System I owned</span><p>FastAPI/PostgreSQL backend, TypeScript dashboard, pinned source snapshots, scoped tools, budgets, recovery and tracing.</p></article>
         <article><span>Baseline comparison</span><p>A deterministic workflow produced 18/18 correct reports at 0.56 s median; the agents produced 15/18 at 129 s median.</p></article>
         <article><span>Unseen-family behavior</span><p>On a family-separated synthetic set, 7/24 cases were supported and 17/24 abstained instead of forcing a recommendation.</p></article>
@@ -51,9 +51,9 @@
 
       <section id="business-decision" aria-labelledby="business-decision-title">
         <p class="section-kicker">01 / BUSINESS DECISION</p>
-        <h2 id="business-decision-title">Prioritize the next inspection with traceable evidence.</h2>
-        <p>A pressure change can point to a physical issue, a sensor problem or a normal operating event. The engineer needs a clear next inspection target and a traceable reason for it.</p>
-        <p>Subsea Lens keeps the alert, measurement quality, operating history and reviewed findings in one workspace. It returns a source-linked priority or an explicit abstention so the engineer can choose the next physical inspection.</p>
+        <h2 id="business-decision-title">Turn an ambiguous alert into a decision the engineer can defend.</h2>
+        <p>Marine measurements can be degraded by sensor behavior, environmental conditions, communication paths and human operation. A pressure change may therefore indicate a physical event, an instrumentation problem or a known operating action. Several sensors can also agree because they share one gateway, while missing neighboring readings can make an apparently quiet area impossible to clear.</p>
+        <p>The engineer's work is to reconcile these possibilities before escalation. Subsea Lens fixes the evidence window, preserves missing and conflicting observations, distinguishes physical neighbors from shared infrastructure and keeps the original operating records beside each conclusion. It returns a source-linked inspection priority, a separate instrumentation or operations follow-up, or an explicit abstention when the evidence is not sufficient. The engineer retains the physical decision.</p>
       </section>
 
       <section id="orchestration" aria-labelledby="orchestration-title">
