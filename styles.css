@@ -910,6 +910,11 @@ figcaption span { color: var(--muted); }
   font-size: 1rem;
   font-weight: 500;
 }
+.project-abstract {
+  color: var(--muted);
+  font-size: 1.08rem;
+  line-height: 1.75;
+}
 .case-outcome {
   padding: 1.5rem 1.6rem;
   border-left: 4px solid var(--accent);
@@ -973,6 +978,17 @@ figcaption span { color: var(--muted); }
   margin-top: .75rem;
   color: var(--muted);
   font-size: .94rem;
+}
+.case-story > p {
+  color: var(--muted);
+  font-size: .97rem;
+  line-height: 1.8;
+}
+.case-story > p:first-child {
+  margin-top: 0;
+}
+.case-story > p strong {
+  color: var(--ink);
 }
 .proof-strip {
   display: grid;

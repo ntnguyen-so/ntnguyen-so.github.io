@@ -118,26 +118,14 @@
             <h3 id="adapad-title">AdapAD</h3>
             <p class="project-tagline">Adaptive anomaly detection for marine sensor streams</p>
           </div>
-          <p class="case-outcome"><span>What changed</span><strong>Marine sensors change with seasons and operations. AdapAD learned those normal shifts, outperformed 40 existing detectors in published tests, and was integrated into Azure Smart Ocean.</strong></p>
+          <p class="project-abstract">Marine sensor readings drift as seasons, instruments and operating conditions change. AdapAD was developed to distinguish these normal changes from faults, so automatic quality control can adapt without turning every shift into an alarm.</p>
         </header>
         <div class="case-layout">
           <div class="project-content case-story">
-            <section class="story-block">
-              <span class="story-label">Why I built it</span>
-              <h4>A fixed alarm rule creates the wrong kind of work.</h4>
-              <p>Healthy marine readings can move as the season, sensor or operating condition changes. A fixed rule may then send engineers false alarms, while simply widening the rule can hide a real fault. I designed AdapAD to learn how normal behavior is changing and still flag a reading that no longer fits that new normal.</p>
-            </section>
-            <div class="proof-strip">
-              <div><strong>40 detectors</strong><span>AdapAD performed better in the published marine-data comparison.</span></div>
-              <div><strong>9 experts at 6 organizations</strong><span>Marine specialists helped define and review the problem.</span></div>
-              <div><strong>Azure Smart Ocean</strong><span>I integrated the method into the platform’s automatic data-quality checks.</span></div>
-            </div>
-            <p class="proof-note">An embedded version reached SmartGuard commercial evaluation. This is not a claim of broad production deployment.</p>
-            <dl class="judgment-grid">
-              <div><dt>What I owned</dt><dd>I led the work from defining the problem and designing the method through experiments, expert review, code, publication, Azure integration and industry handoff.</dd></div>
-              <div><dt>Important choice</dt><dd>The detector does not adapt immediately to every new reading. It first needs enough normal data and still uses safety ranges, because learning too quickly can teach the system that a fault is normal.</dd></div>
-              <div><dt>Where it stops</dt><dd>The published method monitors one signal at a time and needs training and warm-up data. It still has to be validated for each new asset and operating environment.</dd></div>
-            </dl>
+            <p>Existing anomaly detectors often assume that normal behavior remains stable. In marine monitoring, that assumption creates false alarms when healthy data changes with the environment, while a threshold made too permissive can hide a real problem. I designed a two-stage method that first learns how normal behavior is evolving and then adapts the anomaly boundary around it.</p>
+            <p>I led the work from the initial problem definition through algorithm design, implementation, experiments and publication. The method was compared with <strong>40 existing detectors</strong> on marine sensor data, and the problem and evaluation were developed with input from <strong>nine experts at six marine organizations</strong>.</p>
+            <p>After the research evaluation, I integrated AdapAD into the Azure-hosted Smart Ocean platform for automatic data-quality control. An embedded version also reached commercial evaluation for Aanderaa’s SmartGuard data logger. These are concrete industry steps, although the SmartGuard work was an evaluation rather than a production deployment.</p>
+            <p>The published method monitors one signal at a time and needs sufficient training and warm-up data before it can adapt safely. I therefore kept operational range checks around the learned behavior and would validate the method again for each new asset and operating environment.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/AdapAD_alg">Source code &amp; experiments</a>
               <a href="https://www.sciencedirect.com/science/article/pii/S254266052400355X">Read the paper</a>
@@ -145,7 +133,7 @@
           </div>
           <figure class="project-visual case-visual case-visual-research">
             <img src="adapad-story.svg" alt="Conceptual comparison of fixed and adaptive anomaly thresholds" decoding="async">
-            <figcaption><span>What this means for the engineer</span><strong>The system follows legitimate environmental drift, reduces false alarms from a fixed rule, and still exposes a true departure.</strong></figcaption>
+            <figcaption><strong>The adaptive range follows legitimate environmental drift while a reading that still departs from the new normal remains visible.</strong></figcaption>
           </figure>
         </div>
       </article>
@@ -157,26 +145,14 @@
             <h3 id="mumsad-title">MuMSAD</h3>
             <p class="project-tagline">Interpretable multivariate anomaly detection</p>
           </div>
-          <p class="case-outcome"><span>What changed</span><strong>Instead of forcing one detector onto every sensor system, MuMSAD chose among 10 methods and showed engineers which signals contributed to the alarm.</strong></p>
+          <p class="project-abstract">Marine systems record several related signals, but the best anomaly detector varies from one dataset to another. MuMSAD selects an appropriate method and preserves the sensor-level explanation needed to investigate the event.</p>
         </header>
         <div class="case-layout case-layout-reverse">
           <div class="project-content case-story">
-            <section class="story-block">
-              <span class="story-label">Why I built it</span>
-              <h4>An alarm is not useful if the engineer still does not know where to start.</h4>
-              <p>Groups of sensors behave differently from one asset to another, so the same detector will not be the best choice every time. I built MuMSAD to choose among 10 understandable detection methods and then show which sensor signals changed together during the event.</p>
-            </section>
-            <div class="proof-strip">
-              <div><strong>10 detection methods</strong><span>The system selects the method that best fits each sensor dataset.</span></div>
-              <div><strong>554 day-long datasets</strong><span>The benchmark covered multivariate marine sensor data.</span></div>
-              <div><strong>15% better detection</strong><span>The published study also reported up to 20% better explanation quality.</span></div>
-            </div>
-            <p class="proof-note">Reported benchmark improvements. Reach Subsea evaluated the approach in a proof of concept, not a production deployment.</p>
-            <dl class="judgment-grid">
-              <div><dt>What I owned</dt><dd>I designed the selection framework, the experiments, the way explanation quality was measured, the paper and the public implementation.</dd></div>
-              <div><dt>Important choice</dt><dd>I kept the 10 detection methods understandable and used machine learning only to choose between them. A more accurate alarm was not enough if it hid the signals that caused it.</dd></div>
-              <div><dt>Where it stops</dt><dd>The results come from a benchmark and a Reach Subsea proof of concept. Each production asset would still need its own validation and operating limits.</dd></div>
-            </dl>
+            <p>A single anomaly score is not enough when several sensors change together. The engineer also needs to know which signals contributed to the event and whether the chosen detector suits the data. I built MuMSAD around a curated library of <strong>10 interpretable detectors</strong>, using machine learning to select between them rather than replacing them with another opaque model.</p>
+            <p>I designed the selection framework, implementation and evaluation, including the way explanation quality was measured. The study covered <strong>554 day-long multivariate sensor datasets</strong> and reported a <strong>15% improvement in detection accuracy</strong> and up to a <strong>20% improvement in interpretability</strong> compared with using one detector across all datasets.</p>
+            <p>The framework was also introduced to Reach Subsea in a proof of concept for checking sensors used by remotely operated underwater vehicles. The value of that work was not only a stronger alarm, but a clearer starting point for the engineer because the contributing sensor dimensions remained visible.</p>
+            <p>The evidence is still benchmark and proof-of-concept evidence, not a production deployment. Each asset would require its own validation data, operating thresholds and review of whether the selected detector remains appropriate over time.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/MuMSAD_framework">Source code &amp; experiments</a>
               <a href="https://inria.hal.science/hal-05630535/file/ieeebigdata25-marineanomalies.pdf">Read the paper</a>
@@ -184,7 +160,7 @@
           </div>
           <figure class="project-visual case-visual case-visual-research">
             <img src="mumsad-story.svg" alt="Conceptual MuMSAD selector and contributing-sensor heatmap" decoding="async">
-            <figcaption><span>What this means for the engineer</span><strong>Instead of one unexplained alarm score, the system chooses an appropriate method and points to the sensor signals that changed together.</strong></figcaption>
+            <figcaption><strong>The system selects a suitable detector and then shows which sensor signals changed together, giving the engineer a practical place to begin the investigation.</strong></figcaption>
           </figure>
         </div>
       </article>
@@ -196,26 +172,14 @@
             <h3 id="subsea-title">Subsea Lens</h3>
             <p class="project-tagline">Evidence-grounded investigation for subsea integrity</p>
           </div>
-          <p class="case-outcome"><span>What changed</span><strong>In the saved synthetic incident, the engineer did not have to inspect all 11.2 km. The system pointed to one 200 m segment and showed the evidence and uncertainty behind that choice.</strong></p>
+          <p class="project-abstract">A subsea pressure alert does not reveal whether the cause is a leak, a faulty sensor or a normal operating change. Subsea Lens brings the relevant evidence into one review and turns it into an inspection priority that the engineer can verify.</p>
         </header>
         <div class="case-layout">
           <div class="project-content case-story">
-            <section class="story-block">
-              <span class="story-label">Why I built it</span>
-              <h4>A pressure drop tells the engineer that something changed, but not what happened or where to inspect.</h4>
-              <p>The cause may be a leak, a faulty sensor or a normal operating change. I built Subsea Lens to bring the readings, data-quality checks and operating records into one review. The software controls which evidence can be used, and the AI explains the result without filling gaps with invented certainty.</p>
-            </section>
-            <div class="proof-strip">
-              <div><strong>11.2 km reduced to 200 m</strong><span>The saved case gave the engineer a practical place to inspect first.</span></div>
-              <div><strong>18 of 18 known cases</strong><span>A simpler rules-based workflow handled every familiar case correctly and quickly.</span></div>
-              <div><strong>17 of 24 unfamiliar cases</strong><span>The system stopped and asked for more evidence rather than forcing an answer.</span></div>
-            </div>
-            <p class="proof-note">The comparison changed my design decision. On familiar cases, the simpler workflow was both more accurate and much faster than the agent version, so AI agents should not be the default.</p>
-            <dl class="judgment-grid">
-              <div><dt>What I owned</dt><dd>I built the evidence rules, investigation workflow, API, database, dashboard, evaluation and recovery behavior as one complete system.</dd></div>
-              <div><dt>What testing changed</dt><dd>I compared the agent workflow with a simpler rules-based version. The simpler version won on familiar cases, so I would use agents only when flexible investigation clearly adds value.</dd></div>
-              <div><dt>What this does not prove</dt><dd>The scenarios and data are synthetic. The project shows how to build a reviewable investigation, not that it can detect real offshore leaks or replace a safety process.</dd></div>
-            </dl>
+            <p>I built the evidence rules, investigation workflow, API, database, dashboard, evaluation and recovery behavior as one system. Measurements are first checked for completeness and quality, operating records are then used to remove known explanations, and only the remaining evidence can support the final report. The AI explains that bounded evidence rather than deciding what evidence is allowed.</p>
+            <p>In the saved synthetic incident, the system reviewed an <strong>11.2 km pipeline network</strong> and narrowed the first inspection to <strong>200 m at P5</strong>. The report kept the supporting sensor pattern beside the recommendation and stated that incomplete quality coverage prevented the system from claiming that a leak had been confirmed.</p>
+            <p>The evaluation also changed the architecture decision. On familiar labelled cases, a simpler rules-based workflow produced <strong>18 correct reports out of 18</strong> and was much faster than the agent workflow, which produced 15 out of 18. On a separate set of unfamiliar scenarios, the system withheld a recommendation in <strong>17 of 24 cases</strong> instead of forcing an answer.</p>
+            <p>These results show that agents should not be the default when deterministic logic already solves the task. They are justified only when flexible evidence gathering adds measurable value. The scenarios and data are synthetic, so the project does not establish field accuracy or replace an offshore safety process.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
               <a id="subsea-architecture-title" href="subsea-lens-architecture.html">Architecture &amp; evaluation</a>
@@ -349,20 +313,9 @@
             </div>
           </template>
           <div class="case-output case-output-subsea">
-            <div class="visual-label"><span>Synthetic scenario S7</span><strong>Real system output</strong></div>
             <img src="subsea-report.png" alt="Subsea Lens pipeline map narrowing a suspected event to P5" loading="eager">
-            <div class="output-summary">
-              <strong>P5 · 700–900 m is the first inspection area.</strong>
-              <span>The branch pattern supports a localized event. Incomplete quality coverage keeps the conclusion at suspected-leak confidence.</span>
-            </div>
-            <ol class="evidence-rail">
-              <li><span>01</span><strong>Check the readings</strong><small>Nearby sensors show the same pressure drop.</small></li>
-              <li><span>02</span><strong>Check data quality</strong><small>Weak sensors are removed from the decision.</small></li>
-              <li><span>03</span><strong>Compare locations</strong><small>The unexplained pattern is strongest at P5.</small></li>
-              <li><span>04</span><strong>Recommend action</strong><small>Inspect this 200 m segment first.</small></li>
-            </ol>
           </div>
-          <figcaption><span>What the engineer gets</span><strong>A bounded first inspection area, the evidence behind it, and the uncertainty that still remains.</strong></figcaption>
+          <figcaption><strong>Real system output from synthetic scenario S7. The unexplained pressure pattern is strongest near P5, leading to a first inspection area of 700–900 m while the remaining uncertainty stays visible.</strong></figcaption>
         </figure>
         </div>
       </article>
@@ -374,26 +327,14 @@
             <h3 id="paper-lens-title">Paper Lens</h3>
             <p class="project-tagline">Evidence-grounded research assistance</p>
           </div>
-          <p class="case-outcome"><span>What changed</span><strong>I decided the minimum quality score before testing. Paper Lens missed that target twice, so I kept the release blocked instead of lowering the bar after seeing the result.</strong></p>
+          <p class="project-abstract">A research answer can sound convincing and still be unsupported by the cited paper. Paper Lens keeps the answer and source evidence together, but it is released only when the complete answer passes a quality threshold fixed before testing.</p>
         </header>
         <div class="case-layout case-layout-reverse">
           <div class="project-content case-story">
-            <section class="story-block">
-              <span class="story-label">Why I built it</span>
-              <h4>A citation can look convincing even when it does not support the sentence beside it.</h4>
-              <p>I built Paper Lens so the researcher can read the answer and inspect the source passages in the same place. Behind the interface, I built the 997-paper collection, compared several search methods, limited how far the AI could search, checked quotations and made each corpus release reversible.</p>
-            </section>
-            <div class="proof-strip">
-              <div><strong>997 research papers</strong><span>The collection is versioned so an old answer can still be traced to its sources.</span></div>
-              <div><strong>61 of 61 service checks passed</strong><span>Login, restart, quota and safe-access behavior worked as intended.</span></div>
-              <div class="proof-card-warning"><strong>9 of 20, twice</strong><span>The release target was 15, so the candidate did not pass.</span></div>
-            </div>
-            <p class="proof-note">The service itself worked, but the answers were not reliable enough. Passing the software checks did not override the failed answer-quality test.</p>
-            <dl class="judgment-grid">
-              <div><dt>What I owned</dt><dd>I built the paper collection and release process, search experiments, answer workflow, service controls, evaluation and product interface.</dd></div>
-              <div><dt>Release decision</dt><dd>I set the pass mark before running the final tests and kept software reliability separate from answer quality. A stable service that gives weak answers is still not ready.</dd></div>
-              <div><dt>What still needs work</dt><dd>The system refused only half of the questions that had no answer, and difficult requests could take more than a minute. Both problems must improve before release.</dd></div>
-            </dl>
+            <p>I built the <strong>997-paper corpus</strong> and its versioned release process, compared lexical, dense, hybrid and reranked search, and implemented the bounded answer workflow, service controls, evaluation and product interface. Each request remains tied to one corpus release so that an old answer can still be traced to the exact evidence that was available when it was produced.</p>
+            <p>The retrieval experiments were treated as engineering measurements rather than reasons to add infrastructure. Dense retrieval found every required paper in <strong>20 of 20 development questions</strong>, while the corpus remained small enough to serve without a distributed vector database. The deployed service also passed <strong>61 of 61 checks</strong> covering authentication, restart behavior, quotas and read-only corpus access.</p>
+            <p>Service reliability did not determine whether the product was ready. Before the final evaluation, I set a release threshold of <strong>15 complete answers out of 20</strong>. Two family-disjoint held-out runs each scored <strong>9 out of 20</strong>, so I kept the release blocked instead of lowering the threshold after seeing the result.</p>
+            <p>The remaining weaknesses are material: the system refused only half of the questions that had no supported answer, and difficult requests could take more than a minute. Paper Lens therefore demonstrates a controlled and inspectable research workflow, but the current candidate is not production-qualified.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>
               <a href="paper-lens-architecture.html">Architecture &amp; evaluation</a>
@@ -527,24 +468,9 @@
             </div>
           </template>
           <div class="case-output case-output-paper">
-            <div class="visual-label"><span>Real product output</span><strong>Answer beside retrieved evidence</strong></div>
             <img src="paper-lens-product.png" alt="Paper Lens answer shown beside eight retrieved source passages" loading="eager">
-            <p class="output-caption">The application keeps the answer and eight passages together. It also states the boundary clearly: citation checks confirm source IDs, not whether every passage supports every claim.</p>
-            <div class="qualification-card">
-              <div>
-                <span>Choosing the search method</span>
-                <strong>Found every required paper in 20 of 20 development questions</strong>
-                <small>The measured result, not added infrastructure, decided which search approach to keep.</small>
-              </div>
-              <div>
-                <span>Final release test</span>
-                <strong>9 of 20 passed · 15 required</strong>
-                <div class="gate-track"><span></span><i></i></div>
-                <small>The candidate stayed blocked.</small>
-              </div>
-            </div>
           </div>
-          <figcaption><span>What the researcher gets</span><strong>A concise answer, its retrieved evidence, and a visible warning that source identity is not the same as semantic support.</strong></figcaption>
+          <figcaption><strong>The real application keeps the generated answer and eight retrieved passages in the same view. It also states the important boundary: checking a citation identifier does not prove that the passage supports the claim.</strong></figcaption>
         </figure>
         </div>
       </article>
