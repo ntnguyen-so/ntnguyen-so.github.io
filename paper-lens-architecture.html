@@ -7,7 +7,7 @@
   <meta name="description" content="How Paper Lens supports research review with bounded retrieval, exact source quotations, abstention and defensible workflow evaluation.">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/paper-lens-architecture.html">
-  <link rel="stylesheet" href="styles.css?v=20261205-7">
+  <link rel="stylesheet" href="styles.css?v=20261205-10">
   <link rel="stylesheet" href="project-notes.css?v=20261204-5">
 </head>
 <body>
@@ -21,10 +21,10 @@
   <main class="container case-study" id="main">
     <article>
       <header class="case-study-heading">
-        <p class="eyebrow">AGENTIC RAG &amp; EVALUATION</p>
+        <p class="eyebrow">EVIDENCE-GROUNDED RESEARCH SYSTEM</p>
         <h1>Paper Lens</h1>
-        <p class="case-study-lead">From a research question to a reviewable answer and source set.</p>
-        <p>The business decision is whether a claim is supported enough to use. I built the corpus pipeline, retrieval stack, bounded workflow, semantic review, browser application and service controls.</p>
+        <p class="case-study-lead">The researcher's risk is not receiving no answer. It is receiving a persuasive answer that cites real papers but does not support the requested claim completely or under comparable conditions.</p>
+        <p>I built Paper Lens to keep the answer, exact quotations, page locations, selected papers and remaining evidence gaps in one review path. The system can accelerate evidence gathering; the researcher decides whether the claim is supported enough to use.</p>
         <p class="architecture-summary"><strong>Current status:</strong> public and runnable with a verified 997-paper corpus, but not production-qualified. Two held-out evaluations missed the precommitted 15/20 semantic gate.</p>
       </header>
 
@@ -43,23 +43,23 @@
       </figure>
 
       <div class="case-study-at-glance">
-        <article><span>Business workflow</span><p>Decide whether a research claim is supported enough to use, with the quotation, page and paper beside it.</p></article>
+        <article><span>Research decision</span><p>Decide whether every material claim has complete, compatible and inspectable evidence, or whether the answer should be withheld.</p></article>
         <article><span>System I owned</span><p>Corpus and release pipeline, retrieval alternatives, bounded agentic RAG, semantic review, browser app and service controls.</p></article>
         <article><span>Semantic qualification</span><p>Two family-disjoint multi-paper held-outs scored 9/20 against a frozen production gate of 15/20.</p></article>
-        <article><span>Service readiness</span><p>61/61 HTTPS and transport checks passed, but operational readiness did not override the failed answer-quality gate.</p></article>
+        <article><span>Release decision</span><p>61/61 service checks passed, but only 5/10 unanswerable questions were refused. Operational readiness did not override weak answer quality.</p></article>
       </div>
 
       <section id="business-decision" aria-labelledby="business-decision-title">
         <p class="section-kicker">01 / BUSINESS WORKFLOW</p>
-        <h2 id="business-decision-title">Keep source review inside the answer workflow.</h2>
-        <p>A researcher may need one fact from one paper or a comparison across selected papers. The useful outcome is a claim the researcher can accept, reject or investigate from the original source.</p>
-        <p>Paper Lens keeps the answer, citation ID, exact quotation, page and source paper together. The user remains responsible for deciding whether the evidence is sufficient.</p>
+        <h2 id="business-decision-title">Make the evidence obligation visible before the answer is trusted.</h2>
+        <p>A researcher may need one fact from one paper, a comparison across several papers or a reported result with its dataset, metric and split. A citation identifier can be valid while the answer omits a required paper, changes the relation being asked about or compares numbers produced under incompatible conditions.</p>
+        <p>Paper Lens therefore treats the question as an evidence contract. It keeps each claim beside its exact quotation, page and source paper; it preserves missing selected sources and extraction warnings; and it provides an explicit abstention path when the available evidence cannot support a complete answer. The output is designed to be challenged, not merely consumed.</p>
       </section>
 
       <section id="workflow" aria-labelledby="workflow-title">
         <p class="section-kicker">02 / BOUNDED AGENTIC WORKFLOW</p>
-        <h2 id="workflow-title">Let the model plan scoped searches while code controls the system.</h2>
-        <p>Simple questions go directly to retrieval. Harder questions can use at most three source-scoped searches and one deterministic corrective lookup. Code owns source identity, limits, stopping and validation.</p>
+        <h2 id="workflow-title">Let the model plan searches, but make code preserve the evidence contract.</h2>
+        <p>Simple questions go directly to retrieval. Harder questions can use at most three source-scoped searches and one deterministic corrective lookup. Code owns the selected paper set, source identity, evidence budget, stopping rules and the decision to abstain when required coverage is missing.</p>
 
         <figure class="architecture-diagram" aria-labelledby="workflow-caption">
           <div class="diagram-label">One request / fixed evidence and inference budgets</div>
@@ -133,7 +133,7 @@
 
       <section id="agent-evaluation" aria-labelledby="agent-evaluation-title">
         <p class="section-kicker">05 / AGENT EVALUATION</p>
-        <h2 id="agent-evaluation-title">Set the release gate before seeing the test result.</h2>
+        <h2 id="agent-evaluation-title">Evaluate whether the complete answer is supported, not whether the citations look valid.</h2>
         <p>Each family-disjoint multi-paper held-out asked <strong>20 difficult research questions</strong>. An answer passed only when it covered the required papers, supported its claims and preserved exact source quotations.</p>
         <p>The production gate was frozen at <strong>15/20</strong>. Both held-out runs scored <strong>9/20</strong>, so I kept the candidate out of production instead of lowering the threshold after the result.</p>
         <p>The remaining weaknesses are material: the candidate refused only 5/10 unanswerable questions, p95 latency was 73–76 seconds and provider cost was not yet established.</p>
@@ -141,9 +141,9 @@
 
       <section id="business-evaluation" aria-labelledby="business-evaluation-title">
         <p class="section-kicker">06 / BUSINESS EVALUATION</p>
-        <h2 id="business-evaluation-title">Separate service reliability from answer quality.</h2>
+        <h2 id="business-evaluation-title">A stable service can still be unfit for research decisions.</h2>
         <p>The verified 997-paper release passed 61/61 HTTPS and transport checks, including authentication, restart recovery, quotas and read-only corpus access.</p>
-        <p>That proves the service controls worked. It does not make the answers production-ready. Researchers can inspect the evidence, but the failed semantic gate still blocks release.</p>
+        <p>That proves the service controls worked. It does not make the answers production-ready. Only half of the human-labelled unanswerable questions were refused, and the multi-paper semantic gate failed. Researchers can inspect the evidence, but the release remains blocked until the system is more reliable at deciding when not to answer.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">
