@@ -235,12 +235,12 @@
             <h3 id="mumsad-title">MuMSAD</h3>
             <p class="project-tagline">Interpretable multivariate anomaly detection</p>
           </div>
-          <p class="project-abstract">Marine systems record several related signals, but the best anomaly detector varies from one dataset to another. MuMSAD selects an appropriate method and preserves the sensor-level explanation needed to investigate the event.</p>
+          <p class="project-abstract">Marine systems record several related parameters, but the best anomaly detector varies from one multivariate series to another. MuMSAD selects an appropriate method and preserves the parameter-level scores needed to investigate the event.</p>
         </header>
         <div class="case-layout case-layout-reverse">
           <div class="project-content case-story">
-            <p>A single anomaly score is not enough when several sensors change together. The engineer also needs to know which signals contributed to the event and whether the chosen detector suits the data. I built MuMSAD around a curated library of <strong>10 interpretable detectors</strong>, with deep-learning and feature-based selectors choosing between them while the selected detector preserves a sensor-level explanation.</p>
-            <p>I designed the selection framework, implementation and evaluation, including the way explanation quality was measured. The study covered <strong>554 day-long multivariate sensor datasets</strong> and reported a <strong>15% improvement in detection accuracy</strong> and up to a <strong>20% improvement in interpretability</strong> compared with using one detector across all datasets.</p>
+            <p>A single anomaly score is not enough when several marine parameters change together. The engineer also needs to know which parameter contributed most and whether the chosen detector suits the series. I built MuMSAD around a curated library of <strong>10 interpretable detectors</strong>, with deep-learning and feature-based selectors choosing between them while the selected detector preserves dimension-level scores.</p>
+            <p>I designed the selection framework, implementation and evaluation, including the way explanation quality was measured. The study used <strong>554 one-day multivariate series from the OBSEA observatory</strong> and reported a <strong>15% improvement in detection accuracy</strong> over the best single detector and an interpretability gain of <strong>up to 20%</strong> in the strongest reported configuration.</p>
             <p>The framework was also introduced to Reach Subsea in a proof of concept for checking sensors used by remotely operated underwater vehicles. The value of that work was not only a stronger alarm, but a clearer starting point for the engineer because the contributing sensor dimensions remained visible.</p>
             <p>The evidence is still benchmark and proof-of-concept evidence, not a production deployment. Each asset would require its own validation data, operating thresholds and review of whether the selected detector remains appropriate over time.</p>
             <div class="project-links">
@@ -260,77 +260,107 @@
               </header>
               <div class="workflow-app">
                 <nav class="workflow-nav" aria-label="MuMSAD workflow steps">
-                  <button type="button" data-workflow-step data-label="Read the sensor group"><span>01</span><strong>Profile</strong><small>Understand the dataset before choosing a model.</small></button>
-                  <button type="button" data-workflow-step data-label="Learn from past datasets"><span>02</span><strong>Teach</strong><small>Show which detector worked best before.</small></button>
-                  <button type="button" data-workflow-step data-label="Choose for new data"><span>03</span><strong>Choose</strong><small>Predict one detector for the new window.</small></button>
-                  <button type="button" data-workflow-step data-label="Explain the alert"><span>04</span><strong>Explain</strong><small>Show which sensors drove the alert.</small></button>
-                  <button type="button" data-workflow-step data-label="Give the engineer a starting point"><span>05</span><strong>Act</strong><small>Say where the investigation should begin.</small></button>
+                  <button type="button" data-workflow-step data-label="Read one day of marine data"><span>01</span><strong>Read</strong><small>Take temperature, conductivity and salinity together.</small></button>
+                  <button type="button" data-workflow-step data-label="Split the day into windows"><span>02</span><strong>Split</strong><small>Create shorter windows that can be compared reliably.</small></button>
+                  <button type="button" data-workflow-step data-label="Predict a detector for each window"><span>03</span><strong>Predict</strong><small>Assign one candidate detector to every window.</small></button>
+                  <button type="button" data-workflow-step data-label="Vote for one detector"><span>04</span><strong>Vote</strong><small>Choose one detector for the complete day.</small></button>
+                  <button type="button" data-workflow-step data-label="Detect and explain the anomaly"><span>05</span><strong>Diagnose</strong><small>Show when the anomaly occurred and which parameter contributed most.</small></button>
                 </nav>
                 <div class="workflow-canvas">
-                  <section class="workflow-frame" data-workflow-frame aria-label="Read the sensor group">
-                    <div class="workflow-frame-heading"><span>Read the sensor group</span><h4>The same detector will not suit every multivariate dataset.</h4><p>MuMSAD first profiles the relationships, scale and event pattern across the sensor group.</p></div>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Read one day of marine data">
+                    <div class="workflow-frame-heading"><span>Read one day of marine data</span><h4>MuMSAD keeps temperature, conductivity and salinity together because they influence one another.</h4><p>In the study, each input was one day from the OBSEA observatory: 8,640 observations recorded every ten seconds across three marine parameters.</p></div>
                     <div class="multi-signal-chart">
-                      <svg viewBox="0 0 820 390" role="img" aria-label="Five marine sensor signals with a shared event window">
-                        <g class="chart-grid"><path d="M75 55H780M75 120H780M75 185H780M75 250H780M75 315H780M75 370H780"/><path d="M75 55V370M215 55V370M355 55V370M495 55V370M635 55V370M780 55V370"/></g>
-                        <rect class="event-window" x="500" y="55" width="115" height="315" rx="8"/>
+                      <svg viewBox="0 0 820 390" role="img" aria-label="Temperature, conductivity and salinity over one day with a suspect window">
+                        <g class="chart-grid"><path d="M75 65H780M75 165H780M75 265H780M75 365H780"/><path d="M75 65V365M215 65V365M355 65V365M495 65V365M635 65V365M780 65V365"/></g>
+                        <rect class="event-window" x="500" y="65" width="115" height="300" rx="8"/>
                         <polyline class="signal signal-a trace-draw" points="75,92 95,102 115,102 135,93 155,100 175,99 195,101 215,104 235,91 255,91 275,90 295,102 315,96 335,89 355,94 375,98 395,95 415,97 435,94 455,93 475,92 495,103 515,119 535,131 555,144 575,126 595,120 615,111 635,96 655,100 675,93 695,91 715,93 735,88 755,100 775,92 780,93"/>
-                        <polyline class="signal signal-b trace-draw" points="75,155 95,160 115,163 135,150 155,165 175,155 195,156 215,158 235,164 255,155 275,159 295,163 315,151 335,157 355,155 375,154 395,151 415,163 435,160 455,155 475,164 495,168 515,176 535,193 555,205 575,187 595,171 615,171 635,163 655,158 675,155 695,152 715,159 735,157 755,161 775,161 780,156"/>
-                        <polyline class="signal signal-c trace-draw" points="75,218 95,225 115,219 135,219 155,226 175,223 195,227 215,215 235,230 255,230 275,219 295,226 315,228 335,221 355,230 375,218 395,216 415,215 435,219 455,228 475,230 495,221 515,230 535,230 555,218 575,229 595,227 615,229 635,216 655,221 675,216 695,224 715,226 735,220 755,230 775,227 780,227"/>
-                        <polyline class="signal signal-d trace-draw" points="75,291 95,283 115,279 135,280 155,289 175,291 195,287 215,280 235,292 255,279 275,281 295,284 315,277 335,278 355,284 375,280 395,281 415,293 435,286 455,282 475,290 495,290 515,284 535,284 555,279 575,288 595,283 615,283 635,293 655,292 675,285 695,286 715,283 735,293 755,291 775,293 780,283"/>
-                        <polyline class="signal signal-e trace-draw" points="75,335 95,341 115,342 135,347 155,345 175,335 195,339 215,335 235,340 255,338 275,339 295,338 315,337 335,345 355,346 375,336 395,341 415,343 435,347 455,345 475,340 495,344 515,348 535,336 555,349 575,349 595,342 615,343 635,340 655,336 675,338 695,336 715,338 735,340 755,343 775,348 780,345"/>
-                        <text x="84" y="82">SENSOR A</text><text x="84" y="145">SENSOR B</text><text x="84" y="210">SENSOR C</text><text x="84" y="273">SENSOR D</text><text x="84" y="331">SENSOR E</text><text x="514" y="78">EVENT WINDOW</text>
+                        <polyline class="signal signal-b trace-draw" points="75,190 95,195 115,198 135,185 155,200 175,190 195,191 215,193 235,199 255,190 275,194 295,198 315,186 335,192 355,190 375,189 395,186 415,198 435,195 455,190 475,199 495,203 515,221 535,246 555,274 575,252 595,224 615,212 635,198 655,193 675,190 695,187 715,194 735,192 755,196 775,196 780,191"/>
+                        <polyline class="signal signal-c trace-draw" points="75,292 95,299 115,293 135,293 155,300 175,297 195,301 215,289 235,304 255,304 275,293 295,300 315,302 335,295 355,304 375,292 395,290 415,289 435,293 455,302 475,304 495,295 515,315 535,330 555,343 575,328 595,316 615,308 635,290 655,295 675,290 695,298 715,300 735,294 755,304 775,301 780,301"/>
+                        <text x="84" y="82">TEMPERATURE</text><text x="84" y="180">CONDUCTIVITY</text><text x="84" y="282">SALINITY</text><text x="514" y="88">SUSPECT WINDOW</text>
                       </svg>
                     </div>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Learn from past datasets">
-                    <div class="workflow-frame-heading"><span>Learn from past datasets</span><h4>During development, all ten detectors are tested on historical data with known answers.</h4><p>The detector that works best becomes the correct choice for that example. Repeating this across 554 datasets teaches MuMSAD which choice tends to suit each pattern.</p></div>
-                    <div class="detector-board detector-library">
-                      <div class="detector-row"><span>01</span><strong>Detector 01</strong><b>TESTED</b></div>
-                      <div class="detector-row"><span>02</span><strong>Detector 02</strong><b>TESTED</b></div>
-                      <div class="detector-row"><span>03</span><strong>Detector 03</strong><b>TESTED</b></div>
-                      <div class="detector-row"><span>04</span><strong>Detector 04</strong><b>TESTED</b></div>
-                      <div class="detector-row candidate"><span>05</span><strong>Detector 05</strong><b>BEST ON THIS EXAMPLE</b></div>
-                      <div class="detector-row"><span>06</span><strong>Detector 06</strong><b>TESTED</b></div>
-                      <div class="detector-row"><span>07</span><strong>Detector 07</strong><b>TESTED</b></div>
-                      <div class="detector-row"><span>08</span><strong>Detector 08</strong><b>TESTED</b></div>
-                      <div class="detector-row"><span>09</span><strong>Detector 09</strong><b>TESTED</b></div>
-                      <div class="detector-row"><span>10</span><strong>Detector 10</strong><b>TESTED</b></div>
-                    </div>
-                    <p class="workflow-plain-note"><strong>This is the teaching stage.</strong> MuMSAD sees the sensor pattern and the detector that actually worked best, then learns the relationship between them.</p>
-                  </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Choose for new data">
-                    <div class="workflow-frame-heading"><span>Choose for new data</span><h4>When new sensor data arrives, MuMSAD predicts which one of the ten detectors is most likely to work well.</h4><p>It makes one informed choice from what it learned earlier. It does not need the true answer, and it does not rerun the full historical comparison.</p></div>
-                    <div class="selection-workspace">
-                      <div class="selected-model"><span>New sensor window</span><strong>Detector 05 is predicted</strong><p>This is the single detector MuMSAD expects to suit the new pattern best.</p><div class="selection-scores"><div><b>554</b><small>past datasets used in the study</small></div><div><b>10</b><small>detectors it can choose from</small></div><div><b>1</b><small>detector chosen for this window</small></div></div></div>
-                      <div class="selection-reason"><span>What happens next</span><p>The chosen detector now examines the new window. Because that detector is interpretable, it can show which sensor dimensions contributed to the alert.</p><div class="selection-check">✓ One detector is chosen</div><div class="selection-check">✓ Its explanation stays attached</div></div>
-                    </div>
-                  </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Explain the alert">
-                    <div class="workflow-frame-heading"><span>Explain the alert</span><h4>The chosen detector does more than raise an alarm: it shows which sensors contributed most.</h4><p>Sensors A and B account for most of this event. Sensors C, D and E add little evidence, so the engineer does not need to treat every signal as equally suspicious.</p></div>
-                    <div class="contribution-workspace">
-                      <div class="contribution-bars" role="img" aria-label="Relative sensor contribution to the alert">
-                        <div><strong>Sensor A</strong><i style="--contribution:94%"></i><b>High</b></div>
-                        <div><strong>Sensor B</strong><i style="--contribution:88%"></i><b>High</b></div>
-                        <div><strong>Sensor C</strong><i style="--contribution:24%"></i><b>Low</b></div>
-                        <div><strong>Sensor D</strong><i style="--contribution:12%"></i><b>Low</b></div>
-                        <div><strong>Sensor E</strong><i style="--contribution:8%"></i><b>Low</b></div>
-                        <p>Longer bars mean a stronger contribution to this alert.</p>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Split the day into windows">
+                    <div class="workflow-frame-heading"><span>Split the day into windows</span><h4>The complete day is divided into fixed-length subsequences before a detector is chosen.</h4><p>This preprocessing gives the selector comparable inputs, supports feature extraction and lets the framework handle series of different lengths.</p></div>
+                    <div class="segment-stage">
+                      <div class="segment-day">
+                        <span>One complete multivariate day</span>
+                        <strong>8,640 observations · 3 linked parameters</strong>
+                        <div class="segment-ribbon" aria-hidden="true"><i></i><i></i><i></i><i class="event"></i><i class="event"></i><i></i><i></i><i></i></div>
                       </div>
-                      <aside class="contribution-summary" aria-label="MuMSAD contribution summary"><span>Clear starting point</span><strong>Inspect Sensors A and B first.</strong><p>Both changed together during the event. The remaining sensors stayed much closer to their usual behavior.</p></aside>
+                      <div class="segment-arrow" aria-hidden="true">↓</div>
+                      <div class="segment-windows">
+                        <div><span>Window 01</span><b>Local pattern</b></div>
+                        <div><span>Window 02</span><b>Local pattern</b></div>
+                        <div><span>Window 03</span><b>Local pattern</b></div>
+                        <div class="event"><span>Window 04</span><b>Unexpected change</b></div>
+                        <div class="event"><span>Window 05</span><b>Unexpected change</b></div>
+                        <div><span>Window 06</span><b>Local pattern</b></div>
+                        <div><span>Window 07</span><b>Local pattern</b></div>
+                        <div><span>Window 08</span><b>Local pattern</b></div>
+                      </div>
+                    </div>
+                    <p class="workflow-plain-note"><strong>The eight blocks are a schematic view, not the paper's window count.</strong> The study evaluates several window lengths; the number of subsequences changes with that choice.</p>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Predict a detector for each window">
+                    <div class="workflow-frame-heading"><span>Predict a detector for each window</span><h4>The selector examines every subsequence and predicts which detector is most suitable for that local pattern.</h4><p>Each prediction is one vote. No anomaly detector has yet been run on the complete day.</p></div>
+                    <div class="prediction-stage">
+                      <div class="window-predictions">
+                        <div><span>Window 01</span><i></i><strong>Detector 02</strong></div>
+                        <div><span>Window 02</span><i></i><strong>Detector 02</strong></div>
+                        <div><span>Window 03</span><i></i><strong>Detector 01</strong></div>
+                        <div class="event"><span>Window 04</span><i></i><strong>Detector 02</strong></div>
+                        <div class="event"><span>Window 05</span><i></i><strong>Detector 03</strong></div>
+                        <div><span>Window 06</span><i></i><strong>Detector 02</strong></div>
+                        <div><span>Window 07</span><i></i><strong>Detector 02</strong></div>
+                        <div><span>Window 08</span><i></i><strong>Detector 01</strong></div>
+                      </div>
+                      <aside aria-label="MuMSAD window prediction status"><span>Eight example predictions</span><strong>No final detector yet.</strong><p>The schematic windows can disagree. MuMSAD resolves that disagreement in the next step instead of switching detectors throughout the day.</p></aside>
                     </div>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Give the engineer a starting point">
-                    <div class="workflow-frame-heading"><span>Give the engineer a starting point</span><h4>The final result says what changed, where to begin and why.</h4><p>The engineer receives an investigation lead instead of a detector name or an unexplained anomaly score.</p></div>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Vote for one detector">
+                    <div class="workflow-frame-heading"><span>Vote for one detector</span><h4>Majority voting turns the window-level predictions into one detector for the complete day.</h4><p>Detector 02 receives the most votes, so it is selected once and then applied to the full multivariate series.</p></div>
+                    <div class="contribution-workspace">
+                      <div class="contribution-bars" role="img" aria-label="Majority vote across window-level detector predictions">
+                        <div><strong>Detector 02</strong><i style="--contribution:100%"></i><b>5 votes</b></div>
+                        <div><strong>Detector 01</strong><i style="--contribution:40%"></i><b>2 votes</b></div>
+                        <div><strong>Detector 03</strong><i style="--contribution:20%"></i><b>1 vote</b></div>
+                        <div><strong>Other seven</strong><i style="--contribution:0%"></i><b>0 votes</b></div>
+                        <p>The highest vote count wins. The identifiers are illustrative, matching the paper's operational pipeline.</p>
+                      </div>
+                      <aside class="contribution-summary" aria-label="MuMSAD majority-vote result"><span>Detector selected</span><strong>Run Detector 02 on the complete day.</strong><p>MuMSAD adds a 35–100 second selection step in the study, then runs one chosen detector instead of executing and averaging all ten.</p></aside>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Detect and explain the anomaly">
+                    <div class="workflow-frame-heading"><span>Detect and explain the anomaly</span><h4>The selected detector runs on the full day and returns two linked outputs.</h4><p>The overall score shows when an anomaly occurred. The dimension-level scores show which marine parameter contributed most, enabling root-cause analysis.</p></div>
                     <div class="mumsad-result">
-                      <div class="mumsad-result-main"><span>Event detected</span><strong>Investigate Sensors A and B first.</strong><p>They changed together inside the event window and contributed most strongly to the alert. The other three sensors provide little evidence for this event.</p><div class="result-evidence"><div><b>15%</b><small>higher detection accuracy in the study</small></div><div><b>Up to 20%</b><small>better interpretability</small></div><div><b>554</b><small>day-long datasets evaluated</small></div></div></div>
-                      <img src="mumsad-story.svg" alt="MuMSAD detector selection and contributing sensor explanation" decoding="async">
+                      <div class="mumsad-result-main"><span>Root-cause lead</span><strong>Review conductivity first.</strong><p>The point-level score marks the suspect interval, while the parameter ranking gives conductivity the highest dimension-level score in this illustrative example. It is an investigation priority, not proof of cause.</p><div class="result-evidence"><div><b>15%</b><small>accuracy gain over the best single detector</small></div><div><b>Up to 20%</b><small>best reported interpretability gain</small></div><div><b>554</b><small>one-day series in the dataset</small></div></div></div>
+                      <div class="diagnosis-output">
+                        <article>
+                          <span>Overall anomaly score</span>
+                          <svg viewBox="0 0 520 130" role="img" aria-label="Point-level anomaly score with one high-scoring interval">
+                            <path class="score-grid" d="M20 30H500M20 70H500M20 110H500"/>
+                            <polyline class="score-line trace-draw" points="20,104 45,101 70,105 95,99 120,103 145,100 170,104 195,98 220,102 245,99 270,103 295,96 320,101 345,93 365,42 385,26 405,47 425,89 450,99 475,96 500,101"/>
+                            <rect class="score-event" x="350" y="15" width="70" height="100" rx="6"/>
+                            <text x="356" y="28">ANOMALY</text>
+                          </svg>
+                          <p>The peak identifies when the day departs from expected behavior.</p>
+                        </article>
+                        <article class="parameter-ranking">
+                          <span>Dimension-level scores at the event</span>
+                          <div><strong>Conductivity</strong><i style="--contribution:92%"></i><b>Highest</b></div>
+                          <div><strong>Salinity</strong><i style="--contribution:58%"></i><b>Second</b></div>
+                          <div><strong>Temperature</strong><i style="--contribution:18%"></i><b>Low</b></div>
+                          <p>The ranking gives the operator a parameter to review first; it does not prove the root cause.</p>
+                        </article>
+                      </div>
                     </div>
                   </section>
                 </div>
               </div>
               <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
             </div>
-            <figcaption><strong>Past datasets teach MuMSAD which detector tends to work for each pattern. For new data, it chooses one detector, explains the alert and tells the engineer which sensors to inspect first.</strong></figcaption>
+            <figcaption><strong>MuMSAD splits one multivariate day into windows, predicts a detector for each window, uses majority voting to select one detector for the complete series, then returns both overall and parameter-level anomaly scores.</strong></figcaption>
           </figure>
         </div>
       </article>
