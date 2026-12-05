@@ -655,31 +655,31 @@ figcaption span { color: var(--muted); }
   transform: none;
 }
 .has-js .evidence-demo-subsea.is-playing .source-row b {
-  animation: evidence-ready .35s ease-out calc(4.45s + var(--stage) * .45s) both;
+  animation: evidence-ready .55s ease-out calc(7.25s + var(--stage) * .65s) both;
 }
 .has-js .evidence-demo-subsea.is-playing .source-row::after {
-  animation: evidence-source-load .65s ease-out calc(4.25s + var(--stage) * .45s) both;
+  animation: evidence-source-load .9s ease-out calc(7s + var(--stage) * .65s) both;
 }
-.has-js .evidence-demo-subsea.is-playing .evidence-stage-1 { animation: evidence-card-in .5s cubic-bezier(.2, .8, .2, 1) 6s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-stage-2 { animation: evidence-card-in .5s cubic-bezier(.2, .8, .2, 1) 7.8s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-stage-3 { animation: evidence-card-in .5s cubic-bezier(.2, .8, .2, 1) 9.6s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-stage-4 { animation: evidence-card-in .5s cubic-bezier(.2, .8, .2, 1) 11.4s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-stage-5 { animation: evidence-card-in .5s cubic-bezier(.2, .8, .2, 1) 13.2s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-decision { animation: evidence-card-in .55s cubic-bezier(.2, .8, .2, 1) 15s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-flow { animation: evidence-follow 12.3s ease-in-out 4s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-body { animation: subsea-body-cycle 18.2s ease both; }
-.has-js .evidence-demo-subsea.is-playing .real-result-panel { animation: subsea-result-cycle 18.2s ease both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-toast { animation: evidence-toast-in .5s cubic-bezier(.2, .8, .2, 1) 17.5s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-stage-1 .check-mark { animation: evidence-mark-spin .75s linear 6.05s both, evidence-mark-done .28s ease-out 6.8s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-stage-2 .check-mark { animation: evidence-mark-spin .75s linear 7.85s both, evidence-mark-done .28s ease-out 8.6s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-stage-3 .check-mark { animation: evidence-mark-spin .75s linear 9.65s both, evidence-mark-done .28s ease-out 10.4s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-stage-4 .check-mark { animation: evidence-mark-spin .75s linear 11.45s both, evidence-mark-done .28s ease-out 12.2s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-stage-5 .check-mark { animation: evidence-mark-spin .75s linear 13.25s both, evidence-mark-done .28s ease-out 14s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-stage-1 .check-mark i { animation: evidence-check-in .2s ease-out 6.82s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-stage-2 .check-mark i { animation: evidence-check-in .2s ease-out 8.62s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-stage-3 .check-mark i { animation: evidence-check-in .2s ease-out 10.42s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-stage-4 .check-mark i { animation: evidence-check-in .2s ease-out 12.22s both; }
-.has-js .evidence-demo-subsea.is-playing .evidence-stage-5 .check-mark i { animation: evidence-check-in .2s ease-out 14.02s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-stage-1 { animation: evidence-card-in .75s cubic-bezier(.2, .8, .2, 1) 8.5s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-stage-2 { animation: evidence-card-in .75s cubic-bezier(.2, .8, .2, 1) 11s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-stage-3 { animation: evidence-card-in .75s cubic-bezier(.2, .8, .2, 1) 13.5s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-stage-4 { animation: evidence-card-in .75s cubic-bezier(.2, .8, .2, 1) 16s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-stage-5 { animation: evidence-card-in .75s cubic-bezier(.2, .8, .2, 1) 18.5s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-decision { animation: evidence-card-in .8s cubic-bezier(.2, .8, .2, 1) 21s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-flow { animation: subsea-evidence-follow 15s ease-in-out 7s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-body { animation: subsea-body-cycle 25.5s ease both; }
+.has-js .evidence-demo-subsea.is-playing .real-result-panel { animation: subsea-result-cycle 25.5s ease both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-toast { animation: evidence-toast-in .7s cubic-bezier(.2, .8, .2, 1) 24.5s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-stage-1 .check-mark { animation: evidence-mark-spin 1s linear 8.55s both, evidence-mark-done .35s ease-out 9.55s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-stage-2 .check-mark { animation: evidence-mark-spin 1s linear 11.05s both, evidence-mark-done .35s ease-out 12.05s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-stage-3 .check-mark { animation: evidence-mark-spin 1s linear 13.55s both, evidence-mark-done .35s ease-out 14.55s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-stage-4 .check-mark { animation: evidence-mark-spin 1s linear 16.05s both, evidence-mark-done .35s ease-out 17.05s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-stage-5 .check-mark { animation: evidence-mark-spin 1s linear 18.55s both, evidence-mark-done .35s ease-out 19.55s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-stage-1 .check-mark i { animation: evidence-check-in .25s ease-out 9.58s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-stage-2 .check-mark i { animation: evidence-check-in .25s ease-out 12.08s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-stage-3 .check-mark i { animation: evidence-check-in .25s ease-out 14.58s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-stage-4 .check-mark i { animation: evidence-check-in .25s ease-out 17.08s both; }
+.has-js .evidence-demo-subsea.is-playing .evidence-stage-5 .check-mark i { animation: evidence-check-in .25s ease-out 19.58s both; }
 .has-js .evidence-demo.is-paused,
 .has-js .evidence-demo.is-paused *,
 .has-js .evidence-demo.is-paused *::before,
@@ -738,6 +738,7 @@ figcaption span { color: var(--muted); }
   .evidence-action { display: none; }
   .evidence-toast { right: .75rem; bottom: 6rem; left: .75rem; text-align: center; }
   .has-js .evidence-demo.is-playing .evidence-flow { animation-name: evidence-follow-mobile; }
+  .has-js .evidence-demo-subsea.is-playing .evidence-flow { animation-name: subsea-evidence-follow-mobile; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -809,15 +810,27 @@ figcaption span { color: var(--muted); }
 }
 
 @keyframes subsea-body-cycle {
-  0%, 20% { opacity: 0; transform: scale(.99); }
-  24%, 88% { opacity: 1; transform: scale(1); }
+  0%, 22% { opacity: 0; transform: scale(.99); }
+  28%, 86% { opacity: 1; transform: scale(1); }
   92%, 100% { opacity: 0; transform: scale(.985); }
 }
 
 @keyframes subsea-result-cycle {
-  0%, 20% { opacity: 1; transform: translateY(0); }
-  24%, 88% { opacity: 0; transform: translateY(10px); }
+  0%, 22% { opacity: 1; transform: translateY(0); }
+  28%, 86% { opacity: 0; transform: translateY(10px); }
   92%, 100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes subsea-evidence-follow {
+  0%, 24% { transform: translateY(0); }
+  38%, 62% { transform: translateY(-245px); }
+  76%, 100% { transform: translateY(-485px); }
+}
+
+@keyframes subsea-evidence-follow-mobile {
+  0%, 24% { transform: translateY(0); }
+  38%, 62% { transform: translateY(-285px); }
+  76%, 100% { transform: translateY(-590px); }
 }
 
 @keyframes evidence-body-out {
