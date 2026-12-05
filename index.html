@@ -11,7 +11,8 @@
   <meta property="og:url" content="https://ngocthanhnguyen.me/">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/">
-  <link rel="stylesheet" href="styles.css?v=20261204-7">
+  <link rel="stylesheet" href="styles.css?v=20261205-1">
+  <script>document.documentElement.classList.add("has-js");</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -164,17 +165,85 @@
         <figure class="project-visual product-showcase">
           <div class="demo-browser">
             <div class="demo-browser-bar"><span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><strong>SUBSEA LENS / LIVE INVESTIGATION</strong><span>LOCAL DEMO</span></div>
-            <div class="product-frame-stack subsea-product-frames" role="img" aria-label="Subsea Lens moving from alert context, through agent investigation, to a reviewed outcome">
-              <img class="product-frame" src="subsea-lens-workflow-v2.png" alt="" loading="lazy" decoding="async" aria-hidden="true">
-              <img class="product-frame" src="subsea-lens-workflow-v2.png" alt="" loading="lazy" decoding="async" aria-hidden="true">
-              <img class="product-frame" src="subsea-lens-workflow-v2.png" alt="" loading="lazy" decoding="async" aria-hidden="true">
+            <div class="evidence-demo evidence-demo-subsea" data-evidence-demo aria-hidden="true">
+              <aside class="evidence-nav">
+                <div class="evidence-brand"><span>SL</span><strong>Subsea Lens</strong></div>
+                <div class="evidence-nav-items">
+                  <span class="active">Investigation</span>
+                  <span>Alerts</span>
+                  <span>Evidence</span>
+                </div>
+                <div class="evidence-project"><strong>North Sea demo</strong><span>Segment P1 / Alert S7</span></div>
+              </aside>
+              <div class="evidence-app">
+                <header class="evidence-app-header">
+                  <div><strong>Alert investigation</strong><span>Pressure event / 10:42 UTC</span></div>
+                  <span class="evidence-snapshot">EVIDENCE PINNED</span>
+                </header>
+                <div class="evidence-body">
+                  <aside class="evidence-sources">
+                    <p class="evidence-label">SOURCE SNAPSHOT</p>
+                    <div class="source-row" style="--stage: 0">
+                      <span class="source-number">01</span>
+                      <div><strong>Pressure window</strong><small>Before and during alert</small></div>
+                      <b>READY</b>
+                    </div>
+                    <div class="source-row" style="--stage: 1">
+                      <span class="source-number">02</span>
+                      <div><strong>Sensor health</strong><small>Coverage and conflicts</small></div>
+                      <b>READY</b>
+                    </div>
+                    <div class="source-row" style="--stage: 2">
+                      <span class="source-number">03</span>
+                      <div><strong>Operating history</strong><small>Recorded changes</small></div>
+                      <b>READY</b>
+                    </div>
+                  </aside>
+                  <section class="evidence-review">
+                    <div class="evidence-flow">
+                      <div class="evidence-question">
+                        <span>ALERT S7</span>
+                        <div><h4>What should the engineer inspect first?</h4><p>A sustained pressure change spans one connected pipeline region.</p></div>
+                      </div>
+                      <article class="evidence-check evidence-stage-1">
+                        <div class="check-heading">
+                          <span class="check-mark"><i></i></span>
+                          <div><small>CHECK 01 / DATA QUALITY</small><strong>The pressure pattern is usable</strong></div>
+                        </div>
+                        <p>Paired instruments move together and retain enough coverage for review.</p>
+                        <blockquote>Missing readings are kept as unknown; they are not treated as normal pressure.</blockquote>
+                        <span class="evidence-citation">Pressure window + sensor-quality review</span>
+                      </article>
+                      <article class="evidence-check evidence-stage-2">
+                        <div class="check-heading">
+                          <span class="check-mark"><i></i></span>
+                          <div><small>CHECK 02 / COMPETING CAUSES</small><strong>No recorded operation explains the full pattern</strong></div>
+                        </div>
+                        <p>The investigation compares the alert with current operating records instead of assuming a leak.</p>
+                        <blockquote>No matching executed operation covers the affected and comparison signals.</blockquote>
+                        <span class="evidence-citation">Operating-history review</span>
+                      </article>
+                      <article class="evidence-check evidence-stage-3">
+                        <div class="check-heading">
+                          <span class="check-mark"><i></i></span>
+                          <div><small>CHECK 03 / INSPECTION FOCUS</small><strong>One bounded region should be checked first</strong></div>
+                        </div>
+                        <p>A connected pressure pattern supports a priority interval, not an exact leak location.</p>
+                        <blockquote>Inspect the P1 region between the nearest stronger and weaker station pairs.</blockquote>
+                        <span class="evidence-citation">Pressure comparison + localization guidance</span>
+                      </article>
+                      <div class="evidence-decision">
+                        <div><small>REVIEW COMPLETE</small><strong>Inspection priority ready</strong><p>Check the bounded P1 region first; keep physical confirmation and operator approval separate.</p></div>
+                        <span class="evidence-action">OPEN EVIDENCE MAP</span>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+                <div class="evidence-toast"><span>✓</span> Report ready — 3 checks linked to sources</div>
+              </div>
             </div>
           </div>
-          <figcaption class="product-storyline" aria-label="Subsea Lens process: frame, investigate, review">
-            <div><span>01 / FRAME</span><strong>Put the decision in context.</strong><p>Pressure behavior, missing data and quality flags stay visible together.</p></div>
-            <div><span>02 / INVESTIGATE</span><strong>Test competing causes.</strong><p>Specialists inspect fixed sources within role and execution limits.</p></div>
-            <div><span>03 / REVIEW</span><strong>Decide what to inspect.</strong><p>The engineer gets a source-linked priority or an explicit abstention.</p></div>
-          </figcaption>
+          <figcaption><span>Evidence-led investigation</span><strong>Sources load first. Checks finish one by one. The inspection priority appears last.</strong></figcaption>
         </figure>
       </article>
 
@@ -195,17 +264,85 @@
         <figure class="project-visual product-showcase">
           <div class="demo-browser">
             <div class="demo-browser-bar"><span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><strong>PAPER LENS / ANSWER &amp; SOURCE REVIEW</strong><span>PUBLIC APP</span></div>
-            <div class="product-frame-stack paper-product-frames" role="img" aria-label="Paper Lens moving from a research question, through a cited answer, to source review">
-              <img class="product-frame" src="paper-lens-workflow-v3.png" alt="" loading="lazy" decoding="async" aria-hidden="true">
-              <img class="product-frame" src="paper-lens-workflow-v3.png" alt="" loading="lazy" decoding="async" aria-hidden="true">
-              <img class="product-frame" src="paper-lens-workflow-v3.png" alt="" loading="lazy" decoding="async" aria-hidden="true">
+            <div class="evidence-demo evidence-demo-paper" data-evidence-demo aria-hidden="true">
+              <aside class="evidence-nav">
+                <div class="evidence-brand"><span>PL</span><strong>Paper Lens</strong></div>
+                <div class="evidence-nav-items">
+                  <span class="active">Evidence review</span>
+                  <span>New question</span>
+                  <span>Library</span>
+                </div>
+                <div class="evidence-project"><strong>Research library</strong><span>997 papers / fixed release</span></div>
+              </aside>
+              <div class="evidence-app">
+                <header class="evidence-app-header">
+                  <div><strong>Answer review</strong><span>Question 042 / selected papers</span></div>
+                  <span class="evidence-snapshot">3 PAPERS SELECTED</span>
+                </header>
+                <div class="evidence-body">
+                  <aside class="evidence-sources">
+                    <p class="evidence-label">SELECTED SOURCES</p>
+                    <div class="source-row" style="--stage: 0">
+                      <span class="source-number">01</span>
+                      <div><strong>Detector adaptation</strong><small>Methods and limits</small></div>
+                      <b>READY</b>
+                    </div>
+                    <div class="source-row" style="--stage: 1">
+                      <span class="source-number">02</span>
+                      <div><strong>Sensor drift</strong><small>Long-term field data</small></div>
+                      <b>READY</b>
+                    </div>
+                    <div class="source-row" style="--stage: 2">
+                      <span class="source-number">03</span>
+                      <div><strong>Operating context</strong><small>Changing conditions</small></div>
+                      <b>READY</b>
+                    </div>
+                  </aside>
+                  <section class="evidence-review">
+                    <div class="evidence-flow">
+                      <div class="evidence-question">
+                        <span>RESEARCH QUESTION</span>
+                        <div><h4>When should a detector adapt instead of raising an alarm?</h4><p>Compare the selected papers and preserve each source's limits.</p></div>
+                      </div>
+                      <article class="evidence-check evidence-stage-1">
+                        <div class="check-heading">
+                          <span class="check-mark"><i></i></span>
+                          <div><small>CLAIM 01 / CONTEXT</small><strong>Changing conditions can look like faults</strong></div>
+                        </div>
+                        <p>The answer separates a new operating baseline from a short abnormal spike.</p>
+                        <blockquote>Seasonal and operational changes can shift the range treated as normal.</blockquote>
+                        <span class="evidence-citation">Paper 01 · exact passage · page retained</span>
+                      </article>
+                      <article class="evidence-check evidence-stage-2">
+                        <div class="check-heading">
+                          <span class="check-mark"><i></i></span>
+                          <div><small>CLAIM 02 / ADAPTATION</small><strong>Adapt only after a stable change</strong></div>
+                        </div>
+                        <p>Persistent evidence supports adaptation; isolated or weakly supported changes remain alerts.</p>
+                        <blockquote>The new pattern must persist before it is accepted as the updated normal.</blockquote>
+                        <span class="evidence-citation">Paper 02 · exact passage · page retained</span>
+                      </article>
+                      <article class="evidence-check evidence-stage-3">
+                        <div class="check-heading">
+                          <span class="check-mark"><i></i></span>
+                          <div><small>CLAIM 03 / CROSS-PAPER REVIEW</small><strong>The answer keeps the safety boundary</strong></div>
+                        </div>
+                        <p>The sources support guarded adaptation, not learning every abrupt change away.</p>
+                        <blockquote>Adaptation needs context and review when a change may signal a real fault.</blockquote>
+                        <span class="evidence-citation">Papers 01–03 · support checked separately</span>
+                      </article>
+                      <div class="evidence-decision">
+                        <div><small>REVIEW COMPLETE</small><strong>Answer ready for researcher review</strong><p>Adapt to stable operating changes; keep abrupt or weakly supported shifts as alerts.</p></div>
+                        <span class="evidence-action">OPEN QUOTATIONS</span>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+                <div class="evidence-toast"><span>✓</span> Answer ready — 3 claims traceable to sources</div>
+              </div>
             </div>
           </div>
-          <figcaption class="product-storyline" aria-label="Paper Lens process: define, answer, review">
-            <div><span>01 / DEFINE</span><strong>Frame the research decision.</strong><p>Search one paper or compare findings across selected sources.</p></div>
-            <div><span>02 / ANSWER</span><strong>Keep claims inspectable.</strong><p>The response carries citation IDs and exact witness quotations.</p></div>
-            <div><span>03 / REVIEW</span><strong>Decide whether to use it.</strong><p>The original paper and page stay beside the answer for verification.</p></div>
-          </figcaption>
+          <figcaption><span>Claim-by-claim review</span><strong>Each conclusion arrives with its quotation and source before the answer is marked ready.</strong></figcaption>
         </figure>
       </article>
 
@@ -264,5 +401,20 @@
     <p>Ngoc Thanh Nguyen, PhD</p>
     <a href="https://github.com/ntnguyen-so">GitHub</a>
   </footer>
+  <script>
+    const evidenceDemos = document.querySelectorAll("[data-evidence-demo]");
+    if (!("IntersectionObserver" in window)) {
+      evidenceDemos.forEach((demo) => demo.classList.add("is-complete"));
+    } else {
+      const evidenceObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-playing");
+          evidenceObserver.unobserve(entry.target);
+        });
+      }, { threshold: 0.3 });
+      evidenceDemos.forEach((demo) => evidenceObserver.observe(demo));
+    }
+  </script>
 </body>
 </html>
