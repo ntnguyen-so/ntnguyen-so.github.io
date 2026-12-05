@@ -44,8 +44,8 @@
       <div class="case-study-at-glance">
         <article><span>Research decision</span><p>Decide whether every material claim has complete, compatible and inspectable evidence, or whether the answer should be withheld.</p></article>
         <article><span>System I owned</span><p>Corpus and release pipeline, retrieval alternatives, bounded agentic RAG, semantic review, browser app and service controls.</p></article>
-        <article><span>Semantic qualification</span><p>Two family-disjoint multi-paper held-outs scored 9/20 against a frozen production gate of 15/20.</p></article>
-        <article><span>Release decision</span><p>61/61 service checks passed, but only 5/10 unanswerable questions were refused. Operational readiness did not override weak answer quality.</p></article>
+        <article><span>Latest answer evidence</span><p>A sealed six-case rehearsal answered 4/4 answerable questions, refused 2/2 unanswerable questions and completed without errors.</p></article>
+        <article><span>Release decision</span><p>The production gate rejected the artifact because its annotations and adjudication were AI-only. A good rehearsal is not human qualification.</p></article>
       </div>
 
       <section id="business-decision" aria-labelledby="business-decision-title">
@@ -122,7 +122,7 @@
         <h2 id="operations-title">Treat the corpus and the provider as production dependencies.</h2>
         <p>Immutable releases bind the paper corpus, extraction reports and encoder identity. A request pins one release, activation is atomic and previous citations remain resolvable after rollback. Extraction warnings travel with the evidence instead of disappearing behind a successful answer.</p>
         <p>The local demo uses loopback access and the owner's authenticated inference client. A separate service mode adds HTTPS enforcement, authentication, CSRF protection, bounded admission, persistent quotas and sanitized metrics. Provider failures and spent inference calls remain visible.</p>
-        <p>The verified release also passed offline, browser and service checks before publication.</p>
+        <p>The latest candidate passed 609 automated tests and its Windows, Ubuntu, browser and container jobs. The service load gate also exercised twice the configured admission pressure, and the operations database was recovered exactly from backup.</p>
         <div class="pattern-list">
           <article><h3>Keep indexing outside the request path</h3><p>Acquisition, PDF parsing, OCR, table qualification and embedding construction complete before a release can serve traffic.</p></article>
           <article><h3>Fail closed on unsupported evidence</h3><p>Missing selected papers, altered quotations and unsupported claims produce an abstention or error, not a success-shaped fallback.</p></article>
@@ -132,24 +132,24 @@
 
       <section id="agent-evaluation" aria-labelledby="agent-evaluation-title">
         <p class="section-kicker">05 / AGENT EVALUATION</p>
-        <h2 id="agent-evaluation-title">Evaluate whether the complete answer is supported, not whether the citations look valid.</h2>
-        <p>Each family-disjoint multi-paper held-out asked <strong>20 difficult research questions</strong>. An answer passed only when it covered the required papers, supported its claims and preserved exact source quotations.</p>
-        <p>The production gate was frozen at <strong>15/20</strong>. Both held-out runs scored <strong>9/20</strong>, so I kept the candidate out of production instead of lowering the threshold after the result.</p>
-        <p>The remaining weaknesses are material: the candidate refused only 5/10 unanswerable questions, p95 latency was 73–76 seconds and provider cost was not yet established.</p>
+        <h2 id="agent-evaluation-title">Test the shipped system, then refuse to promote rehearsal evidence into a production claim.</h2>
+        <p>The latest sealed rehearsal ran the shipped configuration against the exact verified corpus. All <strong>six of six cases completed</strong> without an execution error. The system answered all <strong>four answerable questions</strong>, refused both unanswerable questions and produced no false answer. Its p95 response time was <strong>47.64 seconds</strong>.</p>
+        <p>A separate AI judge marked all <strong>four of four answers supported and complete</strong>, with no reference conflict. Retrieval captured every required evidence item in <strong>three of four</strong> answerable cases. That remaining miss is visible rather than hidden behind the final answer.</p>
+        <p>This is a small AI-only rehearsal, not expert validation. Production qualification requires 120 sealed cases: 60 answerable questions, including at least 20 table or numeric cases, and 60 unanswerable questions. Every case needs two independent human annotations and a distinct human adjudicator.</p>
       </section>
 
       <section id="business-evaluation" aria-labelledby="business-evaluation-title">
         <p class="section-kicker">06 / BUSINESS EVALUATION</p>
-        <h2 id="business-evaluation-title">A stable service can still be unfit for research decisions.</h2>
-        <p>The verified 997-paper release passed 61/61 HTTPS and transport checks, including authentication, restart recovery, quotas and read-only corpus access.</p>
-        <p>That proves the service controls worked. It does not make the answers production-ready. Only half of the human-labelled unanswerable questions were refused, and the multi-paper semantic gate failed. Researchers can inspect the evidence, but the release remains blocked until the system is more reliable at deciding when not to answer.</p>
+        <h2 id="business-evaluation-title">Operational readiness and release authority are separate decisions.</h2>
+        <p>The current candidate passed 609 automated tests and the full Windows, Ubuntu, browser and container pipeline. At twice the configured admission pressure, eight HTTPS requests produced the four intended quota rejections and four intended overload rejections, with exact accounting, no telemetry loss and complete cleanup. A separate recovery drill reproduced two quota rows, three durable counters and two request records exactly.</p>
+        <p>Those results show that the service can fail predictably and recover its operational state. They do not establish expert answer quality, real-provider capacity or ownership of the deployment environment. The production gate therefore rejects the AI-only rehearsal before considering its scores. Release remains blocked until the human cohort and service-owned provider evidence exist.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">
         <h2 id="references-title">Read the implementation</h2>
         <div class="project-links">
           <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>
-          <a href="https://github.com/ntnguyen-so/paper-lens/blob/main/eval/RESULTS.md">Evaluation record</a>
+          <a href="https://github.com/ntnguyen-so/paper-lens/blob/main/eval/README.md">Qualification protocol</a>
         </div>
       </aside>
     </article>

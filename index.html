@@ -109,7 +109,7 @@
     <section class="section container" id="projects" aria-labelledby="projects-title">
       <div class="section-heading section-heading-projects">
         <div><p class="eyebrow">SELECTED SYSTEMS</p><h2 id="projects-title">Four projects. One engineering pattern.</h2></div>
-        <p>I build software for situations where the data is incomplete or difficult to trust. These projects show how I start with a real decision—what to inspect, which sensor to trust, or which paper supports a claim—and build the model, backend and evaluation around it.</p>
+        <p>Each project began with someone responsible for a decision, not a request for a model. The engineering work was to define which evidence could be trusted, where automation should stop and how the result would be evaluated before anyone depended on it.</p>
       </div>
 
       <nav class="project-links" aria-label="Jump to a project">
@@ -125,11 +125,11 @@
             <h3 id="adapad-title"><a class="project-title-link" href="#adapad">AdapAD</a></h3>
             <p class="project-tagline">Adaptive anomaly detection for marine sensor streams</p>
           </div>
-          <p class="project-abstract">Marine sensor readings drift as seasons, instruments and operating conditions change. AdapAD was developed to distinguish these normal changes from faults, so automatic quality control can adapt without turning every shift into an alarm.</p>
+          <p class="project-abstract">An ocean-data team wants continuous quality control before sensor streams enter shared services. Fixed thresholds age badly as seasons and operating conditions move, but unconstrained adaptation can learn a fault as the new normal. AdapAD turns that tension into a bounded decision: follow legitimate drift while preserving safeguards that expose a true departure.</p>
         </header>
         <div class="case-layout">
           <div class="project-content case-story">
-            <p>Existing anomaly detectors often assume that normal behavior remains stable. In marine monitoring, that assumption creates false alarms when healthy data changes with the environment, while a threshold made too permissive can hide a real problem. I designed a two-stage method that first learns how normal behavior is evolving and then adapts the anomaly boundary around it.</p>
+            <p>The initial request sounded like an anomaly-detection problem, but the operational problem was broader: how can a quality-control service change its idea of normal without becoming either noisy or complacent? A static detector creates recurring false alarms as healthy marine data drifts. A detector that adapts too freely can normalize the very event it should catch. I framed the system around that trade-off, separating the learned boundary from warm-up requirements, adaptation limits and physical range checks.</p>
             <p>I led the work from the initial problem definition through algorithm design, implementation, experiments and publication. The method was compared with <strong>40 existing detectors</strong> on marine sensor data, and the problem and evaluation were developed with input from <strong>nine experts at six marine organizations</strong>.</p>
             <p>After the research evaluation, I integrated AdapAD into the Azure-hosted Smart Ocean platform for automatic data-quality control. An embedded version also reached commercial evaluation for Aanderaa’s SmartGuard data logger. These are concrete industry steps, although the SmartGuard work was an evaluation rather than a production deployment.</p>
             <p>The published method monitors one signal at a time and needs sufficient training and warm-up data before it can adapt safely. I therefore kept operational range checks around the learned behavior and would validate the method again for each new asset and operating environment.</p>
@@ -240,11 +240,11 @@
             <h3 id="mumsad-title"><a class="project-title-link" href="#mumsad">MuMSAD</a></h3>
             <p class="project-tagline">Interpretable multivariate anomaly detection</p>
           </div>
-          <p class="project-abstract">Marine systems record several related parameters, but the best anomaly detector varies from one multivariate series to another. MuMSAD selects an appropriate method and preserves the parameter-level scores needed to investigate the event.</p>
+          <p class="project-abstract">An engineer reviewing a day of ROV or observatory data may know that something changed across several linked sensors, yet still not know which detector to trust or which parameter to inspect first. MuMSAD treats detector choice and explanation as one decision, selecting from an interpretable library while preserving parameter-level evidence.</p>
         </header>
         <div class="case-layout case-layout-reverse">
           <div class="project-content case-story">
-            <p>A single anomaly score is not enough when several marine parameters change together. The engineer also needs to know which parameter contributed most and whether the chosen detector suits the series. I built MuMSAD around a curated library of <strong>10 interpretable detectors</strong>, with deep-learning and feature-based selectors choosing between them while the selected detector preserves dimension-level scores.</p>
+            <p>The obvious options were both unsatisfactory. Choosing one detector for every multivariate series assumes a universal winner; running many detectors and averaging their outputs obscures which method produced the alert and why. I reframed the task as model selection under an interpretability constraint: choose one suitable detector for the complete series, then retain the point- and dimension-level scores the engineer needs to investigate the event.</p>
             <p>I designed the selection framework, implementation and evaluation, including the way explanation quality was measured. The study used <strong>554 one-day multivariate series from the OBSEA observatory</strong> and reported a <strong>15% improvement in detection accuracy</strong> over the best single detector and an interpretability gain of <strong>up to 20%</strong> in the strongest reported configuration.</p>
             <p>The framework was also introduced to Reach Subsea in a proof of concept for checking sensors used by remotely operated underwater vehicles. The value of that work was not only a stronger alarm, but a clearer starting point for the engineer because the contributing sensor dimensions remained visible.</p>
             <p>The evidence is still benchmark and proof-of-concept evidence, not a production deployment. Each asset would require its own validation data, operating thresholds and review of whether the selected detector remains appropriate over time.</p>
@@ -376,14 +376,14 @@
             <h3 id="subsea-title"><a class="project-title-link" href="#subsea-lens">Subsea Lens</a></h3>
             <p class="project-tagline">From an ambiguous pressure alert to a defensible integrity decision</p>
           </div>
-          <p class="project-abstract">An integrity engineer rarely needs another red dot. The difficult question is whether an alert reflects a physical event, an instrumentation problem or a known operating change, and whether the available evidence is complete enough to act. Subsea Lens prepares that evidence for review before it proposes a next step.</p>
+          <p class="project-abstract">An integrity engineer receives an alert across 11.2 km of pipeline. Sending a vessel because several sensors are red is expensive; dismissing the alert because some readings share a gateway is worse. The real task is to turn incomplete, dependent and sometimes contradictory evidence into a bounded inspection decision that another engineer can challenge.</p>
         </header>
         <div class="case-layout">
           <div class="project-content case-story">
-            <p>My doctoral research showed why this review is difficult. Marine measurements can be degraded by sensor failure, environmental disturbance, communication loss and human operation; even a pressure shift can follow sensor tilt or a maintenance-related depth change rather than a loss of containment. In practice, experienced engineers still spend time reconciling measurements, missing observations, sensor context and operating records before they can decide whether an alert should be escalated.</p>
+            <p>That framing came from a recurring gap in marine monitoring: detection systems identify unusual measurements, but the accountable engineer must decide whether to mobilize an inspection and where to begin. Pressure can move because of containment loss, sensor failure, tilt, communication problems or an approved operating change. Those explanations can produce similar plots, and several agreeing sensors may still share one failure path. I therefore treated the evidence hierarchy, not the anomaly model, as the core product problem.</p>
             <p>I built Subsea Lens around that decision rather than around anomaly detection alone. The system fixes the exact evidence window, preserves missing readings, checks each instrument against its own normal reference, separates physical proximity from shared communication paths and keeps the original records beside every conclusion. The model can organize and explain this evidence, but application rules control which evidence is comparable and when the system must stop without an answer.</p>
             <p>The saved S7 investigation makes the difference visible. P2, P7 and P5 all look abnormal, yet they do not justify the same action. P2 moves with a recorded operating adjustment. Eight P7 readings share one gateway and align with an approved calibration test, so their agreement is not independent confirmation. At P5, paired instruments on separate gateways show the strongest persistent local loss, with no approved operating record that explains it.</p>
-            <p>The reviewed report therefore prioritizes <strong>P5 at 700–900 m</strong>, while keeping the wider 500–1,100 m pattern and the unresolved limitations visible. It does not claim that a leak has been located. On familiar labelled cases, a deterministic workflow produced <strong>18 correct reports out of 18</strong>, compared with 15 out of 18 for the slower agent workflow; on unfamiliar scenario families, the system withheld a recommendation in <strong>17 of 24 cases</strong>. The engineering conclusion was to keep deterministic logic for repeatable checks and use agents only where flexible evidence gathering earns its additional cost.</p>
+            <p>The reviewed report therefore prioritizes <strong>P5 at 700–900 m</strong>, while keeping the wider 500–1,100 m pattern and the unresolved limitations visible. It does not claim that a leak has been located. The latest historical rerun covered <strong>66 saved checkpoints</strong>: 38 ended with a source-supported report, 28 ended with a reviewed abstention and <strong>792 of 792 operational checks passed</strong>. The supported-versus-stopped decision remained stable in 63 of 66 cases, including all 20 previously positive leak cases. This is version-scoped evidence from synthetic scenarios, not field validation. A separate matched study also showed that the deterministic path was faster and more reliable for familiar work, so I kept agents only where flexible evidence gathering could justify their additional cost.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
               <a id="subsea-architecture-title" href="subsea-lens-architecture.html">Architecture &amp; evaluation</a>
@@ -626,14 +626,14 @@
             <h3 id="paper-lens-title"><a class="project-title-link" href="#paper-lens">Paper Lens</a></h3>
             <p class="project-tagline">Evidence you can inspect before you trust the answer</p>
           </div>
-          <p class="project-abstract">The dangerous research answer is not an empty response. It is a fluent answer that cites real papers while omitting a required source, changing the experimental conditions or using a nearby passage that does not support the claim. Paper Lens keeps every claim beside the exact evidence needed to challenge it.</p>
+          <p class="project-abstract">A researcher has a trusted corpus and wants to ask questions across it without reopening dozens of PDFs. A basic RAG demo can return a fluent answer and real citations; it can also omit a required paper or compare results measured under different conditions. Paper Lens treats every answer as a reviewable evidence package, not a search result.</p>
         </header>
         <div class="case-layout case-layout-reverse">
           <div class="project-content case-story">
-            <p>A researcher comparing methods must do more than find a plausible paragraph. The answer may depend on several papers, and each reported result must retain its dataset, metric, split and experimental conditions before it can be compared. A citation can resolve to a real paper and an exact quotation can exist while the final claim is still incomplete, adjacent to the evidence or based on incompatible results.</p>
+            <p>The product question was not whether an LLM could search papers. It was what had to remain true before a researcher could act on the synthesis. A cross-paper answer may depend on several sources, and every number must keep its dataset, metric, split and experimental conditions. A citation can resolve and a quotation can be exact while the conclusion is still incomplete or wrong. I defined that evidence contract first, including the cases in which the system must refuse to answer.</p>
             <p>I built Paper Lens around that evidence obligation. The system prepares a versioned collection of <strong>997 full-text papers</strong>, allows the model to plan only a small number of source-scoped searches and keeps the selected quotations, pages and paper identities beside the answer. Application code controls the paper set, evidence budget, stopping rules and abstention path, so a missing required source cannot be replaced by confident prose.</p>
-            <p>The actual AnglE run shows the intended review experience. Paper Lens returned two concise claims with citation [1], kept <strong>eight retrieved passages</strong> open below the answer and linked the evidence back to the original paper pages. The run completed in <strong>16.42 seconds</strong>. This makes the answer inspectable, but the interface also states the critical boundary: checking a citation identifier does not prove that the passage supports the claim.</p>
-            <p>I evaluated that boundary rather than treating a working demo as a finished product. Two family-disjoint multi-paper qualification runs each produced only <strong>9 complete and supported answers out of 20</strong>, below the release threshold of 15 fixed before testing. The workflow also abstained on only <strong>5 of 10</strong> human-labelled unanswerable questions, even though the service passed <strong>61 of 61</strong> operational checks. I therefore blocked the release: the software was reliable enough to run, but the answers were not reliable enough to ask researchers to trust.</p>
+            <p>One AnglE run shows the intended review experience. Paper Lens returned two concise claims with citation [1], kept <strong>eight retrieved passages</strong> open below the answer and linked the evidence back to the original paper pages. The run completed in <strong>16.42 seconds</strong>. This is a product example, not the quality claim: checking a citation identifier still does not prove that the passage supports the conclusion.</p>
+            <p>The latest sealed rehearsal used the shipped configuration against the verified corpus. It completed all six cases without an execution error, answered all four answerable questions and correctly refused both unanswerable questions. A separate AI judge marked all four answers supported and complete, while retrieval captured every required evidence item in three of the four answerable cases. I still blocked a production claim because the entire rehearsal was annotated and judged by AI. The release gate rejects that protocol before scoring the answers; production qualification still requires the full 120-case cohort with two independent human annotations and a distinct human adjudicator.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>
               <a href="paper-lens-architecture.html">Architecture &amp; evaluation</a>
@@ -759,7 +759,7 @@
                     <div><strong>2 claims</strong><span>linked to citation [1]</span></div>
                     <div><strong>8 passages</strong><span>available for source review</span></div>
                     <div><strong>16.42 s</strong><span>observed total response</span></div>
-                    <div><strong>9 / 20</strong><span>full-bar multi-paper answers</span></div>
+                    <div><strong>997 papers</strong><span>in the versioned source collection</span></div>
                   </div>
                 </div>
                 <div class="evidence-toast"><span>✓</span> Actual answer — 2 claims / 8 passages / 16.42 s</div>
@@ -837,14 +837,14 @@
                   </div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Apply the Paper Lens release decision">
-                  <div class="workflow-frame-heading"><span>Apply the release decision</span><h4>The software was stable enough to operate, but the answers were not reliable enough to ship.</h4><p>The semantic pass mark was fixed before the held-out results were known. Service reliability, clean citations and a persuasive demo were not allowed to override the failed answer-quality gate.</p></div>
+                  <div class="workflow-frame-heading"><span>Apply the release decision</span><h4>The latest rehearsal improved, but it still cannot support a production claim.</h4><p>All six sealed cases completed, yet the evidence was created and adjudicated by AI. The release gate treats provenance as part of quality and rejects the rehearsal before its answer scores can be used to qualify production.</p></div>
                   <div class="paper-result-stage">
                     <img src="paper-lens-product.png" alt="Actual Paper Lens answer displayed above its retrieved source evidence" loading="lazy">
                     <aside aria-label="Paper Lens qualification results">
                       <span>Qualification decision</span>
-                      <p>Two independent multi-paper qualification runs produced the same supported-complete score. The precommitted requirement was 15.</p>
-                      <div class="release-gate"><i></i><b>9 passed</b><em>15 required</em></div>
-                      <div class="paper-release-facts"><div><b>5 / 10</b><small>unanswerable questions correctly refused</small></div><div><b>61 / 61</b><small>service and transport checks passed</small></div></div>
+                      <p>The independent AI judge accepted all four answers; complete required evidence was retrieved for three. These are useful engineering signals, not human expert sign-off.</p>
+                      <div class="release-gate"><i></i><b>6 completed</b><em>AI-only rehearsal</em></div>
+                      <div class="paper-release-facts"><div><b>4 / 4</b><small>answers supported and complete by the AI judge</small></div><div><b>2 / 2</b><small>unanswerable questions correctly refused</small></div></div>
                     </aside>
                   </div>
                 </section>
