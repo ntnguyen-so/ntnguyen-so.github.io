@@ -261,10 +261,10 @@
               <div class="workflow-app">
                 <nav class="workflow-nav" aria-label="MuMSAD workflow steps">
                   <button type="button" data-workflow-step data-label="Read the sensor group"><span>01</span><strong>Profile</strong><small>Understand the dataset before choosing a model.</small></button>
-                  <button type="button" data-workflow-step data-label="Train the selector"><span>02</span><strong>Learn</strong><small>Use benchmark results as training labels.</small></button>
-                  <button type="button" data-workflow-step data-label="Predict the detector"><span>03</span><strong>Select</strong><small>Choose from the ten-detector library.</small></button>
-                  <button type="button" data-workflow-step data-label="Trace contributing signals"><span>04</span><strong>Explain</strong><small>Keep the sensor-level evidence visible.</small></button>
-                  <button type="button" data-workflow-step data-label="Give the engineer a starting point"><span>05</span><strong>Report</strong><small>Turn the alarm into an investigation lead.</small></button>
+                  <button type="button" data-workflow-step data-label="Learn from past datasets"><span>02</span><strong>Teach</strong><small>Show which detector worked best before.</small></button>
+                  <button type="button" data-workflow-step data-label="Choose for new data"><span>03</span><strong>Choose</strong><small>Predict one detector for the new window.</small></button>
+                  <button type="button" data-workflow-step data-label="Explain the alert"><span>04</span><strong>Explain</strong><small>Show which sensors drove the alert.</small></button>
+                  <button type="button" data-workflow-step data-label="Give the engineer a starting point"><span>05</span><strong>Act</strong><small>Say where the investigation should begin.</small></button>
                 </nav>
                 <div class="workflow-canvas">
                   <section class="workflow-frame" data-workflow-frame aria-label="Read the sensor group">
@@ -282,46 +282,47 @@
                       </svg>
                     </div>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Train the selector">
-                    <div class="workflow-frame-heading"><span>Train the selector</span><h4>Benchmark results provide the target detector for each training window.</h4><p>MuMSAD learns this mapping with deep-learning or feature-based selectors. It does not rerun and score all ten detectors when new data arrives.</p></div>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Learn from past datasets">
+                    <div class="workflow-frame-heading"><span>Learn from past datasets</span><h4>During development, all ten detectors are tested on historical data with known answers.</h4><p>The detector that works best becomes the correct choice for that example. Repeating this across 554 datasets teaches MuMSAD which choice tends to suit each pattern.</p></div>
                     <div class="detector-board detector-library">
-                      <div class="detector-row"><span>D1</span><strong>Detector 01</strong><b>LABELLED</b></div>
-                      <div class="detector-row"><span>D2</span><strong>Detector 02</strong><b>LABELLED</b></div>
-                      <div class="detector-row"><span>D3</span><strong>Detector 03</strong><b>LABELLED</b></div>
-                      <div class="detector-row"><span>D4</span><strong>Detector 04</strong><b>LABELLED</b></div>
-                      <div class="detector-row"><span>D5</span><strong>Detector 05</strong><b>LABELLED</b></div>
-                      <div class="detector-row"><span>D6</span><strong>Detector 06</strong><b>LABELLED</b></div>
-                      <div class="detector-row"><span>D7</span><strong>Detector 07</strong><b>LABELLED</b></div>
-                      <div class="detector-row"><span>D8</span><strong>Detector 08</strong><b>LABELLED</b></div>
-                      <div class="detector-row"><span>D9</span><strong>Detector 09</strong><b>LABELLED</b></div>
-                      <div class="detector-row"><span>D10</span><strong>Detector 10</strong><b>LABELLED</b></div>
+                      <div class="detector-row"><span>01</span><strong>Detector 01</strong><b>TESTED</b></div>
+                      <div class="detector-row"><span>02</span><strong>Detector 02</strong><b>TESTED</b></div>
+                      <div class="detector-row"><span>03</span><strong>Detector 03</strong><b>TESTED</b></div>
+                      <div class="detector-row"><span>04</span><strong>Detector 04</strong><b>TESTED</b></div>
+                      <div class="detector-row candidate"><span>05</span><strong>Detector 05</strong><b>BEST ON THIS EXAMPLE</b></div>
+                      <div class="detector-row"><span>06</span><strong>Detector 06</strong><b>TESTED</b></div>
+                      <div class="detector-row"><span>07</span><strong>Detector 07</strong><b>TESTED</b></div>
+                      <div class="detector-row"><span>08</span><strong>Detector 08</strong><b>TESTED</b></div>
+                      <div class="detector-row"><span>09</span><strong>Detector 09</strong><b>TESTED</b></div>
+                      <div class="detector-row"><span>10</span><strong>Detector 10</strong><b>TESTED</b></div>
                     </div>
+                    <p class="workflow-plain-note"><strong>This is the teaching stage.</strong> MuMSAD sees the sensor pattern and the detector that actually worked best, then learns the relationship between them.</p>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Predict the detector">
-                    <div class="workflow-frame-heading"><span>Predict the detector</span><h4>The trained selector chooses one detector for the new sensor window.</h4><p>Depending on the selector, the prediction uses the raw window or extracted time-series features.</p></div>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Choose for new data">
+                    <div class="workflow-frame-heading"><span>Choose for new data</span><h4>When new sensor data arrives, MuMSAD predicts which one of the ten detectors is most likely to work well.</h4><p>It makes one informed choice from what it learned earlier. It does not need the true answer, and it does not rerun the full historical comparison.</p></div>
                     <div class="selection-workspace">
-                      <div class="selected-model"><span>Predicted for this sensor group</span><strong>Detector 05</strong><p>An illustrative output from the trained selector, chosen from the ten-detector library.</p><div class="selection-scores"><div><b>Raw</b><small>window input supported</small></div><div><b>Features</b><small>classical selectors supported</small></div><div><b>10</b><small>possible detector classes</small></div></div></div>
-                      <div class="selection-reason"><span>What remains interpretable</span><p>The selector may itself be a deep or classical machine-learning model. The selected anomaly detector still returns the dimension-level evidence used in the report.</p><div class="selection-check">✓ Selection method is recorded</div><div class="selection-check">✓ Detector explanation is retained</div></div>
+                      <div class="selected-model"><span>New sensor window</span><strong>Detector 05 is predicted</strong><p>This is the single detector MuMSAD expects to suit the new pattern best.</p><div class="selection-scores"><div><b>554</b><small>past datasets used in the study</small></div><div><b>10</b><small>detectors it can choose from</small></div><div><b>1</b><small>detector chosen for this window</small></div></div></div>
+                      <div class="selection-reason"><span>What happens next</span><p>The chosen detector now examines the new window. Because that detector is interpretable, it can show which sensor dimensions contributed to the alert.</p><div class="selection-check">✓ One detector is chosen</div><div class="selection-check">✓ Its explanation stays attached</div></div>
                     </div>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Trace contributing signals">
-                    <div class="workflow-frame-heading"><span>Trace contributing signals</span><h4>The explanation shows which sensors changed together.</h4><p>Sensors A and B dominate the event window; the other dimensions remain near their usual behavior.</p></div>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Explain the alert">
+                    <div class="workflow-frame-heading"><span>Explain the alert</span><h4>The chosen detector does more than raise an alarm: it shows which sensors contributed most.</h4><p>Sensors A and B account for most of this event. Sensors C, D and E add little evidence, so the engineer does not need to treat every signal as equally suspicious.</p></div>
                     <div class="contribution-workspace">
-                      <div class="contribution-heatmap">
-                        <div class="heatmap-row"><strong>Sensor A</strong><span></span><span></span><span></span><span></span><span class="mid"></span><span class="hot"></span><span class="hot"></span><span class="peak"></span><span></span><span></span></div>
-                        <div class="heatmap-row"><strong>Sensor B</strong><span></span><span></span><span></span><span></span><span class="mid"></span><span class="hot"></span><span class="peak"></span><span class="peak"></span><span></span><span></span></div>
-                        <div class="heatmap-row"><strong>Sensor C</strong><span></span><span></span><span></span><span></span><span></span><span class="mid"></span><span></span><span></span><span></span><span></span></div>
-                        <div class="heatmap-row"><strong>Sensor D</strong><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-                        <div class="heatmap-row"><strong>Sensor E</strong><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-                        <div class="heatmap-axis"><span>Before event</span><span>Event window</span><span>After event</span></div>
+                      <div class="contribution-bars" role="img" aria-label="Relative sensor contribution to the alert">
+                        <div><strong>Sensor A</strong><i style="--contribution:94%"></i><b>High</b></div>
+                        <div><strong>Sensor B</strong><i style="--contribution:88%"></i><b>High</b></div>
+                        <div><strong>Sensor C</strong><i style="--contribution:24%"></i><b>Low</b></div>
+                        <div><strong>Sensor D</strong><i style="--contribution:12%"></i><b>Low</b></div>
+                        <div><strong>Sensor E</strong><i style="--contribution:8%"></i><b>Low</b></div>
+                        <p>Longer bars mean a stronger contribution to this alert.</p>
                       </div>
-                      <aside class="contribution-summary" aria-label="MuMSAD contribution summary"><span>Strongest contributors</span><strong>Sensors A and B</strong><p>Both moved together during the detected event. The remaining sensors contributed little to the alarm.</p></aside>
+                      <aside class="contribution-summary" aria-label="MuMSAD contribution summary"><span>Clear starting point</span><strong>Inspect Sensors A and B first.</strong><p>Both changed together during the event. The remaining sensors stayed much closer to their usual behavior.</p></aside>
                     </div>
                   </section>
                   <section class="workflow-frame" data-workflow-frame aria-label="Give the engineer a starting point">
-                    <div class="workflow-frame-heading"><span>Give the engineer a starting point</span><h4>The result joins the selected detector and the sensor-level explanation.</h4><p>The engineer receives a concrete place to begin instead of an unexplained anomaly score.</p></div>
+                    <div class="workflow-frame-heading"><span>Give the engineer a starting point</span><h4>The final result says what changed, where to begin and why.</h4><p>The engineer receives an investigation lead instead of a detector name or an unexplained anomaly score.</p></div>
                     <div class="mumsad-result">
-                      <div class="mumsad-result-main"><span>Event detected</span><strong>Investigate Sensors A and B first.</strong><p>The selector chose Detector 05 from the library, and its explanation shows both signals changing together inside the event window.</p><div class="result-evidence"><div><b>10</b><small>detectors in the library</small></div><div><b>2</b><small>leading sensor dimensions</small></div><div><b>554</b><small>day-long datasets in the study</small></div></div></div>
+                      <div class="mumsad-result-main"><span>Event detected</span><strong>Investigate Sensors A and B first.</strong><p>They changed together inside the event window and contributed most strongly to the alert. The other three sensors provide little evidence for this event.</p><div class="result-evidence"><div><b>15%</b><small>higher detection accuracy in the study</small></div><div><b>Up to 20%</b><small>better interpretability</small></div><div><b>554</b><small>day-long datasets evaluated</small></div></div></div>
                       <img src="mumsad-story.svg" alt="MuMSAD detector selection and contributing sensor explanation" decoding="async">
                     </div>
                   </section>
@@ -329,7 +330,7 @@
               </div>
               <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
             </div>
-            <figcaption><strong>The workflow learns detector selection from benchmark results, predicts one of ten interpretable candidates for new data and keeps the contributing sensor dimensions attached to the result.</strong></figcaption>
+            <figcaption><strong>Past datasets teach MuMSAD which detector tends to work for each pattern. For new data, it chooses one detector, explains the alert and tells the engineer which sensors to inspect first.</strong></figcaption>
           </figure>
         </div>
       </article>

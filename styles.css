@@ -1712,6 +1712,15 @@ figcaption span { color: var(--muted); }
 .workflow-frame.is-active .detector-row i::after { animation: workflow-grow 1.2s ease-out .25s forwards; }
 .detector-row b { color: #65756d; font-size: .65rem; }
 .detector-library .detector-row { grid-template-columns: 2rem minmax(0, 1fr) auto; }
+.workflow-plain-note {
+  margin: 1rem 0 0;
+  padding: .8rem 1rem;
+  border-left: 3px solid var(--workflow-accent);
+  background: color-mix(in srgb, var(--workflow-accent-soft) 55%, white);
+  color: #52635b;
+  font-size: .76rem;
+  line-height: 1.55;
+}
 .selection-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr);
@@ -1743,6 +1752,46 @@ figcaption span { color: var(--muted); }
   border: 1px solid #d8e1da;
   border-radius: 10px;
   background: white;
+}
+.contribution-bars {
+  padding: 1.25rem;
+  border: 1px solid #d8e1da;
+  border-radius: 10px;
+  background: white;
+}
+.contribution-bars > div {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) 2.5rem;
+  gap: .75rem;
+  align-items: center;
+  padding: .65rem 0;
+}
+.contribution-bars strong,
+.contribution-bars b { font-size: .72rem; }
+.contribution-bars b { color: #6a7971; text-align: right; }
+.contribution-bars i {
+  height: .72rem;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #e5e9e5;
+}
+.contribution-bars i::after {
+  content: "";
+  display: block;
+  width: var(--contribution);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--workflow-accent), var(--workflow-accent-strong));
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.workflow-frame.is-active .contribution-bars i::after {
+  animation: workflow-grow 1.2s ease-out .25s forwards;
+}
+.contribution-bars p {
+  margin: .7rem 0 0;
+  color: #66776e;
+  font-size: .68rem;
 }
 .heatmap-row {
   display: grid;
@@ -2146,8 +2195,10 @@ figcaption span { color: var(--muted); }
   .trace-draw { stroke-dashoffset: 0; }
   .workflow-frame.is-active .trace-draw,
   .workflow-frame.is-active .detector-row i::after,
+  .workflow-frame.is-active .contribution-bars i::after,
   .workflow-frame.is-active .corpus-meter i,
   .workflow-demo.is-progressing .workflow-progress span { animation: none; }
   .detector-row i::after,
+  .contribution-bars i::after,
   .corpus-meter i { transform: scaleX(1); }
 }
