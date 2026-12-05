@@ -99,15 +99,15 @@
       <section id="retrieval" aria-labelledby="retrieval-title">
         <p class="section-kicker">03 / PRAGMATIC RETRIEVAL</p>
         <h2 id="retrieval-title">Measure each retrieval stage before keeping it.</h2>
-        <p>I implemented BM25, dense, hybrid and reranked search as explicit alternatives. I compared them with two practical questions: did the search find the expected evidence, and did it include every paper needed for the comparison?</p>
-        <p>Lexical search uses SQLite FTS5; semantic search uses pinned local embeddings and exact cosine similarity. With 56,866 passages in the verified release, the corpus fits comfortably in one process. A distributed vector database would add operational complexity without solving a measured bottleneck.</p>
+        <p>I implemented PostgreSQL lexical, dense, hybrid and reranked search as explicit alternatives. I compared them with two practical questions: did the search find the expected evidence, and did it include every paper needed for the comparison?</p>
+        <p>Lexical search uses a PostgreSQL <code>tsvector</code> index and ranked full-text queries; semantic search uses pinned local embeddings and exact cosine similarity. The verified release contains 57,860 passages across 997 full-text papers. A distributed vector database would add operational complexity without solving a measured bottleneck.</p>
 
         <div class="comparison-table-wrap">
           <table class="comparison-table">
             <caption>Original-human development retrieval comparison across 50 cases.</caption>
             <thead><tr><th>Method</th><th>Expected evidence found</th><th>Questions with all required papers</th></tr></thead>
             <tbody>
-              <tr><td>BM25</td><td>75.62%</td><td>17/20</td></tr>
+              <tr><td>Legacy BM25 baseline</td><td>75.62%</td><td>17/20</td></tr>
               <tr><td>Dense</td><td>83.46%</td><td>20/20</td></tr>
               <tr><td>Hybrid</td><td>82.28%</td><td>19/20</td></tr>
               <tr><td>Rerank</td><td>83.04%</td><td>19/20</td></tr>
@@ -122,7 +122,7 @@
         <h2 id="operations-title">Treat the corpus and the provider as production dependencies.</h2>
         <p>Immutable releases bind the paper corpus, extraction reports and encoder identity. A request pins one release, activation is atomic and previous citations remain resolvable after rollback. Extraction warnings travel with the evidence instead of disappearing behind a successful answer.</p>
         <p>The local demo uses loopback access and the owner's authenticated inference client. A separate service mode adds HTTPS enforcement, authentication, CSRF protection, bounded admission, persistent quotas and sanitized metrics. Provider failures and spent inference calls remain visible.</p>
-        <p>The 5 December 2026 candidate passed 609 automated tests and its Windows, Ubuntu, browser and container jobs. The service load gate also exercised twice the configured admission pressure, and the operations database was recovered exactly from backup.</p>
+        <p>The PostgreSQL candidate at commit <code>a6c510f</code> passed 610 automated tests plus Windows static checks, browser tests and the container qualification in <a href="https://github.com/ntnguyen-so/paper-lens/actions/runs/47547100421">GitHub Actions run 47547100421</a>. The service load gate also exercised twice the configured admission pressure, and the PostgreSQL operations ledger was recovered exactly from a logical backup.</p>
         <div class="pattern-list">
           <article><h3>Keep indexing outside the request path</h3><p>Acquisition, PDF parsing, OCR, table qualification and embedding construction complete before a release can serve traffic.</p></article>
           <article><h3>Fail closed on unsupported evidence</h3><p>Missing selected papers, altered quotations and unsupported claims produce an abstention or error, not a success-shaped fallback.</p></article>
@@ -141,7 +141,7 @@
       <section id="business-evaluation" aria-labelledby="business-evaluation-title">
         <p class="section-kicker">06 / BUSINESS EVALUATION</p>
         <h2 id="business-evaluation-title">Operational readiness and release authority are separate decisions.</h2>
-        <p>The 5 December 2026 candidate passed 609 automated tests and the full Windows, Ubuntu, browser and container pipeline. At twice the configured admission pressure, eight HTTPS requests produced the four intended quota rejections and four intended overload rejections, with exact accounting, no telemetry loss and complete cleanup. A separate recovery drill reproduced two quota rows, three durable counters and two request records exactly.</p>
+        <p>The PostgreSQL candidate passed 610 automated tests and the full Windows, Ubuntu, browser and container pipeline. At twice the configured admission pressure, eight HTTPS requests produced the four intended quota rejections and four intended overload rejections, with exact accounting, no telemetry loss and complete cleanup. A separate PostgreSQL recovery drill reproduced the quota, durable-counter and request ledgers exactly.</p>
         <p>Those results show that the service can fail predictably and recover its operational state. They do not establish expert answer quality, real-provider capacity or ownership of the deployment environment. The production gate therefore rejects the AI-only rehearsal before considering its scores. Release remains blocked until the human cohort and service-owned provider evidence exist.</p>
       </section>
 
