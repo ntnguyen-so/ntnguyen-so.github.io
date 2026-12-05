@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://ngocthanhnguyen.me/">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/">
-  <link rel="stylesheet" href="styles.css?v=20261205-3">
+  <link rel="stylesheet" href="styles.css?v=20261205-4">
   <script>document.documentElement.classList.add("has-js");</script>
 </head>
 <body>
@@ -166,9 +166,9 @@
           <div class="demo-browser">
             <div class="demo-browser-bar">
               <span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <strong>SUBSEA LENS / LIVE INVESTIGATION</strong>
+              <strong>SUBSEA LENS / ALERT REVIEW</strong>
               <div class="demo-playback-controls">
-                <span>PAUSE TO INSPECT</span>
+                <span>PAUSE AT ANY STEP</span>
                 <button type="button" data-demo-toggle aria-controls="subsea-evidence-demo" aria-pressed="false">Pause</button>
                 <button type="button" data-demo-replay aria-controls="subsea-evidence-demo">Replay</button>
               </div>
@@ -190,20 +190,20 @@
                 </header>
                 <div class="evidence-body">
                   <aside class="evidence-sources">
-                    <p class="evidence-label">REAL EVIDENCE SNAPSHOT</p>
+                    <p class="evidence-label">EVIDENCE USED IN THIS REVIEW</p>
                     <div class="source-row" style="--stage: 0">
                       <span class="source-number">01</span>
-                      <div><strong>6,623 readings</strong><small>98.56% usable coverage</small></div>
+                      <div><strong>6,623 readings</strong><small>98.56% of the alert window</small></div>
                       <b>READY</b>
                     </div>
                     <div class="source-row" style="--stage: 1">
                       <span class="source-number">02</span>
-                      <div><strong>P5 paired sensors</strong><small>ST3 through ST6</small></div>
+                      <div><strong>P5 sensor pairs</strong><small>Independent gateways agree</small></div>
                       <b>READY</b>
                     </div>
                     <div class="source-row" style="--stage: 2">
                       <span class="source-number">03</span>
-                      <div><strong>Operating records</strong><small>P2, P7 and P5 context</small></div>
+                      <div><strong>Operating records</strong><small>Known changes at P2 and P7</small></div>
                       <b>READY</b>
                     </div>
                   </aside>
@@ -211,56 +211,56 @@
                     <div class="evidence-flow">
                       <div class="evidence-question">
                         <span>ALERT S7</span>
-                        <div><h4>Which region should the engineer inspect first?</h4><p>Seven sections, 112 instruments and 11.2 km of simulated pipeline.</p></div>
+                        <div><h4>Where should the engineer inspect first?</h4><p>The system compares seven pipeline sections and explains why one deserves attention before the others.</p></div>
                       </div>
                       <article class="evidence-check evidence-stage-1">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CHECK 01 / DATA QUALITY</small><strong>98.56% of observations are usable</strong></div>
+                          <div><small>STEP 1 · CHECK THE READINGS</small><strong>There is enough reliable data to investigate the alert.</strong></div>
                         </div>
-                        <p>6,623 of 6,720 expected observations remain available for the saved review.</p>
-                        <blockquote>Missing readings stay unknown; paired P5 sensors still preserve the local pattern.</blockquote>
-                        <span class="evidence-citation">S7 window [60,120) · source clock 125</span>
+                        <p>The review received 6,623 of 6,720 expected readings, covering 98.56% of the saved alert window.</p>
+                        <blockquote>Missing values stay missing. The system does not invent data to make the pattern look complete.</blockquote>
+                        <span class="evidence-citation">Evidence: saved S7 readings, minutes 60–120</span>
                       </article>
                       <article class="evidence-check evidence-stage-2">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CHECK 02 / OPERATING CONTEXT</small><strong>P2 matches a recorded operating change</strong></div>
+                          <div><small>STEP 2 · RULE OUT KNOWN CHANGES</small><strong>The movement at P2 has a recorded explanation.</strong></div>
                         </div>
-                        <p>The pressure movement at P2 aligns with a +0.4 bar operating adjustment.</p>
-                        <blockquote>This section has a recorded alternative explanation, so it is not the first inspection target.</blockquote>
-                        <span class="evidence-citation">P2 operating-history record</span>
+                        <p>P2 changed by +0.4 bar at the same time as a documented operating adjustment.</p>
+                        <blockquote>Because operations already explain this movement, P2 is not the first place to inspect.</blockquote>
+                        <span class="evidence-citation">Evidence: P2 operating log</span>
                       </article>
                       <article class="evidence-check evidence-stage-3">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CHECK 03 / TEST HISTORY</small><strong>P7 matches a recorded gateway test</strong></div>
+                          <div><small>STEP 3 · CHECK PLANNED TESTS</small><strong>The drop at P7 happened during a recorded gateway test.</strong></div>
                         </div>
-                        <p>The -0.75 bar movement at P7 aligns with the gateway-test record.</p>
-                        <blockquote>The system keeps that explanation attached instead of treating every pressure drop as the same event.</blockquote>
-                        <span class="evidence-citation">P7 gateway-test record</span>
+                        <p>P7 fell by 0.75 bar while the test was being run.</p>
+                        <blockquote>The timing has a known cause, so the system does not treat P7 as an unexplained fault.</blockquote>
+                        <span class="evidence-citation">Evidence: P7 gateway-test record</span>
                       </article>
                       <article class="evidence-check evidence-stage-4">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CHECK 04 / CROSS-GATEWAY PATTERN</small><strong>P5 has the strongest paired local loss</strong></div>
+                          <div><small>STEP 4 · COMPARE INDEPENDENT SENSORS</small><strong>P5 is the strongest signal that still has no explanation.</strong></div>
                         </div>
-                        <p>ST4 and ST5 show paired drops of roughly 1.30–1.35 bar across separate gateways.</p>
-                        <blockquote>The proposed P5 valve exercise was not approved or recorded as executed.</blockquote>
-                        <span class="evidence-citation">P5 paired-sensor pressure comparison</span>
+                        <p>Two sensors on separate gateways fell together by about 1.30–1.35 bar.</p>
+                        <blockquote>Because both sensors agree, the pattern is less likely to come from one faulty sensor or gateway.</blockquote>
+                        <span class="evidence-citation">Evidence: P5 sensors ST4 and ST5</span>
                       </article>
                       <article class="evidence-check evidence-stage-5">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CHECK 05 / DECISION GUARDRAIL</small><strong>Priority is bounded to 700–900 m</strong></div>
+                          <div><small>STEP 5 · DEFINE THE NEXT ACTION</small><strong>Start the inspection at P5, between 700 and 900 m.</strong></div>
                         </div>
-                        <p>Saved run B narrows the first inspection interval while retaining 500–1100 m as comparison context.</p>
-                        <blockquote>The result is a planning priority for human review, not a confirmed physical leak boundary.</blockquote>
-                        <span class="evidence-citation">Saved reviewed report · explicit uncertainty retained</span>
+                        <p>The system keeps 500–1,100 m visible for comparison, but narrows the first field check to a practical interval.</p>
+                        <blockquote>This is an inspection priority, not proof that a leak exists inside that interval.</blockquote>
+                        <span class="evidence-citation">Result: saved and reviewed S7 report</span>
                       </article>
                       <div class="evidence-decision">
-                        <div><small>REVIEW COMPLETE</small><strong>Prioritize P5 / 700–900 m</strong><p>A planning interval for human review, not a confirmed physical leak boundary.</p></div>
-                        <span class="evidence-action">SHOW SAVED REPORT</span>
+                        <div><small>RECOMMENDATION READY</small><strong>Inspect P5 at 700–900 m first.</strong><p>The engineer gets a clear starting point, the evidence behind it and the remaining uncertainty.</p></div>
+                        <span class="evidence-action">OPEN SAVED REPORT</span>
                       </div>
                     </div>
                   </section>
@@ -274,8 +274,8 @@
                     <img src="subsea-report.png" alt="" loading="lazy" decoding="async">
                     <div class="real-result-callout">
                       <small>WHAT THE ENGINEER GETS</small>
-                      <strong>Inspect the strongest local loss first.</strong>
-                      <p>ST4–ST5 show paired drops around 1.30–1.35 bar. The overlay marks a priority, not a confirmed leak.</p>
+                      <strong>A clear place to start the inspection.</strong>
+                      <p>Two independent sensors point to P5 at 700–900 m. The map shows where to look first without claiming that a leak is already confirmed.</p>
                     </div>
                   </div>
                   <div class="real-result-metrics">
@@ -311,9 +311,9 @@
           <div class="demo-browser">
             <div class="demo-browser-bar">
               <span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <strong>PAPER LENS / ANSWER &amp; SOURCE REVIEW</strong>
+              <strong>PAPER LENS / ANSWER REVIEW</strong>
               <div class="demo-playback-controls">
-                <span>PAUSE TO INSPECT</span>
+                <span>PAUSE AT ANY STEP</span>
                 <button type="button" data-demo-toggle aria-controls="paper-evidence-demo" aria-pressed="false">Pause</button>
                 <button type="button" data-demo-replay aria-controls="paper-evidence-demo">Replay</button>
               </div>
@@ -335,7 +335,7 @@
                 </header>
                 <div class="evidence-body">
                   <aside class="evidence-sources">
-                    <p class="evidence-label">REAL ANSWER RECORD</p>
+                    <p class="evidence-label">EVIDENCE USED IN THIS ANSWER</p>
                     <div class="source-row" style="--stage: 0">
                       <span class="source-number">01</span>
                       <div><strong>AnglE paper</strong><small>Pages 1, 2 and 4–5</small></div>
@@ -356,56 +356,56 @@
                     <div class="evidence-flow">
                       <div class="evidence-question">
                         <span>RESEARCH QUESTION</span>
-                        <div><h4>What problem does AnglE address, and what approach does it propose?</h4><p>Answer from the qualified 997-paper release and retain the original evidence.</p></div>
+                        <div><h4>What problem does AnglE address, and what does it propose?</h4><p>The system answers from the paper itself and keeps the supporting passages beside the answer.</p></div>
                       </div>
                       <article class="evidence-check evidence-stage-1">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CHECK 01 / QUESTION SCOPE</small><strong>The answer is bounded to the AnglE paper</strong></div>
+                          <div><small>STEP 1 · FIX THE SCOPE</small><strong>Use the AnglE paper, not a general web summary.</strong></div>
                         </div>
-                        <p>The live qualification asks for the problem AnglE addresses and the approach it proposes.</p>
-                        <blockquote>The selected source remains the original paper inside the qualified 997-paper release.</blockquote>
-                        <span class="evidence-citation">Qualified corpus · scoped research question</span>
+                        <p>The question asks for two things: the training problem AnglE identifies and the method it proposes.</p>
+                        <blockquote>Restricting the search to the original paper keeps the answer tied to what the authors actually wrote.</blockquote>
+                        <span class="evidence-citation">Source: AnglE in the reviewed 997-paper collection</span>
                       </article>
                       <article class="evidence-check evidence-stage-2">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CHECK 02 / CLAIM 01</small><strong>Cosine objectives can impede gradients</strong></div>
+                          <div><small>STEP 2 · FIND THE PROBLEM</small><strong>Cosine-based training can lose a useful learning signal.</strong></div>
                         </div>
-                        <p>Cosine-based objectives have saturation zones that hinder text-embedding training.</p>
-                        <blockquote>The cited passage supports the vanishing-gradient explanation for semantic textual similarity.</blockquote>
-                        <span class="evidence-citation">Citation [1] · problem statement retained</span>
+                        <p>When cosine similarity reaches a saturation zone, gradients can become too weak to train text embeddings well.</p>
+                        <blockquote>In plain English: the model can stop learning effectively even though training is still running.</blockquote>
+                        <span class="evidence-citation">Claim 1 → citation [1], problem statement</span>
                       </article>
                       <article class="evidence-check evidence-stage-3">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CHECK 03 / CLAIM 02</small><strong>AnglE optimizes angles in complex space</strong></div>
+                          <div><small>STEP 3 · FIND THE PROPOSED APPROACH</small><strong>AnglE trains the model using angles in complex space.</strong></div>
                         </div>
-                        <p>The proposed approach avoids cosine saturation and aims to produce better text embeddings.</p>
-                        <blockquote>The answer preserves the paper's proposed mechanism instead of returning a generic summary.</blockquote>
-                        <span class="evidence-citation">Citation [1] · approach statement retained</span>
+                        <p>The authors use angle optimization to avoid cosine saturation and improve the resulting text embeddings.</p>
+                        <blockquote>The answer keeps this specific mechanism instead of replacing it with a vague summary.</blockquote>
+                        <span class="evidence-citation">Claim 2 → citation [1], proposed method</span>
                       </article>
                       <article class="evidence-check evidence-stage-4">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CHECK 04 / CITATION TRACE</small><strong>Both claims resolve to the original paper</strong></div>
+                          <div><small>STEP 4 · TRACE EACH CLAIM</small><strong>Both answer claims link back to exact pages in the paper.</strong></div>
                         </div>
-                        <p>The browser qualification opened citation [1] and retained the relevant page locations.</p>
-                        <blockquote>The reviewer can move from each answer claim back to the source rather than trusting a generated summary alone.</blockquote>
-                        <span class="evidence-citation">Citation ID checked · pages 1, 2 and 4–5 retained</span>
+                        <p>The reviewer can open citation [1] and inspect the relevant text on pages 1, 2 and 4–5.</p>
+                        <blockquote>The generated answer is not the end of the trail; every claim remains checkable.</blockquote>
+                        <span class="evidence-citation">Citation [1] checked · pages 1, 2 and 4–5</span>
                       </article>
                       <article class="evidence-check evidence-stage-5">
                         <div class="check-heading">
                           <span class="check-mark"><i></i></span>
-                          <div><small>CHECK 05 / SOURCE REVIEW</small><strong>Eight passages remain open for verification</strong></div>
+                          <div><small>STEP 5 · KEEP THE EVIDENCE OPEN</small><strong>Eight supporting passages stay beside the answer.</strong></div>
                         </div>
-                        <p>The answer and retrieved source evidence stay together in the browser application.</p>
-                        <blockquote>The observed qualification completed in 16.42 seconds without removing the researcher's final judgment.</blockquote>
-                        <span class="evidence-citation">8 passages · observed live qualification</span>
+                        <p>The browser keeps the answer, citations and retrieved passages together for review.</p>
+                        <blockquote>The run finished in 16.42 seconds, but the researcher—not the agent—makes the final judgment.</blockquote>
+                        <span class="evidence-citation">Observed result: 8 passages, 16.42 seconds</span>
                       </article>
                       <div class="evidence-decision">
-                        <div><small>ANSWER COMPLETE</small><strong>2 cited claims / 8 source passages</strong><p>The actual result completed in 16.42 seconds with its evidence still openable.</p></div>
-                        <span class="evidence-action">SHOW ACTUAL ANSWER</span>
+                        <div><small>ANSWER READY FOR REVIEW</small><strong>Two claims, each linked to the source.</strong><p>The researcher can read the answer, inspect eight passages and open the original paper.</p></div>
+                        <span class="evidence-action">OPEN ACTUAL ANSWER</span>
                       </div>
                     </div>
                   </section>
@@ -419,8 +419,8 @@
                     <img src="paper-lens-product.png" alt="" loading="lazy" decoding="async">
                     <div class="real-result-callout">
                       <small>WHAT THE RESEARCHER GETS</small>
-                      <strong>A concrete answer, not a workflow diagram.</strong>
-                      <p>Problem: cosine saturation impedes gradients. Approach: angle optimization in complex space.</p>
+                      <strong>A short answer with the evidence still attached.</strong>
+                      <p>AnglE addresses weak gradients caused by cosine saturation and proposes angle optimization in complex space.</p>
                     </div>
                   </div>
                   <div class="real-result-metrics">
