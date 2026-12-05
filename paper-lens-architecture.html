@@ -7,7 +7,7 @@
   <meta name="description" content="How Paper Lens supports research review with bounded retrieval, exact source quotations, abstention and defensible workflow evaluation.">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/paper-lens-architecture.html">
-  <link rel="stylesheet" href="styles.css?v=20261205-6">
+  <link rel="stylesheet" href="styles.css?v=20261205-7">
   <link rel="stylesheet" href="project-notes.css?v=20261204-5">
 </head>
 <body>
@@ -25,7 +25,7 @@
         <h1>Paper Lens</h1>
         <p class="case-study-lead">From a research question to a reviewable answer and source set.</p>
         <p>The business decision is whether a claim is supported enough to use. I built the corpus pipeline, retrieval stack, bounded workflow, semantic review, browser application and service controls.</p>
-        <p class="architecture-summary"><strong>Current status:</strong> public and runnable with a verified 997-paper release, frozen evaluation cohorts and tested service operations.</p>
+        <p class="architecture-summary"><strong>Current status:</strong> public and runnable with a verified 997-paper corpus, but not production-qualified. Two held-out evaluations missed the precommitted 15/20 semantic gate.</p>
       </header>
 
       <nav class="case-study-nav" aria-label="Architecture sections">
@@ -42,11 +42,11 @@
         <figcaption><span>Answer and source review</span><strong>Citation IDs, supporting passages and source papers remain together</strong></figcaption>
       </figure>
 
-      <div class="case-study-at-glance" aria-label="Paper Lens at a glance">
+      <div class="case-study-at-glance">
         <article><span>Business workflow</span><p>Decide whether a research claim is supported enough to use, with the quotation, page and paper beside it.</p></article>
         <article><span>System I owned</span><p>Corpus and release pipeline, retrieval alternatives, bounded agentic RAG, semantic review, browser app and service controls.</p></article>
-        <article><span>Agent evaluation</span><p>On 20 difficult multi-paper questions, 9 answers had complete sources, supported claims and exact quotations.</p></article>
-        <article><span>Business evaluation</span><p>The service passed its deployment checks; researchers can inspect every answer against the original papers.</p></article>
+        <article><span>Semantic qualification</span><p>Two family-disjoint multi-paper held-outs scored 9/20 against a frozen production gate of 15/20.</p></article>
+        <article><span>Service readiness</span><p>61/61 HTTPS and transport checks passed, but operational readiness did not override the failed answer-quality gate.</p></article>
       </div>
 
       <section id="business-decision" aria-labelledby="business-decision-title">
@@ -133,16 +133,17 @@
 
       <section id="agent-evaluation" aria-labelledby="agent-evaluation-title">
         <p class="section-kicker">05 / AGENT EVALUATION</p>
-        <h2 id="agent-evaluation-title">Check the complete answer, not isolated retrieval metrics.</h2>
-        <p>The final multi-paper evaluation asked <strong>20 difficult research questions</strong>. An answer passed only when it covered the required papers, supported its claims and preserved exact source quotations.</p>
-        <p><strong>9 of 20 answers met that complete bar.</strong> For a researcher, the meaning is simple: Paper Lens accelerates evidence review, while the cited papers remain the basis for the final decision.</p>
+        <h2 id="agent-evaluation-title">Set the release gate before seeing the test result.</h2>
+        <p>Each family-disjoint multi-paper held-out asked <strong>20 difficult research questions</strong>. An answer passed only when it covered the required papers, supported its claims and preserved exact source quotations.</p>
+        <p>The production gate was frozen at <strong>15/20</strong>. Both held-out runs scored <strong>9/20</strong>, so I kept the candidate out of production instead of lowering the threshold after the result.</p>
+        <p>The remaining weaknesses are material: the candidate refused only 5/10 unanswerable questions, p95 latency was 73–76 seconds and provider cost was not yet established.</p>
       </section>
 
       <section id="business-evaluation" aria-labelledby="business-evaluation-title">
         <p class="section-kicker">06 / BUSINESS EVALUATION</p>
-        <h2 id="business-evaluation-title">Check whether the service is dependable and reviewable.</h2>
-        <p>The verified 997-paper release passed its service checks for authentication, restart recovery, quotas and read-only corpus access.</p>
-        <p>Model sessions cleaned up correctly, and answers keep their quotations, pages and source papers together so the reviewer can make the final decision.</p>
+        <h2 id="business-evaluation-title">Separate service reliability from answer quality.</h2>
+        <p>The verified 997-paper release passed 61/61 HTTPS and transport checks, including authentication, restart recovery, quotas and read-only corpus access.</p>
+        <p>That proves the service controls worked. It does not make the answers production-ready. Researchers can inspect the evidence, but the failed semantic gate still blocks release.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">

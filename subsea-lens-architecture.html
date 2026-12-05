@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -7,7 +7,7 @@
   <meta name="description" content="How Subsea Lens supports inspection prioritization with bounded agents, source review, abstention and defensible workflow evaluation.">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/subsea-lens-architecture.html">
-  <link rel="stylesheet" href="styles.css?v=20261205-6">
+  <link rel="stylesheet" href="styles.css?v=20261205-7">
   <link rel="stylesheet" href="project-notes.css?v=20261204-5">
 </head>
 <body>
@@ -25,7 +25,7 @@
         <h1>Subsea Lens</h1>
         <p class="case-study-lead">From a pressure alert to a reviewable inspection priority.</p>
         <p>The business decision is what to inspect next. I built the dashboard, backend and three-role workflow that compare pressure behavior, sensor quality and operating records.</p>
-        <p class="architecture-summary"><strong>Current status:</strong> public and runnable with synthetic data and a final 66-checkpoint evaluation.</p>
+        <p class="architecture-summary"><strong>Current status:</strong> public and runnable with synthetic data. The agent workflow remains experimental because a simpler deterministic baseline performed better on known cases.</p>
       </header>
 
       <nav class="case-study-nav" aria-label="Architecture sections">
@@ -42,11 +42,11 @@
         <figcaption><span>Investigation workspace</span><strong>One alert, its pressure evidence and current investigation status</strong></figcaption>
       </figure>
 
-      <div class="case-study-at-glance" aria-label="Subsea Lens at a glance">
+      <div class="case-study-at-glance">
         <article><span>Business decision</span><p>Choose whether to inspect a pipeline segment, a sensor or operating history after a pressure alert.</p></article>
         <article><span>System I owned</span><p>FastAPI/PostgreSQL backend, TypeScript dashboard, pinned source snapshots, scoped tools, budgets, recovery and tracing.</p></article>
-        <article><span>Agent evaluation</span><p>Across 66 test alerts, 38 produced a supported inspection recommendation and 28 stopped because the evidence was insufficient.</p></article>
-        <article><span>Business evaluation</span><p>Every test ended with a reviewable next step or a clear request for more evidence.</p></article>
+        <article><span>Baseline comparison</span><p>A deterministic workflow produced 18/18 correct reports at 0.56 s median; the agents produced 15/18 at 129 s median.</p></article>
+        <article><span>Unseen-family behavior</span><p>On a family-separated synthetic set, 7/24 cases were supported and 17/24 abstained instead of forcing a recommendation.</p></article>
       </div>
 
       <section id="business-decision" aria-labelledby="business-decision-title">
@@ -192,24 +192,25 @@
 
       <section id="agent-evaluation" aria-labelledby="agent-evaluation-title">
         <p class="section-kicker">06 / AGENT EVALUATION</p>
-        <h2 id="agent-evaluation-title">Check whether every report is supported or safely withheld.</h2>
+        <h2 id="agent-evaluation-title">Compare the agent workflow with the simpler baseline.</h2>
         <p>Evaluation covers synthetic leak, sensor-fault, missing-reading and operating-change scenarios. Labels for each measurement window stay out of the agents' input.</p>
-        <p>The final evaluation covered <strong>66 test alerts</strong>. In 38 cases, the system produced a source-supported inspection recommendation. In the other 28, it clearly reported that the available evidence was insufficient.</p>
-        <p>Every test also passed the checks for evidence use, execution limits, recovery, data isolation and traceability.</p>
+        <p>On known labelled cases, the fixed deterministic workflow produced <strong>18/18 correct reports at 0.56 seconds median</strong>. The agent workflow produced <strong>15/18 at 129 seconds median</strong>.</p>
+        <p>On a family-separated synthetic set, the current workflow produced supported outcomes in <strong>7/24 cases</strong> and abstained in <strong>17/24</strong>. This measures cautious workflow behavior, not field accuracy.</p>
+        <p>An earlier 66-checkpoint rerun remains useful as historical consistency evidence, but it does not qualify the current simplified runtime.</p>
       </section>
 
       <section id="business-evaluation" aria-labelledby="business-evaluation-title">
         <p class="section-kicker">07 / BUSINESS EVALUATION</p>
-        <h2 id="business-evaluation-title">Measure whether the engineer gets a usable next step.</h2>
-        <p>The result is directly useful to an engineer: proceed with a traceable inspection recommendation, or stop and investigate what evidence is missing.</p>
-        <p>The evaluation measures whether the workflow produces that usable decision—not whether an internal component merely completed successfully.</p>
+        <h2 id="business-evaluation-title">Use agents only where they earn their complexity.</h2>
+        <p>In the saved S7 synthetic scenario, the system narrows an 11.2 km network to a 200 m first inspection area and preserves the evidence and uncertainty behind that decision.</p>
+        <p>The baseline result changes the architecture decision: keep deterministic logic for known workflows, and use agents only when flexible evidence gathering adds value beyond that baseline. No field validation or safety claim is made.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">
         <h2 id="references-title">Read the implementation</h2>
         <div class="project-links">
           <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot#readme">Source code &amp; setup</a>
-          <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/docs/RESULTS.md">Evaluation record</a>
+          <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/docs/AGENT_EVALUATION.md">Evaluation record</a>
         </div>
       </aside>
     </article>

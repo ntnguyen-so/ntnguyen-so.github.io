@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -11,8 +11,7 @@
   <meta property="og:url" content="https://ngocthanhnguyen.me/">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/">
-  <link rel="stylesheet" href="styles.css?v=20261205-6">
-  <script>document.documentElement.classList.add("has-js");</script>
+  <link rel="stylesheet" href="styles.css?v=20261205-7">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -51,6 +50,10 @@
             <div><dt>Core stack</dt><dd>Python / FastAPI, TypeScript / Node.js, Azure, SQL / PostgreSQL, PyTorch, scikit-learn, LangChain, LangGraph, MCP, OpenTelemetry</dd></div>
           </dl>
           <div class="note-tags"><span>AI agents</span><span>Backend development</span><span>Machine learning</span></div>
+          <div class="hero-cv-links">
+            <a class="cv-link" href="NgocThanhNguyen_AI_Engineer_CV.pdf">AI Engineer CV</a>
+            <a class="cv-link" href="NgocThanhNguyen_Senior_Backend_CV.pdf">Backend Engineer CV</a>
+          </div>
         </aside>
       </div>
     </section>
@@ -103,67 +106,123 @@
     </section>
 
     <section class="section container" id="projects" aria-labelledby="projects-title">
-      <div class="section-heading">
-        <div><p class="eyebrow">SELECTED PROJECTS</p><h2 id="projects-title">A closer look at my work.</h2></div>
-        <p>These projects span marine anomaly detection, evidence-grounded AI investigation and research search. Explore the research, public code and evaluation evidence. Browse all my publications on <a href="https://scholar.google.com/citations?user=yYJKmZEAAAAJ&amp;hl=en">Google Scholar</a>.</p>
+      <div class="section-heading section-heading-projects">
+        <div><p class="eyebrow">SELECTED SYSTEMS</p><h2 id="projects-title">Four projects. One engineering pattern.</h2></div>
+        <p>I build software for situations where the data is incomplete or difficult to trust. These projects show how I start with a real decision—what to inspect, which sensor to trust, or which paper supports a claim—and build the model, backend and evaluation around it.</p>
       </div>
 
-      <article class="project" id="adapad" aria-labelledby="adapad-title">
-        <div class="project-content">
-          <p class="project-index">01 / PHD RESEARCH</p>
-          <h3 id="adapad-title">AdapAD</h3>
-          <p class="project-tagline">Find unreliable sensor data even when normal conditions change.</p>
-          <p>Marine sensors can behave differently as seasons and operating conditions change. A fixed detector may mistake those normal shifts for faults or miss a real problem. I built AdapAD to adjust to the new normal and flag readings that still look wrong.</p>
-          <p>In published tests on marine sensor data, AdapAD outperformed <strong>40 existing anomaly detectors</strong>. I developed it with input from <strong>nine experts at six marine organizations</strong> and tested it on data labelled with domain experts.</p>
-          <p>I integrated AdapAD into the Azure-hosted Smart Ocean platform to check incoming data automatically. An embedded version also reached commercial evaluation for Aanderaa's SmartGuard data logger. The work was published in <em>Internet of Things</em> in 2024.</p>
-          <div class="tags" aria-label="AdapAD technologies"><span>Python</span><span>Time series</span><span>Concept drift</span><span>Data quality</span></div>
-          <div class="project-links">
-            <a href="https://github.com/ntnguyen-so/AdapAD_alg">Source code &amp; experiments</a>
-            <a href="https://www.sciencedirect.com/science/article/pii/S254266052400355X">Read the paper</a>
+      <article class="project project-case" id="adapad" aria-labelledby="adapad-title">
+        <header class="case-header">
+          <div>
+            <p class="project-index">01 / PHD RESEARCH · INDUSTRY EVALUATION</p>
+            <h3 id="adapad-title">AdapAD</h3>
+            <p class="project-tagline">Adaptive anomaly detection for marine sensor streams</p>
           </div>
+          <p class="case-outcome"><span>What changed</span><strong>Marine sensors change with seasons and operations. AdapAD learned those normal shifts, outperformed 40 existing detectors in published tests, and was integrated into Azure Smart Ocean.</strong></p>
+        </header>
+        <div class="case-layout">
+          <div class="project-content case-story">
+            <section class="story-block">
+              <span class="story-label">Why I built it</span>
+              <h4>A fixed alarm rule creates the wrong kind of work.</h4>
+              <p>Healthy marine readings can move as the season, sensor or operating condition changes. A fixed rule may then send engineers false alarms, while simply widening the rule can hide a real fault. I designed AdapAD to learn how normal behavior is changing and still flag a reading that no longer fits that new normal.</p>
+            </section>
+            <div class="proof-strip">
+              <div><strong>40 detectors</strong><span>AdapAD performed better in the published marine-data comparison.</span></div>
+              <div><strong>9 experts at 6 organizations</strong><span>Marine specialists helped define and review the problem.</span></div>
+              <div><strong>Azure Smart Ocean</strong><span>I integrated the method into the platform’s automatic data-quality checks.</span></div>
+            </div>
+            <p class="proof-note">An embedded version reached SmartGuard commercial evaluation. This is not a claim of broad production deployment.</p>
+            <dl class="judgment-grid">
+              <div><dt>What I owned</dt><dd>I led the work from defining the problem and designing the method through experiments, expert review, code, publication, Azure integration and industry handoff.</dd></div>
+              <div><dt>Important choice</dt><dd>The detector does not adapt immediately to every new reading. It first needs enough normal data and still uses safety ranges, because learning too quickly can teach the system that a fault is normal.</dd></div>
+              <div><dt>Where it stops</dt><dd>The published method monitors one signal at a time and needs training and warm-up data. It still has to be validated for each new asset and operating environment.</dd></div>
+            </dl>
+            <div class="project-links">
+              <a href="https://github.com/ntnguyen-so/AdapAD_alg">Source code &amp; experiments</a>
+              <a href="https://www.sciencedirect.com/science/article/pii/S254266052400355X">Read the paper</a>
+            </div>
+          </div>
+          <figure class="project-visual case-visual case-visual-research">
+            <img src="adapad-story.svg" alt="Conceptual comparison of fixed and adaptive anomaly thresholds" decoding="async">
+            <figcaption><span>What this means for the engineer</span><strong>The system follows legitimate environmental drift, reduces false alarms from a fixed rule, and still exposes a true departure.</strong></figcaption>
+          </figure>
         </div>
-        <figure class="project-visual">
-          <div class="figure-image"><img src="https://raw.githubusercontent.com/ntnguyen-so/AdapAD_alg/main/assets/operation_flow.png" alt="AdapAD operation-flow diagram from the research repository" loading="lazy" decoding="async"></div>
-          <figcaption><span>Internet of Things</span><strong>Published in 2024</strong></figcaption>
-        </figure>
       </article>
 
-      <article class="project" id="mumsad" aria-labelledby="mumsad-title">
-        <div class="project-content">
-          <p class="project-index">02 / PHD RESEARCH</p>
-          <h3 id="mumsad-title">MuMSAD</h3>
-          <p class="project-tagline">More accurate, interpretable anomaly detection in marine-data benchmarks.</p>
-          <p>I developed MuMSAD to select among 10 interpretable multivariate anomaly detectors. On marine-data benchmarks, it improved <strong>interpretability by up to 20%</strong> and <strong>detection accuracy by 15%</strong> compared with single-detector baselines.</p>
-          <p>I evaluated the framework on <strong>554 day-long sensor series</strong> from a coastal ocean observatory. Instead of just raising an alarm, it helps identify which sensor signals contributed to the problem, giving engineers a starting point for investigation.</p>
-          <p>The code includes deep-learning and feature-based model selectors, training data splits, and reproduction scripts. MuMSAD was also introduced to Reach Subsea as a proof of concept for quality checks on sensors used by remotely operated underwater vehicles.</p>
-          <div class="tags" aria-label="MuMSAD technologies"><span>Python</span><span>AutoML</span><span>Multivariate ML</span><span>Interpretability</span></div>
-          <div class="project-links">
-            <a href="https://github.com/ntnguyen-so/MuMSAD_framework">Source code &amp; experiments</a>
-            <a href="https://inria.hal.science/hal-05630535/file/ieeebigdata25-marineanomalies.pdf">Read the paper</a>
+      <article class="project project-case" id="mumsad" aria-labelledby="mumsad-title">
+        <header class="case-header">
+          <div>
+            <p class="project-index">02 / PHD RESEARCH · PROOF OF CONCEPT</p>
+            <h3 id="mumsad-title">MuMSAD</h3>
+            <p class="project-tagline">Interpretable multivariate anomaly detection</p>
           </div>
+          <p class="case-outcome"><span>What changed</span><strong>Instead of forcing one detector onto every sensor system, MuMSAD chose among 10 methods and showed engineers which signals contributed to the alarm.</strong></p>
+        </header>
+        <div class="case-layout case-layout-reverse">
+          <div class="project-content case-story">
+            <section class="story-block">
+              <span class="story-label">Why I built it</span>
+              <h4>An alarm is not useful if the engineer still does not know where to start.</h4>
+              <p>Groups of sensors behave differently from one asset to another, so the same detector will not be the best choice every time. I built MuMSAD to choose among 10 understandable detection methods and then show which sensor signals changed together during the event.</p>
+            </section>
+            <div class="proof-strip">
+              <div><strong>10 detection methods</strong><span>The system selects the method that best fits each sensor dataset.</span></div>
+              <div><strong>554 day-long datasets</strong><span>The benchmark covered multivariate marine sensor data.</span></div>
+              <div><strong>15% better detection</strong><span>The published study also reported up to 20% better explanation quality.</span></div>
+            </div>
+            <p class="proof-note">Reported benchmark improvements. Reach Subsea evaluated the approach in a proof of concept, not a production deployment.</p>
+            <dl class="judgment-grid">
+              <div><dt>What I owned</dt><dd>I designed the selection framework, the experiments, the way explanation quality was measured, the paper and the public implementation.</dd></div>
+              <div><dt>Important choice</dt><dd>I kept the 10 detection methods understandable and used machine learning only to choose between them. A more accurate alarm was not enough if it hid the signals that caused it.</dd></div>
+              <div><dt>Where it stops</dt><dd>The results come from a benchmark and a Reach Subsea proof of concept. Each production asset would still need its own validation and operating limits.</dd></div>
+            </dl>
+            <div class="project-links">
+              <a href="https://github.com/ntnguyen-so/MuMSAD_framework">Source code &amp; experiments</a>
+              <a href="https://inria.hal.science/hal-05630535/file/ieeebigdata25-marineanomalies.pdf">Read the paper</a>
+            </div>
+          </div>
+          <figure class="project-visual case-visual case-visual-research">
+            <img src="mumsad-story.svg" alt="Conceptual MuMSAD selector and contributing-sensor heatmap" decoding="async">
+            <figcaption><span>What this means for the engineer</span><strong>Instead of one unexplained alarm score, the system chooses an appropriate method and points to the sensor signals that changed together.</strong></figcaption>
+          </figure>
         </div>
-        <figure class="project-visual">
-          <div class="figure-image"><img src="https://raw.githubusercontent.com/ntnguyen-so/MuMSAD_framework/main/assets/pipeline.PNG" alt="MuMSAD model-selection pipeline from the research repository" loading="lazy" decoding="async"></div>
-          <figcaption><span>Automatic detector selection</span><strong>10 anomaly detectors</strong></figcaption>
-        </figure>
       </article>
 
-      <article class="project" id="subsea-lens" aria-labelledby="subsea-title">
-        <div class="project-content">
-          <p class="project-index">03 / AI ENGINEERING PROJECT</p>
-          <h3 id="subsea-title">Subsea Lens</h3>
-          <p class="project-tagline">Turn a pressure alert into a reviewable inspection priority.</p>
-          <p>I built Subsea Lens for an integrity engineer facing a pressure alert. It brings the readings, operating records and specialist checks together to answer one practical question: where should we inspect first, and why?</p>
-          <p>In the saved S7 case, the system reviewed 11.2 km of simulated pipeline and narrowed the first field check to 200 m at P5. The engineer can see which sensors agree, rule out known operating changes and review the remaining uncertainty before acting.</p>
-          <p>Across 66 test alerts, the system gave a source-supported inspection recommendation in 38 cases and explicitly said there was not enough evidence in 28. Every run passed its evidence, isolation, recovery and traceability checks.</p>
-          <div class="tags" aria-label="Subsea Lens technologies"><span>Python</span><span>FastAPI</span><span>PostgreSQL</span><span>Multi-agent AI</span></div>
-          <div class="project-links">
-            <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
-            <a id="subsea-architecture-title" href="subsea-lens-architecture.html">Architecture &amp; evaluation</a>
+      <article class="project project-case" id="subsea-lens" aria-labelledby="subsea-title">
+        <header class="case-header">
+          <div>
+            <p class="project-index">03 / AI ENGINEERING · SYNTHETIC SCENARIO</p>
+            <h3 id="subsea-title">Subsea Lens</h3>
+            <p class="project-tagline">Evidence-grounded investigation for subsea integrity</p>
           </div>
-        </div>
-        <figure class="project-visual product-showcase">
-          <div class="demo-browser">
+          <p class="case-outcome"><span>What changed</span><strong>In the saved synthetic incident, the engineer did not have to inspect all 11.2 km. The system pointed to one 200 m segment and showed the evidence and uncertainty behind that choice.</strong></p>
+        </header>
+        <div class="case-layout">
+          <div class="project-content case-story">
+            <section class="story-block">
+              <span class="story-label">Why I built it</span>
+              <h4>A pressure drop tells the engineer that something changed, but not what happened or where to inspect.</h4>
+              <p>The cause may be a leak, a faulty sensor or a normal operating change. I built Subsea Lens to bring the readings, data-quality checks and operating records into one review. The software controls which evidence can be used, and the AI explains the result without filling gaps with invented certainty.</p>
+            </section>
+            <div class="proof-strip">
+              <div><strong>11.2 km reduced to 200 m</strong><span>The saved case gave the engineer a practical place to inspect first.</span></div>
+              <div><strong>18 of 18 known cases</strong><span>A simpler rules-based workflow handled every familiar case correctly and quickly.</span></div>
+              <div><strong>17 of 24 unfamiliar cases</strong><span>The system stopped and asked for more evidence rather than forcing an answer.</span></div>
+            </div>
+            <p class="proof-note">The comparison changed my design decision. On familiar cases, the simpler workflow was both more accurate and much faster than the agent version, so AI agents should not be the default.</p>
+            <dl class="judgment-grid">
+              <div><dt>What I owned</dt><dd>I built the evidence rules, investigation workflow, API, database, dashboard, evaluation and recovery behavior as one complete system.</dd></div>
+              <div><dt>What testing changed</dt><dd>I compared the agent workflow with a simpler rules-based version. The simpler version won on familiar cases, so I would use agents only when flexible investigation clearly adds value.</dd></div>
+              <div><dt>What this does not prove</dt><dd>The scenarios and data are synthetic. The project shows how to build a reviewable investigation, not that it can detect real offshore leaks or replace a safety process.</dd></div>
+            </dl>
+            <div class="project-links">
+              <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
+              <a id="subsea-architecture-title" href="subsea-lens-architecture.html">Architecture &amp; evaluation</a>
+            </div>
+          </div>
+          <figure class="project-visual case-visual case-visual-product">
+          <template class="legacy-demo">
             <div class="demo-browser-bar">
               <span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
               <strong>SUBSEA LENS / SAVED INSPECTION RESULT</strong>
@@ -174,7 +233,7 @@
               </div>
             </div>
             <div class="evidence-demo evidence-demo-subsea" id="subsea-evidence-demo" data-evidence-demo aria-hidden="true">
-              <aside class="evidence-nav">
+              <div class="evidence-nav">
                 <div class="evidence-brand"><span>SL</span><strong>Subsea Lens</strong></div>
                 <div class="evidence-nav-items">
                   <span class="active">Investigation</span>
@@ -182,14 +241,14 @@
                   <span>Evidence</span>
                 </div>
                 <div class="evidence-project"><strong>S7 saved case</strong><span>P5 inspection focus</span></div>
-              </aside>
+              </div>
               <div class="evidence-app">
                 <header class="evidence-app-header">
                   <div><strong>Alert investigation</strong><span>Pressure event / 10:42 UTC</span></div>
                   <span class="evidence-snapshot">SAVED RUN / S7</span>
                 </header>
                 <div class="evidence-body">
-                  <aside class="evidence-sources">
+                  <div class="evidence-sources">
                     <p class="evidence-label">EVIDENCE USED IN THIS REVIEW</p>
                     <div class="source-row" style="--stage: 0">
                       <span class="source-number">01</span>
@@ -206,8 +265,8 @@
                       <div><strong>Operating records</strong><small>Known changes at P2 and P7</small></div>
                       <b>READY</b>
                     </div>
-                  </aside>
-                  <section class="evidence-review">
+                  </div>
+                  <div class="evidence-review">
                     <div class="evidence-flow">
                       <div class="evidence-question">
                         <span>ALERT S7</span>
@@ -263,7 +322,7 @@
                         <span class="evidence-action">OPEN SAVED REPORT</span>
                       </div>
                     </div>
-                  </section>
+                  </div>
                 </div>
                 <div class="real-result-panel">
                   <div class="real-result-heading">
@@ -288,27 +347,60 @@
                 <div class="evidence-toast"><span>✓</span> Saved result — inspect P5 at 700–900 m</div>
               </div>
             </div>
+          </template>
+          <div class="case-output case-output-subsea">
+            <div class="visual-label"><span>Synthetic scenario S7</span><strong>Real system output</strong></div>
+            <img src="subsea-report.png" alt="Subsea Lens pipeline map narrowing a suspected event to P5" loading="eager">
+            <div class="output-summary">
+              <strong>P5 · 700–900 m is the first inspection area.</strong>
+              <span>The branch pattern supports a localized event. Incomplete quality coverage keeps the conclusion at suspected-leak confidence.</span>
+            </div>
+            <ol class="evidence-rail">
+              <li><span>01</span><strong>Check the readings</strong><small>Nearby sensors show the same pressure drop.</small></li>
+              <li><span>02</span><strong>Check data quality</strong><small>Weak sensors are removed from the decision.</small></li>
+              <li><span>03</span><strong>Compare locations</strong><small>The unexplained pattern is strongest at P5.</small></li>
+              <li><span>04</span><strong>Recommend action</strong><small>Inspect this 200 m segment first.</small></li>
+            </ol>
           </div>
-          <figcaption><span>Actual saved S7 result</span><strong>P5 / 700–900 m inspection priority, shown on the reviewed report map with measured coverage and evaluation outcomes.</strong></figcaption>
+          <figcaption><span>What the engineer gets</span><strong>A bounded first inspection area, the evidence behind it, and the uncertainty that still remains.</strong></figcaption>
         </figure>
+        </div>
       </article>
 
-      <article class="project" id="paper-lens" aria-labelledby="paper-lens-title">
-        <div class="project-content">
-          <p class="project-index">04 / AI ENGINEERING PROJECT</p>
-          <h3 id="paper-lens-title">Paper Lens</h3>
-          <p class="project-tagline">Ask a research question. See the evidence behind every claim.</p>
-          <p>I built Paper Lens to help a researcher decide which claims and papers are supported enough to use. The answer, exact quotation, page and source remain together so the reviewer can check the evidence without reconstructing the search.</p>
-          <p>I built the 997-paper corpus pipeline, hybrid retrieval, bounded agent workflow, answer review and browser application. The agent can plan scoped searches, while deterministic code controls sources, budgets, stopping and citations.</p>
-          <p>On 20 difficult questions that required comparing multiple papers, 9 answers met the full bar for complete sources, supported claims and exact quotations. The service passed its deployment checks, but the result makes the product's role clear: speed up evidence review while the researcher makes the final call.</p>
-          <div class="tags" aria-label="Paper Lens technologies"><span>Python</span><span>FastAPI</span><span>SQLite FTS5</span><span>Agentic RAG</span></div>
-          <div class="project-links">
-            <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>
-            <a href="paper-lens-architecture.html">Architecture &amp; evaluation</a>
+      <article class="project project-case" id="paper-lens" aria-labelledby="paper-lens-title">
+        <header class="case-header">
+          <div>
+            <p class="project-index">04 / AI ENGINEERING · RELEASE BLOCKED</p>
+            <h3 id="paper-lens-title">Paper Lens</h3>
+            <p class="project-tagline">Evidence-grounded research assistance</p>
           </div>
-        </div>
-        <figure class="project-visual product-showcase">
-          <div class="demo-browser">
+          <p class="case-outcome"><span>What changed</span><strong>I decided the minimum quality score before testing. Paper Lens missed that target twice, so I kept the release blocked instead of lowering the bar after seeing the result.</strong></p>
+        </header>
+        <div class="case-layout case-layout-reverse">
+          <div class="project-content case-story">
+            <section class="story-block">
+              <span class="story-label">Why I built it</span>
+              <h4>A citation can look convincing even when it does not support the sentence beside it.</h4>
+              <p>I built Paper Lens so the researcher can read the answer and inspect the source passages in the same place. Behind the interface, I built the 997-paper collection, compared several search methods, limited how far the AI could search, checked quotations and made each corpus release reversible.</p>
+            </section>
+            <div class="proof-strip">
+              <div><strong>997 research papers</strong><span>The collection is versioned so an old answer can still be traced to its sources.</span></div>
+              <div><strong>61 of 61 service checks passed</strong><span>Login, restart, quota and safe-access behavior worked as intended.</span></div>
+              <div class="proof-card-warning"><strong>9 of 20, twice</strong><span>The release target was 15, so the candidate did not pass.</span></div>
+            </div>
+            <p class="proof-note">The service itself worked, but the answers were not reliable enough. Passing the software checks did not override the failed answer-quality test.</p>
+            <dl class="judgment-grid">
+              <div><dt>What I owned</dt><dd>I built the paper collection and release process, search experiments, answer workflow, service controls, evaluation and product interface.</dd></div>
+              <div><dt>Release decision</dt><dd>I set the pass mark before running the final tests and kept software reliability separate from answer quality. A stable service that gives weak answers is still not ready.</dd></div>
+              <div><dt>What still needs work</dt><dd>The system refused only half of the questions that had no answer, and difficult requests could take more than a minute. Both problems must improve before release.</dd></div>
+            </dl>
+            <div class="project-links">
+              <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>
+              <a href="paper-lens-architecture.html">Architecture &amp; evaluation</a>
+            </div>
+          </div>
+          <figure class="project-visual case-visual case-visual-product">
+          <template class="legacy-demo">
             <div class="demo-browser-bar">
               <span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
               <strong>PAPER LENS / ANSWER REVIEW</strong>
@@ -319,7 +411,7 @@
               </div>
             </div>
             <div class="evidence-demo evidence-demo-paper" id="paper-evidence-demo" data-evidence-demo aria-hidden="true">
-              <aside class="evidence-nav">
+              <div class="evidence-nav">
                 <div class="evidence-brand"><span>PL</span><strong>Paper Lens</strong></div>
                 <div class="evidence-nav-items">
                   <span class="active">Evidence review</span>
@@ -327,14 +419,14 @@
                   <span>Library</span>
                 </div>
                 <div class="evidence-project"><strong>Live qualification</strong><span>AnglE source review</span></div>
-              </aside>
+              </div>
               <div class="evidence-app">
                 <header class="evidence-app-header">
                   <div><strong>Answer review</strong><span>Live qualification / AnglE</span></div>
                   <span class="evidence-snapshot">ACTUAL ANSWER</span>
                 </header>
                 <div class="evidence-body">
-                  <aside class="evidence-sources">
+                  <div class="evidence-sources">
                     <p class="evidence-label">EVIDENCE USED IN THIS ANSWER</p>
                     <div class="source-row" style="--stage: 0">
                       <span class="source-number">01</span>
@@ -351,8 +443,8 @@
                       <div><strong>Citation [1]</strong><small>Source ID checked</small></div>
                       <b>READY</b>
                     </div>
-                  </aside>
-                  <section class="evidence-review">
+                  </div>
+                  <div class="evidence-review">
                     <div class="evidence-flow">
                       <div class="evidence-question">
                         <span>RESEARCH QUESTION</span>
@@ -408,7 +500,7 @@
                         <span class="evidence-action">OPEN ACTUAL ANSWER</span>
                       </div>
                     </div>
-                  </section>
+                  </div>
                 </div>
                 <div class="real-result-panel">
                   <div class="real-result-heading">
@@ -433,9 +525,28 @@
                 <div class="evidence-toast"><span>✓</span> Actual answer — 2 claims / 8 passages / 16.42 s</div>
               </div>
             </div>
+          </template>
+          <div class="case-output case-output-paper">
+            <div class="visual-label"><span>Real product output</span><strong>Answer beside retrieved evidence</strong></div>
+            <img src="paper-lens-product.png" alt="Paper Lens answer shown beside eight retrieved source passages" loading="eager">
+            <p class="output-caption">The application keeps the answer and eight passages together. It also states the boundary clearly: citation checks confirm source IDs, not whether every passage supports every claim.</p>
+            <div class="qualification-card">
+              <div>
+                <span>Choosing the search method</span>
+                <strong>Found every required paper in 20 of 20 development questions</strong>
+                <small>The measured result, not added infrastructure, decided which search approach to keep.</small>
+              </div>
+              <div>
+                <span>Final release test</span>
+                <strong>9 of 20 passed · 15 required</strong>
+                <div class="gate-track"><span></span><i></i></div>
+                <small>The candidate stayed blocked.</small>
+              </div>
+            </div>
           </div>
-          <figcaption><span>Actual AnglE answer</span><strong>Two cited claims, eight source passages and the original paper remain together in the real application output.</strong></figcaption>
+          <figcaption><span>What the researcher gets</span><strong>A concise answer, its retrieved evidence, and a visible warning that source identity is not the same as semantic support.</strong></figcaption>
         </figure>
+        </div>
       </article>
 
     </section>
@@ -493,47 +604,5 @@
     <p>Ngoc Thanh Nguyen, PhD</p>
     <a href="https://github.com/ntnguyen-so">GitHub</a>
   </footer>
-  <script>
-    const evidenceDemos = document.querySelectorAll("[data-evidence-demo]");
-    const setPauseState = (demo, paused) => {
-      demo.classList.toggle("is-paused", paused);
-      const button = document.querySelector(`[data-demo-toggle][aria-controls="${demo.id}"]`);
-      if (!button) return;
-      button.textContent = paused ? "Resume" : "Pause";
-      button.setAttribute("aria-pressed", String(paused));
-    };
-    const replayDemo = (demo) => {
-      setPauseState(demo, false);
-      demo.classList.remove("is-playing", "is-complete");
-      void demo.offsetWidth;
-      demo.classList.add("is-playing");
-    };
-    if (!("IntersectionObserver" in window)) {
-      evidenceDemos.forEach((demo) => demo.classList.add("is-complete"));
-    } else {
-      const evidenceObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-playing");
-          evidenceObserver.unobserve(entry.target);
-        });
-      }, { threshold: 0.3 });
-      evidenceDemos.forEach((demo) => evidenceObserver.observe(demo));
-    }
-    document.querySelectorAll("[data-demo-toggle]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const demo = document.getElementById(button.getAttribute("aria-controls"));
-        if (!demo) return;
-        if (!demo.classList.contains("is-playing") && !demo.classList.contains("is-complete")) replayDemo(demo);
-        setPauseState(demo, !demo.classList.contains("is-paused"));
-      });
-    });
-    document.querySelectorAll("[data-demo-replay]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const demo = document.getElementById(button.getAttribute("aria-controls"));
-        if (demo) replayDemo(demo);
-      });
-    });
-  </script>
 </body>
 </html>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="title desc">
+  <title id="title">AdapAD adapts to changing normal sensor behavior</title>
+  <desc id="desc">A conceptual comparison shows a fixed threshold creating false alarms during a normal seasonal shift, while an adaptive normal band follows the shift and still flags a real fault.</desc>
+  <rect width="960" height="560" rx="24" fill="#f7f8f3"/>
+  <text x="54" y="58" fill="#17312c" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700">THE OPERATING PROBLEM</text>
+  <text x="54" y="91" fill="#536360" font-family="Segoe UI,Arial,sans-serif" font-size="16">Normal marine readings drift. A fixed rule can turn that drift into false alarms.</text>
+
+  <rect x="54" y="126" width="408" height="318" rx="16" fill="#fffefa" stroke="#d7ddd4"/>
+  <text x="82" y="163" fill="#8a3d2c" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="700">FIXED THRESHOLD</text>
+  <line x1="84" y1="372" x2="432" y2="372" stroke="#c7d0c8"/>
+  <line x1="84" y1="198" x2="84" y2="372" stroke="#c7d0c8"/>
+  <line x1="84" y1="272" x2="432" y2="272" stroke="#b65a3c" stroke-width="2" stroke-dasharray="8 7"/>
+  <text x="322" y="260" fill="#9d4c35" font-family="Segoe UI,Arial,sans-serif" font-size="12">fixed alarm line</text>
+  <path d="M92 336 C128 333 145 326 172 329 C203 332 213 310 239 294 C265 279 287 250 316 242 C349 234 371 221 424 215" fill="none" stroke="#1b6b5b" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="284" cy="254" r="8" fill="#d27a2d"/>
+  <circle cx="316" cy="242" r="8" fill="#d27a2d"/>
+  <circle cx="349" cy="234" r="8" fill="#d27a2d"/>
+  <circle cx="385" cy="224" r="8" fill="#d27a2d"/>
+  <text x="112" y="414" fill="#536360" font-family="Segoe UI,Arial,sans-serif" font-size="13">Normal seasonal shift</text>
+  <text x="272" y="414" fill="#a14e35" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="700">False alarms</text>
+
+  <rect x="498" y="126" width="408" height="318" rx="16" fill="#fffefa" stroke="#d7ddd4"/>
+  <text x="526" y="163" fill="#17584b" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="700">ADAPTIVE NORMAL RANGE</text>
+  <line x1="528" y1="372" x2="876" y2="372" stroke="#c7d0c8"/>
+  <line x1="528" y1="198" x2="528" y2="372" stroke="#c7d0c8"/>
+  <path d="M536 354 C575 348 591 344 618 346 C651 348 661 326 685 310 C713 291 733 267 760 256 C792 244 814 234 868 228 L868 190 C815 196 789 206 753 218 C721 230 698 255 671 274 C647 290 633 307 609 306 C580 304 560 310 536 314 Z" fill="#dcefe5"/>
+  <path d="M536 334 C573 329 591 324 618 326 C650 329 662 308 686 292 C713 273 735 250 762 239 C794 227 816 217 868 209" fill="none" stroke="#1b6b5b" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="818" cy="294" r="11" fill="#c73c2d"/>
+  <line x1="818" y1="282" x2="818" y2="236" stroke="#c73c2d" stroke-width="2"/>
+  <text x="770" y="224" fill="#a02f24" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">fault remains visible</text>
+  <text x="550" y="414" fill="#536360" font-family="Segoe UI,Arial,sans-serif" font-size="13">Normal band follows the environment</text>
+
+  <rect x="54" y="474" width="852" height="48" rx="12" fill="#17312c"/>
+  <text x="78" y="504" fill="#f7f6f0" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="700">Decision changed:</text>
+  <text x="222" y="504" fill="#dbe7df" font-family="Segoe UI,Arial,sans-serif" font-size="15">send engineers fewer false alarms without hiding a reading that still departs from the new normal.</text>
+  <text x="779" y="548" fill="#74817c" font-family="Segoe UI,Arial,sans-serif" font-size="11">Conceptual illustration</text>
+</svg>
