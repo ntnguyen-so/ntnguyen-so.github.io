@@ -35,7 +35,7 @@
           <p class="eyebrow">AI &amp; BACKEND ENGINEERING</p>
           <h1 id="hero-title">Ngoc Thanh<br><span>Nguyen.</span></h1>
           <p class="hero-role">Software Engineer II at Microsoft</p>
-          <p class="hero-description">At Microsoft, I architect and lead production AI workflows for Microsoft 365 and am technical owner of FinOps, a cloud-cost monitoring platform. The support workflows I lead help on-call engineers gather evidence, prepare customer responses and propose code changes.</p>
+          <p class="hero-description">At Microsoft, I architect and lead production multi-agent workflows for Microsoft 365 cloud-cost support and am technical owner of FinOps, a cloud-cost monitoring platform. The workflows help investigate incidents and requests, prepare customer responses and propose code changes.</p>
           <p class="hero-background">My career spans embedded and financial systems, industry-facing ML research, and production AI. I have over 10 years in software engineering and a PhD in Computer Science. My doctoral work combined marine-sensor ML with software development, Azure integration, and evaluation with industry partners.</p>
           <div class="actions">
             <a class="button button-primary" href="mailto:nthanh0203@gmail.com?subject=Engineering%20opportunity">Get in touch</a>
@@ -53,7 +53,7 @@
           <div class="note-tags"><span>AI agents</span><span>Backend development</span><span>Machine learning</span></div>
           <div class="hero-cv-links">
             <a class="cv-link" href="NgocThanhNguyen_AI_Engineer_CV.pdf">AI Engineer CV</a>
-            <a class="cv-link" href="NgocThanhNguyen_Senior_Backend_CV.pdf">Backend Engineer CV</a>
+            <a class="cv-link" href="NgocThanhNguyen_Software_Engineer_CV.pdf">Backend Engineer CV</a>
           </div>
         </aside>
       </div>
@@ -68,13 +68,12 @@
         <article class="experience-card">
           <p class="experience-date">NOV 2025 - PRESENT</p><h3>Microsoft</h3><p class="experience-role">Software Engineer II</p>
           <ul class="experience-details">
-            <li><strong>FinOps Customer Support Agent.</strong> I architect and lead development of production AI workflows for Microsoft 365 (M365) cloud-cost support. They assist on-call engineers with request ingestion from Teams and Outlook, investigation, customer-ready responses and proposed code changes.</li>
-            <li><strong>COGS Radar: proactive cost reduction.</strong> I lead COGS Radar's move from manually reviewed alerts to proactive cost-regression detection and AI-assisted investigation. My work covers detection, MCP investigation tools, customer communication and follow-up.</li>
-            <li><strong>FinOps: budget and spending visibility.</strong> I am the technical owner of FinOps, the platform leadership uses for reactive budget and spending monitoring across Microsoft 365 services. I lead development of cost attribution, budget tracking and financial-risk reporting.</li>
-            <li><strong>Data quality monitoring.</strong> I build data-quality safeguards for cost-monitoring dashboards. They flag unreliable readings and generate ML-based estimates for dashboard analytics from nearby valid observations, helping engineers distinguish data problems from genuine changes in spending.</li>
-            <li><strong>Voice input for coding agents.</strong> I develop and maintain a cross-platform voice-input tool for Claude Code and GitHub Copilot, letting developers provide spoken instructions and context during AI-assisted coding.</li>
+            <li><strong>FinOps Customer Support Agent.</strong> I architect and lead development of production multi-agent workflows for Microsoft 365 cloud-cost support. They assist an on-call engineer with incidents and requests involving cloud-cost questions and budget risks, including investigation, customer-ready responses and proposed code changes.</li>
+            <li><strong>COGS Radar: proactive cost reduction.</strong> I lead COGS Radar's development from manually reviewed alerts to proactive cost-regression detection and AI-assisted investigation, including MCP tools, customer communication and follow-up.</li>
+            <li><strong>FinOps: budget and spending visibility.</strong> I am the technical owner of FinOps, the platform leadership uses for reactive budget and spending monitoring. I lead development of cost attribution, budget tracking and financial-risk reporting across Microsoft 365 services.</li>
+            <li><strong>Data quality monitoring.</strong> I build anomaly checks and ML-based estimates that flag unreliable readings and improve the reliability of cost-dashboard analytics.</li>
           </ul>
-          <p class="experience-technology"><strong>Technology:</strong> <span>Languages:</span> Python, C#, TypeScript; <span>Cloud &amp; data:</span> Azure, Azure Data Factory, Kusto (KQL); <span>Agents:</span> Microsoft Foundry, LangChain, LangGraph, Model Context Protocol (MCP); <span>Observability:</span> OpenTelemetry, Langfuse, Jaeger; <span>Delivery:</span> Azure DevOps, Playwright</p>
+          <p class="experience-technology"><strong>Technology:</strong> Python, C#, TypeScript, Azure, Kusto (KQL), LangGraph, Model Context Protocol (MCP), OpenTelemetry, Azure DevOps</p>
         </article>
         <article class="experience-card">
           <p class="experience-date">JUN 2021 - OCT 2025</p><h3>Western Norway University<br>of Applied Sciences</h3><p class="experience-role">PhD Research Fellow</p>
@@ -90,7 +89,7 @@
           <p class="experience-date">JUL 2017 - MAY 2021</p><h3>CODIX</h3><p class="experience-role">Senior Software Developer</p>
           <ul class="experience-details">
             <li><strong>Expert-system algorithms.</strong> I led core algorithm design and implementation to improve the speed and correctness of loading business rules into <strong>shared memory</strong> in iMX's rule-based expert-system engine.</li>
-            <li><strong>Business workflows at scale.</strong> I developed Oracle-backed financial software and worked directly with business experts to translate requirements into executable rules and automated, event-driven workflows. The system supported approximately <strong>40,000 concurrent users</strong> and at least <strong>100,000 daily transactions</strong>, covering contract processing, document workflows and credit scoring.</li>
+            <li><strong>Financial workflows and integrations.</strong> I developed Oracle-backed contract, document and credit-scoring workflows and worked directly with business experts to translate requirements into executable rules and automated, event-driven processes.</li>
             <li><strong>Data integration and operations.</strong> I built data-import, transformation and reporting jobs. As part of the production on-call rotation, I investigated critical failures and overnight batch-processing issues.</li>
           </ul>
           <p class="experience-technology"><strong>Technology:</strong> PL/SQL, Oracle SQL, Python</p>
@@ -383,7 +382,7 @@
             <p>That framing came from a recurring gap in marine monitoring: detection systems identify unusual measurements, but the accountable engineer must decide whether to mobilize an inspection and where to begin. Pressure can move because of containment loss, sensor failure, tilt, communication problems or an approved operating change. Those explanations can produce similar plots, and several agreeing sensors may still share one failure path. I therefore treated the evidence hierarchy, not the anomaly model, as the core product problem.</p>
             <p>I built Subsea Lens around that decision rather than around anomaly detection alone. The system fixes the exact evidence window, preserves missing readings, checks each instrument against its own normal reference, separates physical proximity from shared communication paths and keeps the original records beside every conclusion. The model can organize and explain this evidence, but application rules control which evidence is comparable and when the system must stop without an answer.</p>
             <p>The saved S7 investigation makes the difference visible. P2, P7 and P5 all look abnormal, yet they do not justify the same action. P2 moves with a recorded operating adjustment. Eight P7 readings share one gateway and align with an approved calibration test, so their agreement is not independent confirmation. At P5, paired instruments on separate gateways show the strongest persistent local loss, with no approved operating record that explains it.</p>
-            <p>The reviewed report therefore prioritizes <strong>P5 at 700–900 m</strong>, while keeping the wider 500–1,100 m pattern and the unresolved limitations visible. It does not claim that a leak has been located. The latest historical rerun covered <strong>66 saved checkpoints</strong>: 38 ended with a source-supported report, 28 ended with a reviewed abstention and <strong>792 of 792 operational checks passed</strong>. The supported-versus-stopped decision remained stable in 63 of 66 cases, including all 20 previously positive leak cases. This is version-scoped evidence from synthetic scenarios, not field validation. A separate matched study also showed that the deterministic path was faster and more reliable for familiar work, so I kept agents only where flexible evidence gathering could justify their additional cost.</p>
+            <p>The reviewed report therefore prioritizes <strong>P5 at 700–900 m</strong>, while keeping the wider 500–1,100 m pattern and the unresolved limitations visible. It does not claim that a leak has been located. A December 2026 rerun covered <strong>66 saved checkpoints</strong>: 38 ended with a source-supported report, 28 ended with a reviewed abstention and <strong>792 of 792 operational checks passed</strong>. The supported-versus-stopped decision remained stable in 63 of 66 cases, including all 20 previously positive leak cases. This is version-scoped evidence from synthetic scenarios, not field validation. A separate matched study also showed that the deterministic path was faster and more reliable for familiar work, so I kept agents only where flexible evidence gathering could justify their additional cost.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
               <a id="subsea-architecture-title" href="subsea-lens-architecture.html">Architecture &amp; evaluation</a>
@@ -633,7 +632,7 @@
             <p>The product question was not whether an LLM could search papers. It was what had to remain true before a researcher could act on the synthesis. A cross-paper answer may depend on several sources, and every number must keep its dataset, metric, split and experimental conditions. A citation can resolve and a quotation can be exact while the conclusion is still incomplete or wrong. I defined that evidence contract first, including the cases in which the system must refuse to answer.</p>
             <p>I built Paper Lens around that evidence obligation. The system prepares a versioned collection of <strong>997 full-text papers</strong>, allows the model to plan only a small number of source-scoped searches and keeps the selected quotations, pages and paper identities beside the answer. Application code controls the paper set, evidence budget, stopping rules and abstention path, so a missing required source cannot be replaced by confident prose.</p>
             <p>One AnglE run shows the intended review experience. Paper Lens returned two concise claims with citation [1], kept <strong>eight retrieved passages</strong> open below the answer and linked the evidence back to the original paper pages. The run completed in <strong>16.42 seconds</strong>. This is a product example, not the quality claim: checking a citation identifier still does not prove that the passage supports the conclusion.</p>
-            <p>The latest sealed rehearsal used the shipped configuration against the verified corpus. It completed all six cases without an execution error, answered all four answerable questions and correctly refused both unanswerable questions. A separate AI judge marked all four answers supported and complete, while retrieval captured every required evidence item in three of the four answerable cases. I still blocked a production claim because the entire rehearsal was annotated and judged by AI. The release gate rejects that protocol before scoring the answers; production qualification still requires the full 120-case cohort with two independent human annotations and a distinct human adjudicator.</p>
+            <p>The December 2026 sealed rehearsal used the shipped configuration against the verified corpus. It completed all six cases without an execution error, answered all four answerable questions and correctly refused both unanswerable questions. A separate AI judge marked all four answers supported and complete, while retrieval captured every required evidence item in three of the four answerable cases. I still blocked a production claim because the entire rehearsal was annotated and judged by AI. The release gate rejects that protocol before scoring the answers; production qualification still requires the full 120-case cohort with two independent human annotations and a distinct human adjudicator.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>
               <a href="paper-lens-architecture.html">Architecture &amp; evaluation</a>
@@ -658,12 +657,12 @@
                   <span>New question</span>
                   <span>Library</span>
                 </div>
-                <div class="evidence-project"><strong>Live qualification</strong><span>AnglE source review</span></div>
+                <div class="evidence-project"><strong>Recorded example</strong><span>AnglE source review</span></div>
               </div>
               <div class="evidence-app">
                 <header class="evidence-app-header">
-                  <div><strong>Answer review</strong><span>Live qualification / AnglE</span></div>
-                  <span class="evidence-snapshot">ACTUAL ANSWER</span>
+                  <div><strong>Answer review</strong><span>Recorded example / AnglE</span></div>
+                  <span class="evidence-snapshot">EXAMPLE ANSWER</span>
                 </header>
                 <div class="evidence-body">
                   <div class="evidence-sources">
@@ -737,14 +736,14 @@
                       </article>
                       <div class="evidence-decision">
                         <div><small>ANSWER READY FOR REVIEW</small><strong>Two claims, each linked to the source.</strong><p>The researcher can read the answer, inspect eight passages and open the original paper.</p></div>
-                        <span class="evidence-action">OPEN ACTUAL ANSWER</span>
+                        <span class="evidence-action">OPEN SOURCE-LINKED ANSWER</span>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div class="real-result-panel">
                   <div class="real-result-heading">
-                    <div><small>ACTUAL APPLICATION OUTPUT / ANGLE</small><strong>Two claims answered with citation [1]</strong></div>
+                    <div><small>RECORDED APPLICATION OUTPUT / ANGLE</small><strong>Two claims answered with citation [1]</strong></div>
                     <span>CITATION IDS CHECKED</span>
                   </div>
                   <div class="real-result-visual paper-result-visual">
@@ -762,7 +761,7 @@
                     <div><strong>997 papers</strong><span>in the versioned source collection</span></div>
                   </div>
                 </div>
-                <div class="evidence-toast"><span>✓</span> Actual answer — 2 claims / 8 passages / 16.42 s</div>
+                <div class="evidence-toast"><span>✓</span> Recorded example — 2 claims / 8 passages / 16.42 s</div>
               </div>
             </div>
           </template>
@@ -791,11 +790,11 @@
               </nav>
               <div class="workflow-canvas">
                 <section class="workflow-frame" data-workflow-frame aria-label="Recognize a plausible but unproven research answer">
-                  <div class="workflow-frame-heading"><span>The researcher's risk</span><h4>The actual answer looks complete: two claims, a real citation and eight source passages.</h4><p>That presentation is useful, but it does not yet establish that every claim is supported, that every required paper is present or that the reported results are comparable.</p></div>
+                  <div class="workflow-frame-heading"><span>The researcher's risk</span><h4>The recorded answer looks complete: two claims, a real citation and eight source passages.</h4><p>That presentation is useful, but it does not yet establish that every claim is supported, that every required paper is present or that the reported results are comparable.</p></div>
                   <div class="paper-pain-stage">
-                    <img src="paper-lens-product.png" alt="Actual Paper Lens answer with two cited claims and the source-evidence panel below" loading="lazy">
+                    <img src="paper-lens-product.png" alt="Recorded Paper Lens example with two cited claims and the source-evidence panel below" loading="lazy">
                     <aside aria-label="Why a cited research answer still needs review">
-                      <span>Actual AnglE output</span>
+                      <span>Recorded AnglE output</span>
                       <strong>A citation is a trail, not a verdict.</strong>
                       <p>The system can prove that citation [1] exists and that the displayed quotation came from the indexed paper. The researcher still needs to know whether the quotation supports the precise claim and whether anything essential is missing.</p>
                       <div><b>2</b><small>claims in the answer</small></div>
@@ -816,9 +815,9 @@
                   </div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Retrieve exact research evidence">
-                  <div class="workflow-frame-heading"><span>Retrieve evidence before drafting</span><h4>The actual AnglE run keeps the witness text and page location attached to each answer claim.</h4><p>The model may plan a few focused searches, but code preserves the selected paper scope, limits the evidence budget and refuses to substitute a neighboring source when a required paper is absent.</p></div>
+                  <div class="workflow-frame-heading"><span>Retrieve evidence before drafting</span><h4>The recorded AnglE run keeps the witness text and page location attached to each answer claim.</h4><p>The model may plan a few focused searches, but code preserves the selected paper scope, limits the evidence budget and refuses to substitute a neighboring source when a required paper is absent.</p></div>
                   <div class="paper-evidence-stage">
-                    <div class="research-question"><span>Actual question</span><strong>What problem does AnglE address, and what approach does it propose?</strong></div>
+                    <div class="research-question"><span>Example question</span><strong>What problem does AnglE address, and what approach does it propose?</strong></div>
                     <div class="paper-source-grid">
                       <article><span>CLAIM 1 · CITATION [1] · PAGE 1</span><strong>Problem identified</strong><p>Cosine-based objectives can enter saturation zones that impede gradients and hinder learning for semantic textual similarity.</p><b>Cited source retained</b></article>
                       <article><span>CLAIM 2 · CITATION [1] · PAGE 1</span><strong>Method proposed</strong><p>Angle optimization in complex space is proposed to mitigate cosine saturation and improve text embeddings.</p><b>Same cited source retained</b></article>
@@ -836,14 +835,14 @@
                     <div class="audit-conclusion"><span>Important boundary</span><strong>Traceable evidence makes an answer reviewable. It does not automatically make the answer correct or complete.</strong></div>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Apply the Paper Lens release decision">
-                  <div class="workflow-frame-heading"><span>Apply the release decision</span><h4>The latest rehearsal improved, but it still cannot support a production claim.</h4><p>All six sealed cases completed, yet the evidence was created and adjudicated by AI. The release gate treats provenance as part of quality and rejects the rehearsal before its answer scores can be used to qualify production.</p></div>
+                <section class="workflow-frame" data-workflow-frame aria-label="Review the current Paper Lens release status">
+                  <div class="workflow-frame-heading"><span>Review the release status</span><h4>The December 2026 rehearsal improved, but it still cannot support a production claim.</h4><p>All six sealed cases completed, yet the evidence was created and adjudicated by AI. The release gate treats provenance as part of quality and rejects the rehearsal before its answer scores can be used to qualify production.</p></div>
                   <div class="paper-result-stage">
-                    <img src="paper-lens-product.png" alt="Actual Paper Lens answer displayed above its retrieved source evidence" loading="lazy">
-                    <aside aria-label="Paper Lens qualification results">
-                      <span>Qualification decision</span>
+                    <img src="paper-lens-product.png" alt="Paper Lens example answer displayed above its retrieved source evidence" loading="lazy">
+                    <aside aria-label="Current Paper Lens release status">
+                      <span>December 2026 evidence snapshot</span>
                       <p>The independent AI judge accepted all four answers; complete required evidence was retrieved for three. These are useful engineering signals, not human expert sign-off.</p>
-                      <div class="release-gate"><i></i><b>6 completed</b><em>AI-only rehearsal</em></div>
+                      <div class="release-gate"><i></i><b>6 / 6 complete</b><em>AI-only rehearsal</em></div>
                       <div class="paper-release-facts"><div><b>4 / 4</b><small>answers supported and complete by the AI judge</small></div><div><b>2 / 2</b><small>unanswerable questions correctly refused</small></div></div>
                     </aside>
                   </div>
@@ -886,12 +885,11 @@
       <div class="stack-panel">
         <h3>Technical toolkit</h3>
         <dl>
-          <div><dt>Programming &amp; backend</dt><dd>Python / FastAPI, TypeScript / Node.js, SQL, KQL</dd></div>
-          <div><dt>Cloud</dt><dd>Azure, Azure Data Explorer (Kusto), Azure Data Factory, Azure App Service</dd></div>
-          <div><dt>Data &amp; messaging</dt><dd>PostgreSQL, Oracle SQL, Redis, Kafka, RabbitMQ</dd></div>
-          <div><dt>Agents &amp; AI</dt><dd>Microsoft Foundry, LangChain, LangGraph, MCP</dd></div>
-          <div><dt>Applied ML</dt><dd>PyTorch, scikit-learn, time-series analysis, anomaly detection, AutoML</dd></div>
-          <div><dt>Observability &amp; delivery</dt><dd>OpenTelemetry, Langfuse, Jaeger, Azure DevOps, CI/CD, Playwright, automated testing</dd></div>
+          <div><dt>Programming &amp; backend</dt><dd>Python, FastAPI, C#, TypeScript, REST APIs</dd></div>
+          <div><dt>Cloud &amp; data</dt><dd>Azure, Kusto (KQL), SQL, PostgreSQL, Oracle, SQLite</dd></div>
+          <div><dt>Agents &amp; retrieval</dt><dd>Multi-agent workflows, agentic RAG, LangGraph, LangChain, MCP, BM25, embeddings, hybrid search, reranking</dd></div>
+          <div><dt>Applied ML</dt><dd>PyTorch, scikit-learn, time-series analysis, anomaly detection, LLM evaluation</dd></div>
+          <div><dt>Reliability &amp; delivery</dt><dd>OpenTelemetry, Docker, GitHub Actions, Azure DevOps, automated testing</dd></div>
           <div><dt>Systems</dt><dd>C/C++, MATLAB/Simulink, industrial sensor data</dd></div>
         </dl>
       </div>
