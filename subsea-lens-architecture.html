@@ -23,8 +23,8 @@
       <header class="case-study-heading">
         <p class="eyebrow">AGENT DESIGN &amp; ORCHESTRATION</p>
         <h1>Subsea Lens</h1>
-        <p class="case-study-lead">A multi-agent investigation prototype for simulated subsea alerts, with scoped evidence tools, source review and durable recovery.</p>
-        <p>I built the dashboard, backend and investigation workflow to combine pressure measurements, sensor context and operating records into source-linked reports.</p>
+        <p class="case-study-lead">A pressure alert is not a diagnosis. The integrity engineer still has to decide whether the evidence supports a field inspection, an instrumentation check, an operating explanation or no conclusion yet.</p>
+        <p>I built the dashboard, backend and investigation workflow to assemble that decision packet from pressure behavior, measurement quality, sensor topology and operating records while preserving the original evidence and its limits.</p>
       </header>
 
       <nav class="case-study-nav" aria-label="Architecture sections">
@@ -44,8 +44,8 @@
       <div class="case-study-at-glance">
         <article><span>Business decision</span><p>Decide whether the available evidence supports a bounded inspection, an instrumentation or operations follow-up, or an explicit abstention.</p></article>
         <article><span>System I owned</span><p>FastAPI/PostgreSQL backend, TypeScript dashboard, pinned source snapshots, scoped tools, budgets, recovery and tracing.</p></article>
-        <article><span>Agent roles</span><p>Sensor quality, event diagnosis and response coordination, followed by independent grounding review.</p></article>
-        <article><span>Workflow evaluation</span><p>Fixed, single-agent and specialist workflows compared on synthetic cases for report support, abstention and latency.</p></article>
+        <article><span>Baseline comparison</span><p>A deterministic workflow produced 18/18 correct reports at 0.56 s median; the agents produced 15/18 at 129 s median.</p></article>
+        <article><span>Unseen-family behavior</span><p>On a family-separated synthetic set, 7/24 cases were supported and 17/24 abstained instead of forcing a recommendation.</p></article>
       </div>
 
       <section id="business-decision" aria-labelledby="business-decision-title">

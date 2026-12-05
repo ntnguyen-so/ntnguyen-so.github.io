@@ -125,13 +125,14 @@
             <h3 id="adapad-title"><a class="project-title-link" href="#adapad">AdapAD</a></h3>
             <p class="project-tagline">Adaptive anomaly detection for marine sensor streams</p>
           </div>
-          <p class="project-abstract">I developed an adaptive detector for marine sensor streams, tracking gradual changes in normal behavior while flagging anomalies.</p>
+          <p class="project-abstract">Marine sensor readings drift as seasons, instruments and operating conditions change. AdapAD was developed to distinguish these normal changes from faults, so automatic quality control can adapt without turning every shift into an alarm.</p>
         </header>
         <div class="case-layout">
           <div class="project-content case-story">
-            <p>I designed the two-stage method, implementation and evaluation: first learning how normal behavior evolves, then adapting the anomaly boundary around it.</p>
-            <p>I compared the method with <strong>40 existing detectors</strong> on marine sensor data. The problem and evaluation were developed with input from <strong>nine experts at six marine organizations</strong>.</p>
-            <p>I integrated AdapAD into Azure-hosted Smart Ocean for automatic data-quality control. An embedded version also reached commercial evaluation for Aanderaa's SmartGuard data logger.</p>
+            <p>Existing anomaly detectors often assume that normal behavior remains stable. In marine monitoring, that assumption creates false alarms when healthy data changes with the environment, while a threshold made too permissive can hide a real problem. I designed a two-stage method that first learns how normal behavior is evolving and then adapts the anomaly boundary around it.</p>
+            <p>I led the work from the initial problem definition through algorithm design, implementation, experiments and publication. The method was compared with <strong>40 existing detectors</strong> on marine sensor data, and the problem and evaluation were developed with input from <strong>nine experts at six marine organizations</strong>.</p>
+            <p>After the research evaluation, I integrated AdapAD into the Azure-hosted Smart Ocean platform for automatic data-quality control. An embedded version also reached commercial evaluation for Aanderaa’s SmartGuard data logger. These are concrete industry steps, although the SmartGuard work was an evaluation rather than a production deployment.</p>
+            <p>The published method monitors one signal at a time and needs sufficient training and warm-up data before it can adapt safely. I therefore kept operational range checks around the learned behavior and would validate the method again for each new asset and operating environment.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/AdapAD_alg">Source code &amp; experiments</a>
               <a href="https://www.sciencedirect.com/science/article/pii/S254266052400355X">Read the paper</a>
@@ -239,13 +240,14 @@
             <h3 id="mumsad-title"><a class="project-title-link" href="#mumsad">MuMSAD</a></h3>
             <p class="project-tagline">Interpretable multivariate anomaly detection</p>
           </div>
-          <p class="project-abstract">I built a multivariate anomaly-detection framework that selects among interpretable detectors and exposes parameter-level contributions.</p>
+          <p class="project-abstract">Marine systems record several related parameters, but the best anomaly detector varies from one multivariate series to another. MuMSAD selects an appropriate method and preserves the parameter-level scores needed to investigate the event.</p>
         </header>
         <div class="case-layout case-layout-reverse">
           <div class="project-content case-story">
-            <p>I designed the selection framework around <strong>10 interpretable detectors</strong>, using deep-learning and feature-based selectors while retaining dimension-level anomaly scores.</p>
-            <p>I evaluated detection and explanation quality on <strong>554 one-day multivariate series from OBSEA</strong>. The published study reported a <strong>15% improvement in detection accuracy</strong> over the best single detector and an interpretability gain of <strong>up to 20%</strong> in the strongest configuration.</p>
-            <p>The framework was introduced to Reach Subsea as a proof of concept for checking sensors on remotely operated underwater vehicles.</p>
+            <p>A single anomaly score is not enough when several marine parameters change together. The engineer also needs to know which parameter contributed most and whether the chosen detector suits the series. I built MuMSAD around a curated library of <strong>10 interpretable detectors</strong>, with deep-learning and feature-based selectors choosing between them while the selected detector preserves dimension-level scores.</p>
+            <p>I designed the selection framework, implementation and evaluation, including the way explanation quality was measured. The study used <strong>554 one-day multivariate series from the OBSEA observatory</strong> and reported a <strong>15% improvement in detection accuracy</strong> over the best single detector and an interpretability gain of <strong>up to 20%</strong> in the strongest reported configuration.</p>
+            <p>The framework was also introduced to Reach Subsea in a proof of concept for checking sensors used by remotely operated underwater vehicles. The value of that work was not only a stronger alarm, but a clearer starting point for the engineer because the contributing sensor dimensions remained visible.</p>
+            <p>The evidence is still benchmark and proof-of-concept evidence, not a production deployment. Each asset would require its own validation data, operating thresholds and review of whether the selected detector remains appropriate over time.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/MuMSAD_framework">Source code &amp; experiments</a>
               <a href="https://inria.hal.science/hal-05630535/file/ieeebigdata25-marineanomalies.pdf">Read the paper</a>
@@ -372,15 +374,16 @@
         <header class="case-header">
           <div>
             <h3 id="subsea-title"><a class="project-title-link" href="#subsea-lens">Subsea Lens</a></h3>
-            <p class="project-tagline">Evidence-based multi-agent investigation</p>
+            <p class="project-tagline">From an ambiguous pressure alert to a defensible integrity decision</p>
           </div>
-          <p class="project-abstract">I built an investigation prototype for simulated subsea alerts, combining sensor-quality checks, event diagnosis and response coordination.</p>
+          <p class="project-abstract">An integrity engineer rarely needs another red dot. The difficult question is whether an alert reflects a physical event, an instrumentation problem or a known operating change, and whether the available evidence is complete enough to act. Subsea Lens prepares that evidence for review before it proposes a next step.</p>
         </header>
         <div class="case-layout">
           <div class="project-content case-story">
-            <p>I implemented three agent roles with scoped read-only evidence tools, independent grounding review and bounded corrections. PostgreSQL-backed checkpoints and OpenTelemetry support recovery and tracing.</p>
-            <p>I compared fixed, single-agent and specialist workflows on synthetic cases, measuring report support, abstention and latency with evaluation labels hidden from agents.</p>
-            <p>The dashboard combines measurements, sensor context and operating records into source-linked reports and prioritized follow-up actions for an engineer to review.</p>
+            <p>My doctoral research showed why this review is difficult. Marine measurements can be degraded by sensor failure, environmental disturbance, communication loss and human operation; even a pressure shift can follow sensor tilt or a maintenance-related depth change rather than a loss of containment. In practice, experienced engineers still spend time reconciling measurements, missing observations, sensor context and operating records before they can decide whether an alert should be escalated.</p>
+            <p>I built Subsea Lens around that decision rather than around anomaly detection alone. The system fixes the exact evidence window, preserves missing readings, checks each instrument against its own normal reference, separates physical proximity from shared communication paths and keeps the original records beside every conclusion. The model can organize and explain this evidence, but application rules control which evidence is comparable and when the system must stop without an answer.</p>
+            <p>The saved S7 investigation makes the difference visible. P2, P7 and P5 all look abnormal, yet they do not justify the same action. P2 moves with a recorded operating adjustment. Eight P7 readings share one gateway and align with an approved calibration test, so their agreement is not independent confirmation. At P5, paired instruments on separate gateways show the strongest persistent local loss, with no approved operating record that explains it.</p>
+            <p>The reviewed report therefore prioritizes <strong>P5 at 700–900 m</strong>, while keeping the wider 500–1,100 m pattern and the unresolved limitations visible. It does not claim that a leak has been located. On familiar labelled cases, a deterministic workflow produced <strong>18 correct reports out of 18</strong>, compared with 15 out of 18 for the slower agent workflow; on unfamiliar scenario families, the system withheld a recommendation in <strong>17 of 24 cases</strong>. The engineering conclusion was to keep deterministic logic for repeatable checks and use agents only where flexible evidence gathering earns its additional cost.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
               <a id="subsea-architecture-title" href="subsea-lens-architecture.html">Architecture &amp; evaluation</a>
@@ -595,7 +598,7 @@
                   </div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Issue a bounded subsea integrity decision">
-                  <div class="workflow-frame-heading"><span>The engineer's decision packet</span><h4>The report brings inspection priorities and supporting evidence together.</h4><p>The engineer reviews the recommendation, competing explanations and unresolved questions before taking action.</p></div>
+                  <div class="workflow-frame-heading"><span>The engineer's decision packet</span><h4>The report recommends what to check next and preserves the boundary of what the evidence can support.</h4><p>The physical action remains with the engineer. The system supplies a reviewable priority, the competing explanations and the unresolved evidence—not a safety certificate.</p></div>
                   <div class="subsea-result-stage">
                     <img src="subsea-report.png" alt="Subsea Lens reviewed report highlighting P5 as the first inspection priority" loading="lazy">
                     <aside aria-label="Subsea Lens bounded integrity recommendation">
@@ -612,7 +615,7 @@
             </div>
             <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
           </div>
-          <figcaption><strong>Scoped evidence tools, source review and traceable investigation reports for simulated subsea alerts.</strong></figcaption>
+          <figcaption><strong>The workflow is designed around the integrity engineer's real decision: turn an ambiguous alert into a traceable inspection priority, instrumentation follow-up or explicit abstention without hiding missing or conflicting evidence.</strong></figcaption>
         </figure>
         </div>
       </article>
@@ -621,15 +624,16 @@
         <header class="case-header">
           <div>
             <h3 id="paper-lens-title"><a class="project-title-link" href="#paper-lens">Paper Lens</a></h3>
-            <p class="project-tagline">Agentic RAG for scientific literature</p>
+            <p class="project-tagline">Evidence you can inspect before you trust the answer</p>
           </div>
-          <p class="project-abstract">I built a research prototype over 997 papers that plans scoped searches, retrieves follow-up evidence and produces answers with traceable citations.</p>
+          <p class="project-abstract">The dangerous research answer is not an empty response. It is a fluent answer that cites real papers while omitting a required source, changing the experimental conditions or using a nearby passage that does not support the claim. Paper Lens keeps every claim beside the exact evidence needed to challenge it.</p>
         </header>
         <div class="case-layout case-layout-reverse">
           <div class="project-content case-story">
-            <p>I separated query planning, retrieval, answer generation and grounding review. Application code enforces paper scope, evidence budgets and stopping rules; cited claims retain exact quotations and page locations.</p>
-            <p>I compared BM25, dense, hybrid and reranked search on development data, then direct and agentic RAG on <strong>70 human-labeled held-out questions</strong>. I measured retrieval recall, answer F1, citation support, abstention and latency under matched evidence budgets.</p>
-            <p>I implemented versioned corpus releases, restart recovery and automated service checks with Python/FastAPI and SQLite. The project includes a reproducible evaluation harness and source-review interface.</p>
+            <p>A researcher comparing methods must do more than find a plausible paragraph. The answer may depend on several papers, and each reported result must retain its dataset, metric, split and experimental conditions before it can be compared. A citation can resolve to a real paper and an exact quotation can exist while the final claim is still incomplete, adjacent to the evidence or based on incompatible results.</p>
+            <p>I built Paper Lens around that evidence obligation. The system prepares a versioned collection of <strong>997 full-text papers</strong>, allows the model to plan only a small number of source-scoped searches and keeps the selected quotations, pages and paper identities beside the answer. Application code controls the paper set, evidence budget, stopping rules and abstention path, so a missing required source cannot be replaced by confident prose.</p>
+            <p>The actual AnglE run shows the intended review experience. Paper Lens returned two concise claims with citation [1], kept <strong>eight retrieved passages</strong> open below the answer and linked the evidence back to the original paper pages. The run completed in <strong>16.42 seconds</strong>. This makes the answer inspectable, but the interface also states the critical boundary: checking a citation identifier does not prove that the passage supports the claim.</p>
+            <p>I evaluated that boundary rather than treating a working demo as a finished product. Two family-disjoint multi-paper qualification runs each produced only <strong>9 complete and supported answers out of 20</strong>, below the release threshold of 15 fixed before testing. The workflow also abstained on only <strong>5 of 10</strong> human-labelled unanswerable questions, even though the service passed <strong>61 of 61</strong> operational checks. I therefore blocked the release: the software was reliable enough to run, but the answers were not reliable enough to ask researchers to trust.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>
               <a href="paper-lens-architecture.html">Architecture &amp; evaluation</a>
@@ -765,7 +769,7 @@
           <div class="case-output case-output-paper">
             <img src="paper-lens-product.png" alt="Paper Lens answer shown beside eight retrieved source passages" loading="eager">
           </div>
-          <figcaption><strong>Paper Lens displays the answer beside eight retrieved passages, with links to the original paper pages.</strong></figcaption>
+          <figcaption><strong>The real application keeps the generated answer and eight retrieved passages in the same view. It also states the important boundary: checking a citation identifier does not prove that the passage supports the claim.</strong></figcaption>
         </figure>
         <figure class="workflow-demo workflow-paper" data-workflow data-interval="8500" aria-label="Animated Paper Lens research-evidence decision workflow">
           <div class="workflow-window">
@@ -779,21 +783,21 @@
             </header>
             <div class="workflow-app">
               <nav class="workflow-nav" aria-label="Paper Lens workflow steps">
-                <button type="button" data-workflow-step data-label="Ask a focused research question"><span>01</span><strong>Question</strong><small>Define the question and source papers.</small></button>
+                <button type="button" data-workflow-step data-label="Recognize a plausible but unproven answer"><span>01</span><strong>Risk</strong><small>A polished answer can still misuse or omit evidence.</small></button>
                 <button type="button" data-workflow-step data-label="Define the evidence obligation"><span>02</span><strong>Scope</strong><small>List the papers, claims and conditions the answer must cover.</small></button>
                 <button type="button" data-workflow-step data-label="Retrieve exact source evidence"><span>03</span><strong>Evidence</strong><small>Keep quotations, pages and paper identity attached.</small></button>
                 <button type="button" data-workflow-step data-label="Audit each claim separately"><span>04</span><strong>Review</strong><small>Do not confuse a valid citation with supported meaning.</small></button>
-                <button type="button" data-workflow-step data-label="Evaluate retrieval and answers"><span>05</span><strong>Evaluate</strong><small>Compare retrieval, grounding and abstention.</small></button>
+                <button type="button" data-workflow-step data-label="Decide whether the product can ship"><span>05</span><strong>Release</strong><small>Operational stability cannot override weak answers.</small></button>
               </nav>
               <div class="workflow-canvas">
-                <section class="workflow-frame" data-workflow-frame aria-label="Review the research question and its cited answer">
-                  <div class="workflow-frame-heading"><span>Start with a research question</span><h4>Keep the question, answer and cited evidence together.</h4><p>The source-review interface links generated claims to their quotations and original papers.</p></div>
+                <section class="workflow-frame" data-workflow-frame aria-label="Recognize a plausible but unproven research answer">
+                  <div class="workflow-frame-heading"><span>The researcher's risk</span><h4>The actual answer looks complete: two claims, a real citation and eight source passages.</h4><p>That presentation is useful, but it does not yet establish that every claim is supported, that every required paper is present or that the reported results are comparable.</p></div>
                   <div class="paper-pain-stage">
                     <img src="paper-lens-product.png" alt="Actual Paper Lens answer with two cited claims and the source-evidence panel below" loading="lazy">
-                    <aside aria-label="Paper Lens answer and source interface">
+                    <aside aria-label="Why a cited research answer still needs review">
                       <span>Actual AnglE output</span>
-                      <strong>Claims and sources in one view.</strong>
-                      <p>The interface connects each generated claim to its cited source so the reader can inspect the supporting passage.</p>
+                      <strong>A citation is a trail, not a verdict.</strong>
+                      <p>The system can prove that citation [1] exists and that the displayed quotation came from the indexed paper. The researcher still needs to know whether the quotation supports the precise claim and whether anything essential is missing.</p>
                       <div><b>2</b><small>claims in the answer</small></div>
                       <div><b>8</b><small>passages open for review</small></div>
                     </aside>
@@ -823,24 +827,24 @@
                   </div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Audit each research claim">
-                  <div class="workflow-frame-heading"><span>Audit each claim separately</span><h4>Validate citations, quotations, claim support and answer completeness.</h4><p>Paper Lens separates code checks from semantic review and the researcher's final assessment.</p></div>
+                  <div class="workflow-frame-heading"><span>Audit each claim separately</span><h4>Four checks that look similar answer four different questions.</h4><p>Paper Lens keeps source checks, meaning review and completeness separate so a green citation badge cannot be mistaken for a correct research conclusion.</p></div>
                   <div class="claim-audit-stage">
                     <div class="claim-audit-row is-mechanical"><span>01</span><div><strong>Does citation [1] resolve?</strong><p>Yes. The identifier belongs to the pinned corpus release.</p></div><b>CODE CHECK</b></div>
                     <div class="claim-audit-row is-mechanical"><span>02</span><div><strong>Is the quoted text present in the paper?</strong><p>Yes. The witness text matches the indexed source and page locator.</p></div><b>CODE CHECK</b></div>
-                    <div class="claim-audit-row is-semantic"><span>03</span><div><strong>Does that quotation support the precise claim?</strong><p>A separate reviewer checks whether the passage supports the precise claim, rather than merely discussing the same topic.</p></div><b>MEANING REVIEW</b></div>
+                    <div class="claim-audit-row is-semantic"><span>03</span><div><strong>Does that quotation support the precise claim?</strong><p>A separate reviewer checks whether the passage says what the claim says, rather than merely discussing the same topic. This judgment can still be wrong.</p></div><b>MEANING REVIEW</b></div>
                     <div class="claim-audit-row is-human"><span>04</span><div><strong>Is the answer complete enough to use?</strong><p>The researcher checks missing papers, incompatible conditions and whether the answer should have abstained.</p></div><b>RESEARCH DECISION</b></div>
-                    <div class="audit-conclusion"><span>Claim-level review</span><strong>Source identity, exact quotations, claim support and answer completeness are checked separately.</strong></div>
+                    <div class="audit-conclusion"><span>Important boundary</span><strong>Traceable evidence makes an answer reviewable. It does not automatically make the answer correct or complete.</strong></div>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Evaluate Paper Lens retrieval and answers">
-                  <div class="workflow-frame-heading"><span>Evaluate retrieval and answers</span><h4>Compare search strategies and answer workflows on held-out questions.</h4><p>Development comparisons and held-out tests measure retrieval quality, answer support, abstention and latency separately.</p></div>
+                <section class="workflow-frame" data-workflow-frame aria-label="Apply the Paper Lens release decision">
+                  <div class="workflow-frame-heading"><span>Apply the release decision</span><h4>The software was stable enough to operate, but the answers were not reliable enough to ship.</h4><p>The semantic pass mark was fixed before the held-out results were known. Service reliability, clean citations and a persuasive demo were not allowed to override the failed answer-quality gate.</p></div>
                   <div class="paper-result-stage">
                     <img src="paper-lens-product.png" alt="Actual Paper Lens answer displayed above its retrieved source evidence" loading="lazy">
-                    <aside aria-label="Paper Lens evaluation harness">
-                      <span>Evaluation harness</span>
-                      <strong>Retrieval and answer benchmarks</strong>
-                      <p>I compared search strategies on development data and direct versus agentic RAG on held-out questions under matched evidence budgets.</p>
-                      <div class="paper-release-facts"><div><b>997</b><small>papers in the corpus</small></div><div><b>70</b><small>human-labeled held-out questions</small></div></div>
+                    <aside aria-label="Paper Lens qualification results">
+                      <span>Qualification decision</span>
+                      <p>Two independent multi-paper qualification runs produced the same supported-complete score. The precommitted requirement was 15.</p>
+                      <div class="release-gate"><i></i><b>9 passed</b><em>15 required</em></div>
+                      <div class="paper-release-facts"><div><b>5 / 10</b><small>unanswerable questions correctly refused</small></div><div><b>61 / 61</b><small>service and transport checks passed</small></div></div>
                     </aside>
                   </div>
                 </section>
@@ -848,7 +852,7 @@
             </div>
             <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
           </div>
-          <figcaption><strong>Search planning, evidence retrieval, citation review and held-out evaluation in one workflow.</strong></figcaption>
+          <figcaption><strong>Paper Lens is designed around the researcher's real decision: not whether an answer sounds plausible, but whether every material claim has enough compatible, complete and inspectable evidence to be used.</strong></figcaption>
         </figure>
         </div>
       </article>

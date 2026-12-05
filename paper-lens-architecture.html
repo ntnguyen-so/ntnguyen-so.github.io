@@ -23,8 +23,8 @@
       <header class="case-study-heading">
         <p class="eyebrow">EVIDENCE-GROUNDED RESEARCH SYSTEM</p>
         <h1>Paper Lens</h1>
-        <p class="case-study-lead">An agentic RAG research prototype with bounded search planning, scoped retrieval, citation-backed answers and independent grounding review.</p>
-        <p>I built the corpus pipeline, retrieval alternatives, agent workflow, browser interface and evaluation harness over 997 papers.</p>
+        <p class="case-study-lead">The researcher's risk is not receiving no answer. It is receiving a persuasive answer that cites real papers but does not support the requested claim completely or under comparable conditions.</p>
+        <p>I built Paper Lens to keep the answer, exact quotations, page locations, selected papers and remaining evidence gaps in one review path. The system can accelerate evidence gathering; the researcher decides whether the claim is supported enough to use.</p>
       </header>
 
       <nav class="case-study-nav" aria-label="Architecture sections">
@@ -44,8 +44,8 @@
       <div class="case-study-at-glance">
         <article><span>Research decision</span><p>Decide whether every material claim has complete, compatible and inspectable evidence, or whether the answer should be withheld.</p></article>
         <article><span>System I owned</span><p>Corpus and release pipeline, retrieval alternatives, bounded agentic RAG, semantic review, browser app and service controls.</p></article>
-        <article><span>Retrieval comparisons</span><p>BM25, dense, hybrid and reranked search compared on development data.</p></article>
-        <article><span>Answer evaluation</span><p>Direct and agentic RAG compared on 70 human-labeled held-out questions with matched evidence budgets.</p></article>
+        <article><span>Semantic qualification</span><p>Two family-disjoint multi-paper held-outs scored 9/20 against a frozen production gate of 15/20.</p></article>
+        <article><span>Release decision</span><p>61/61 service checks passed, but only 5/10 unanswerable questions were refused. Operational readiness did not override weak answer quality.</p></article>
       </div>
 
       <section id="business-decision" aria-labelledby="business-decision-title">
@@ -140,9 +140,9 @@
 
       <section id="business-evaluation" aria-labelledby="business-evaluation-title">
         <p class="section-kicker">06 / BUSINESS EVALUATION</p>
-        <h2 id="business-evaluation-title">Operational checks and answer-quality results.</h2>
-        <p>Service checks cover authentication, restart recovery, quotas and read-only corpus access independently of answer quality.</p>
-        <p>In the human-labeled test, 5 of 10 unanswerable questions were correctly refused. Two family-disjoint multi-paper cohorts each returned 9/20 supported-complete answers against a precommitted 15/20 threshold. These results do not qualify a production answering service.</p>
+        <h2 id="business-evaluation-title">A stable service can still be unfit for research decisions.</h2>
+        <p>The verified 997-paper release passed 61/61 HTTPS and transport checks, including authentication, restart recovery, quotas and read-only corpus access.</p>
+        <p>That proves the service controls worked. It does not make the answers production-ready. Only half of the human-labelled unanswerable questions were refused, and the multi-paper semantic gate failed. Researchers can inspect the evidence, but the release remains blocked until the system is more reliable at deciding when not to answer.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">
