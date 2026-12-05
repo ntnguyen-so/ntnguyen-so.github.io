@@ -62,7 +62,7 @@ h1 span { color: var(--accent); }
 .section-heading h2 { max-width: 600px; }
 .section-heading > p { max-width: 350px; color: var(--muted); font-size: .95rem; }
 .experience-section { padding-bottom: 0; }
-.experience-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.experience-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
 .experience-card { padding: 1.7rem; border: 1px solid var(--line); border-radius: 8px; background: #fffefa; }
 .experience-date { font-size: .67rem; font-weight: 700; letter-spacing: .08em; color: var(--green); }
 .experience-card h3 { margin-top: .7rem; font-size: 1.35rem; letter-spacing: -.02em; }
