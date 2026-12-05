@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://ngocthanhnguyen.me/">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/">
-  <link rel="stylesheet" href="styles.css?v=20261205-10">
+  <link rel="stylesheet" href="styles.css?v=20261205-11">
   <script src="workflow.js?v=20261205-1" defer></script>
 </head>
 <body>
@@ -35,7 +35,7 @@
           <p class="eyebrow">AI &amp; BACKEND ENGINEERING</p>
           <h1 id="hero-title">Ngoc Thanh<br><span>Nguyen.</span></h1>
           <p class="hero-role">Software Engineer II (L62) at Microsoft</p>
-          <p class="hero-description">At Microsoft, I architect and lead production AI workflows for Microsoft 365 and am technical owner of FinOps, a cloud-cost monitoring platform. The support workflows I lead enable one on-call engineer to handle up to 20 incidents and customer requests a day, from gathering evidence to preparing responses and proposed code changes.</p>
+          <p class="hero-description">At Microsoft, I architect and lead production AI workflows for Microsoft 365 and am technical owner of FinOps, a cloud-cost monitoring platform. The support workflows I lead help on-call engineers gather evidence, prepare customer responses and propose code changes.</p>
           <p class="hero-background">My career spans embedded and financial systems, industry-facing ML research, and production AI. I have over 10 years in software engineering and a PhD in Computer Science. My doctoral work combined marine-sensor ML with software development, Azure integration, and evaluation with industry partners.</p>
           <div class="actions">
             <a class="button button-primary" href="mailto:nthanh0203@gmail.com?subject=Engineering%20opportunity">Get in touch</a>
@@ -68,9 +68,9 @@
         <article class="experience-card">
           <p class="experience-date">NOV 2025 - PRESENT</p><h3>Microsoft</h3><p class="experience-role">Software Engineer II (L62)</p>
           <ul class="experience-details">
-            <li><strong>FinOps Customer Support Agent.</strong> I architect and lead development of production AI workflows for Microsoft 365 (M365) cloud-cost support. They assist <strong>one on-call engineer in handling up to 20 incidents and requests per day</strong>, covering request ingestion from Teams and Outlook, investigation, customer-ready responses and proposed code changes.</li>
-            <li><strong>COGS Radar: proactive cost reduction.</strong> I lead COGS Radar's move from manually reviewed alerts to proactive cost-regression detection and AI-assisted investigation. The wider cost-saving initiative delivered <strong>$19.9M in realized cloud-cost savings</strong>; my work covers detection, MCP investigation tools, customer communication and follow-up.</li>
-            <li><strong>FinOps: budget and spending visibility.</strong> I am the technical owner of FinOps, the platform leadership uses for reactive budget and spending monitoring across approximately <strong>600 M365 services</strong>, covering an approximately <strong>$700M FY27 Microsoft 365 cloud-cost portfolio</strong>. I lead development of cost attribution, budget tracking and financial-risk reporting.</li>
+            <li><strong>FinOps Customer Support Agent.</strong> I architect and lead development of production AI workflows for Microsoft 365 (M365) cloud-cost support. They assist on-call engineers with request ingestion from Teams and Outlook, investigation, customer-ready responses and proposed code changes.</li>
+            <li><strong>COGS Radar: proactive cost reduction.</strong> I lead COGS Radar's move from manually reviewed alerts to proactive cost-regression detection and AI-assisted investigation. My work covers detection, MCP investigation tools, customer communication and follow-up.</li>
+            <li><strong>FinOps: budget and spending visibility.</strong> I am the technical owner of FinOps, the platform leadership uses for reactive budget and spending monitoring across Microsoft 365 services. I lead development of cost attribution, budget tracking and financial-risk reporting.</li>
             <li><strong>Data quality monitoring.</strong> I build data-quality safeguards for cost-monitoring dashboards. They flag unreliable readings and generate ML-based estimates for dashboard analytics from nearby valid observations, helping engineers distinguish data problems from genuine changes in spending.</li>
             <li><strong>Voice input for coding agents.</strong> I develop and maintain a cross-platform voice-input tool for Claude Code and GitHub Copilot, letting developers provide spoken instructions and context during AI-assisted coding.</li>
           </ul>
@@ -112,11 +112,18 @@
         <p>I build software for situations where the data is incomplete or difficult to trust. These projects show how I start with a real decision—what to inspect, which sensor to trust, or which paper supports a claim—and build the model, backend and evaluation around it.</p>
       </div>
 
+      <nav class="project-links" aria-label="Jump to a project">
+        <a href="#adapad">AdapAD</a>
+        <a href="#mumsad">MuMSAD</a>
+        <a href="#subsea-lens">Subsea Lens</a>
+        <a href="#paper-lens">Paper Lens</a>
+      </nav>
+
       <article class="project project-case" id="adapad" aria-labelledby="adapad-title">
         <header class="case-header">
           <div>
             <p class="project-index">01 / PHD RESEARCH · INDUSTRY EVALUATION</p>
-            <h3 id="adapad-title">AdapAD</h3>
+            <h3 id="adapad-title"><a class="project-title-link" href="#adapad">AdapAD</a></h3>
             <p class="project-tagline">Adaptive anomaly detection for marine sensor streams</p>
           </div>
           <p class="project-abstract">Marine sensor readings drift as seasons, instruments and operating conditions change. AdapAD was developed to distinguish these normal changes from faults, so automatic quality control can adapt without turning every shift into an alarm.</p>
@@ -232,7 +239,7 @@
         <header class="case-header">
           <div>
             <p class="project-index">02 / PHD RESEARCH · PROOF OF CONCEPT</p>
-            <h3 id="mumsad-title">MuMSAD</h3>
+            <h3 id="mumsad-title"><a class="project-title-link" href="#mumsad">MuMSAD</a></h3>
             <p class="project-tagline">Interpretable multivariate anomaly detection</p>
           </div>
           <p class="project-abstract">Marine systems record several related parameters, but the best anomaly detector varies from one multivariate series to another. MuMSAD selects an appropriate method and preserves the parameter-level scores needed to investigate the event.</p>
@@ -369,7 +376,7 @@
         <header class="case-header">
           <div>
             <p class="project-index">03 / AI ENGINEERING · SYNTHETIC SCENARIO</p>
-            <h3 id="subsea-title">Subsea Lens</h3>
+            <h3 id="subsea-title"><a class="project-title-link" href="#subsea-lens">Subsea Lens</a></h3>
             <p class="project-tagline">From an ambiguous pressure alert to a defensible integrity decision</p>
           </div>
           <p class="project-abstract">An integrity engineer rarely needs another red dot. The difficult question is whether an alert reflects a physical event, an instrumentation problem or a known operating change, and whether the available evidence is complete enough to act. Subsea Lens prepares that evidence for review before it proposes a next step.</p>
@@ -620,7 +627,7 @@
         <header class="case-header">
           <div>
             <p class="project-index">04 / AI ENGINEERING · RELEASE BLOCKED</p>
-            <h3 id="paper-lens-title">Paper Lens</h3>
+            <h3 id="paper-lens-title"><a class="project-title-link" href="#paper-lens">Paper Lens</a></h3>
             <p class="project-tagline">Evidence you can inspect before you trust the answer</p>
           </div>
           <p class="project-abstract">The dangerous research answer is not an empty response. It is a fluent answer that cites real papers while omitting a required source, changing the experimental conditions or using a nearby passage that does not support the claim. Paper Lens keeps every claim beside the exact evidence needed to challenge it.</p>
