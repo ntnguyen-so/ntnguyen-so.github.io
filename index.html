@@ -11,7 +11,8 @@
   <meta property="og:url" content="https://ngocthanhnguyen.me/">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/">
-  <link rel="stylesheet" href="styles.css?v=20261205-7">
+  <link rel="stylesheet" href="styles.css?v=20261205-8">
+  <script src="workflow.js?v=20261205-1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -131,9 +132,98 @@
               <a href="https://www.sciencedirect.com/science/article/pii/S254266052400355X">Read the paper</a>
             </div>
           </div>
-          <figure class="project-visual case-visual case-visual-research">
-            <img src="adapad-story.svg" alt="Conceptual comparison of fixed and adaptive anomaly thresholds" decoding="async">
-            <figcaption><strong>The adaptive range follows legitimate environmental drift while a reading that still departs from the new normal remains visible.</strong></figcaption>
+          <figure class="workflow-demo workflow-adapad" data-workflow data-interval="6500" aria-label="Animated AdapAD workflow">
+            <div class="workflow-window">
+              <header class="workflow-window-bar">
+                <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <div class="workflow-window-title"><strong>ADAPAD / MARINE SENSOR QUALITY CONTROL</strong><span data-workflow-status></span></div>
+                <div class="workflow-controls">
+                  <button type="button" data-workflow-toggle>Pause</button>
+                  <button type="button" data-workflow-replay>Replay</button>
+                </div>
+              </header>
+              <div class="workflow-app">
+                <nav class="workflow-nav" aria-label="AdapAD workflow steps">
+                  <button type="button" data-workflow-step data-label="Observe normal behavior"><span>01</span><strong>Observe</strong><small>Collect a stable training window.</small></button>
+                  <button type="button" data-workflow-step data-label="Learn the normal range"><span>02</span><strong>Learn</strong><small>Estimate the range around normal data.</small></button>
+                  <button type="button" data-workflow-step data-label="Follow legitimate drift"><span>03</span><strong>Adapt</strong><small>Move with gradual environmental change.</small></button>
+                  <button type="button" data-workflow-step data-label="Keep operational safeguards"><span>04</span><strong>Guard</strong><small>Retain warm-up and safety limits.</small></button>
+                  <button type="button" data-workflow-step data-label="Expose a true departure"><span>05</span><strong>Decide</strong><small>Flag what no longer fits the new normal.</small></button>
+                </nav>
+                <div class="workflow-canvas">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Observe normal behavior">
+                    <div class="workflow-frame-heading"><span>Observe normal behavior</span><h4>The detector first learns what healthy data looks like.</h4><p>A stable training window gives the system a reference before it is allowed to adapt.</p></div>
+                    <div class="sensor-workspace">
+                      <div class="sensor-chart">
+                        <svg viewBox="0 0 760 330" role="img" aria-label="Stable marine sensor readings during the training window">
+                          <g class="chart-grid"><path d="M70 55H720M70 115H720M70 175H720M70 235H720M70 295H720"/><path d="M70 55V295M200 55V295M330 55V295M460 55V295M590 55V295M720 55V295"/></g>
+                          <path class="chart-line trace-draw" d="M70 222 C115 214 145 219 185 210 S255 215 295 199 S365 205 410 192 S480 198 525 184 S600 190 650 176 S690 177 720 168"/>
+                          <rect class="training-window" x="70" y="55" width="650" height="240" rx="8"/>
+                          <text x="88" y="82">TRAINING WINDOW</text>
+                          <text class="chart-axis" x="70" y="318">00:00</text><text class="chart-axis" x="680" y="318">24:00</text>
+                        </svg>
+                      </div>
+                      <aside class="workflow-reading" aria-label="AdapAD training status"><span>Input accepted</span><strong>1 healthy sensor stream</strong><p>The model waits for enough representative data before learning a boundary.</p><b>Warm-up in progress</b></aside>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Learn the normal range">
+                    <div class="workflow-frame-heading"><span>Learn the normal range</span><h4>Normal behavior becomes a range, not one fixed line.</h4><p>The range captures ordinary variation around the learned sensor pattern.</p></div>
+                    <div class="sensor-workspace">
+                      <div class="sensor-chart">
+                        <svg viewBox="0 0 760 330" role="img" aria-label="Learned normal range around marine sensor readings">
+                          <g class="chart-grid"><path d="M70 55H720M70 115H720M70 175H720M70 235H720M70 295H720"/><path d="M70 55V295M200 55V295M330 55V295M460 55V295M590 55V295M720 55V295"/></g>
+                          <path class="chart-band" d="M70 244 C120 231 160 238 205 224 S285 228 330 210 S410 214 455 198 S535 202 585 186 S670 181 720 167 L720 199 C665 212 620 215 575 222 S500 230 450 236 S370 244 320 248 S245 258 195 260 S115 268 70 274 Z"/>
+                          <path class="chart-line trace-draw" d="M70 259 C115 249 150 255 195 242 S270 246 320 229 S395 233 445 216 S525 220 575 204 S660 199 720 183"/>
+                          <text x="500" y="95">LEARNED NORMAL RANGE</text>
+                        </svg>
+                      </div>
+                      <aside class="workflow-reading success" aria-label="AdapAD learned boundary status"><span>Boundary learned</span><strong>Normal variation retained</strong><p>Small changes stay inside the range instead of becoming unnecessary alarms.</p><b>Ready to monitor</b></aside>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Follow legitimate drift">
+                    <div class="workflow-frame-heading"><span>Follow legitimate drift</span><h4>The range moves when healthy operating conditions move.</h4><p>A fixed threshold would label the gradual seasonal shift as a sequence of faults.</p></div>
+                    <div class="sensor-workspace">
+                      <div class="sensor-chart">
+                        <svg viewBox="0 0 760 330" role="img" aria-label="Adaptive range following gradual drift while a fixed threshold creates false alarms">
+                          <g class="chart-grid"><path d="M70 55H720M70 115H720M70 175H720M70 235H720M70 295H720"/><path d="M70 55V295M200 55V295M330 55V295M460 55V295M590 55V295M720 55V295"/></g>
+                          <path class="chart-band" d="M70 264 C150 260 195 262 245 244 S335 215 395 184 S505 140 565 109 S655 86 720 69 L720 111 C660 126 615 137 565 157 S480 183 415 213 S325 252 260 276 S145 294 70 297 Z"/>
+                          <path class="chart-line trace-draw" d="M70 282 C145 278 190 281 245 260 S330 232 395 200 S500 157 565 127 S655 105 720 89"/>
+                          <path class="fixed-threshold" d="M70 196H720"/>
+                          <g class="false-alarms"><circle cx="430" cy="187" r="7"/><circle cx="492" cy="161" r="7"/><circle cx="555" cy="132" r="7"/><circle cx="620" cy="111" r="7"/></g>
+                          <text x="82" y="187">FIXED THRESHOLD</text><text x="558" y="68">ADAPTIVE RANGE</text>
+                        </svg>
+                      </div>
+                      <aside class="workflow-reading warning" aria-label="AdapAD drift decision"><span>Decision changed</span><strong>Four false alarms avoided</strong><p>The environmental shift remains normal because the learned range changes with it.</p><b>Drift accepted</b></aside>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Keep operational safeguards">
+                    <div class="workflow-frame-heading"><span>Keep operational safeguards</span><h4>Adaptation is bounded so the detector cannot learn every change as normal.</h4><p>Warm-up, minimum evidence and operating limits remain outside the learned model.</p></div>
+                    <div class="guard-workspace">
+                      <div class="guard-track"><span class="guard-limit guard-limit-high">Maximum operating range</span><div class="guard-normal"><strong>Learned normal behavior</strong><small>Allowed to adapt inside the operational envelope</small></div><span class="guard-limit guard-limit-low">Minimum operating range</span></div>
+                      <div class="guard-checks"><div><i>✓</i><span><strong>Warm-up complete</strong><small>Enough normal history is available.</small></span></div><div><i>✓</i><span><strong>Range check active</strong><small>Physical limits remain authoritative.</small></span></div><div><i>✓</i><span><strong>Adaptation rate limited</strong><small>A sudden fault cannot instantly become normal.</small></span></div></div>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Expose a true departure">
+                    <div class="workflow-frame-heading"><span>Expose a true departure</span><h4>A reading outside the adapted range remains visible as an anomaly.</h4><p>The system follows legitimate drift without hiding a sudden change that no longer fits.</p></div>
+                    <div class="sensor-workspace">
+                      <div class="sensor-chart">
+                        <svg viewBox="0 0 760 330" role="img" aria-label="True anomaly falling outside the adaptive normal range">
+                          <g class="chart-grid"><path d="M70 55H720M70 115H720M70 175H720M70 235H720M70 295H720"/><path d="M70 55V295M200 55V295M330 55V295M460 55V295M590 55V295M720 55V295"/></g>
+                          <path class="chart-band" d="M70 264 C150 260 195 262 245 244 S335 215 395 184 S505 140 565 109 S625 91 670 82 L670 124 C625 137 602 143 565 157 S480 183 415 213 S325 252 260 276 S145 294 70 297 Z"/>
+                          <path class="chart-line trace-draw" d="M70 282 C145 278 190 281 245 260 S330 232 395 200 S500 157 565 127 S625 111 670 101 L720 254"/>
+                          <circle class="true-anomaly" cx="720" cy="254" r="11"/>
+                          <path class="alert-stem" d="M720 241V128"/>
+                          <text class="alert-text" x="568" y="111">TRUE DEPARTURE</text>
+                        </svg>
+                      </div>
+                      <aside class="workflow-reading alert" aria-label="AdapAD anomaly decision"><span>Anomaly detected</span><strong>The latest reading no longer fits.</strong><p>The alert survives both the adaptive range and the operational safeguards.</p><b>Review required</b></aside>
+                    </div>
+                  </section>
+                </div>
+              </div>
+              <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
+            </div>
+            <figcaption><strong>The workflow moves from a stable training window to an adaptive normal range, then shows the final decision. Pause it or select any step to inspect the reasoning.</strong></figcaption>
           </figure>
         </div>
       </article>
@@ -149,7 +239,7 @@
         </header>
         <div class="case-layout case-layout-reverse">
           <div class="project-content case-story">
-            <p>A single anomaly score is not enough when several sensors change together. The engineer also needs to know which signals contributed to the event and whether the chosen detector suits the data. I built MuMSAD around a curated library of <strong>10 interpretable detectors</strong>, using machine learning to select between them rather than replacing them with another opaque model.</p>
+            <p>A single anomaly score is not enough when several sensors change together. The engineer also needs to know which signals contributed to the event and whether the chosen detector suits the data. I built MuMSAD around a curated library of <strong>10 interpretable detectors</strong>, with deep-learning and feature-based selectors choosing between them while the selected detector preserves a sensor-level explanation.</p>
             <p>I designed the selection framework, implementation and evaluation, including the way explanation quality was measured. The study covered <strong>554 day-long multivariate sensor datasets</strong> and reported a <strong>15% improvement in detection accuracy</strong> and up to a <strong>20% improvement in interpretability</strong> compared with using one detector across all datasets.</p>
             <p>The framework was also introduced to Reach Subsea in a proof of concept for checking sensors used by remotely operated underwater vehicles. The value of that work was not only a stronger alarm, but a clearer starting point for the engineer because the contributing sensor dimensions remained visible.</p>
             <p>The evidence is still benchmark and proof-of-concept evidence, not a production deployment. Each asset would require its own validation data, operating thresholds and review of whether the selected detector remains appropriate over time.</p>
@@ -158,9 +248,88 @@
               <a href="https://inria.hal.science/hal-05630535/file/ieeebigdata25-marineanomalies.pdf">Read the paper</a>
             </div>
           </div>
-          <figure class="project-visual case-visual case-visual-research">
-            <img src="mumsad-story.svg" alt="Conceptual MuMSAD selector and contributing-sensor heatmap" decoding="async">
-            <figcaption><strong>The system selects a suitable detector and then shows which sensor signals changed together, giving the engineer a practical place to begin the investigation.</strong></figcaption>
+          <figure class="workflow-demo workflow-mumsad" data-workflow data-interval="6500" aria-label="Animated MuMSAD workflow">
+            <div class="workflow-window">
+              <header class="workflow-window-bar">
+                <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <div class="workflow-window-title"><strong>MUMSAD / MULTIVARIATE SENSOR REVIEW</strong><span data-workflow-status></span></div>
+                <div class="workflow-controls">
+                  <button type="button" data-workflow-toggle>Pause</button>
+                  <button type="button" data-workflow-replay>Replay</button>
+                </div>
+              </header>
+              <div class="workflow-app">
+                <nav class="workflow-nav" aria-label="MuMSAD workflow steps">
+                  <button type="button" data-workflow-step data-label="Read the sensor group"><span>01</span><strong>Profile</strong><small>Understand the dataset before choosing a model.</small></button>
+                  <button type="button" data-workflow-step data-label="Train the selector"><span>02</span><strong>Learn</strong><small>Use benchmark results as training labels.</small></button>
+                  <button type="button" data-workflow-step data-label="Predict the detector"><span>03</span><strong>Select</strong><small>Choose from the ten-detector library.</small></button>
+                  <button type="button" data-workflow-step data-label="Trace contributing signals"><span>04</span><strong>Explain</strong><small>Keep the sensor-level evidence visible.</small></button>
+                  <button type="button" data-workflow-step data-label="Give the engineer a starting point"><span>05</span><strong>Report</strong><small>Turn the alarm into an investigation lead.</small></button>
+                </nav>
+                <div class="workflow-canvas">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Read the sensor group">
+                    <div class="workflow-frame-heading"><span>Read the sensor group</span><h4>The same detector will not suit every multivariate dataset.</h4><p>MuMSAD first profiles the relationships, scale and event pattern across the sensor group.</p></div>
+                    <div class="multi-signal-chart">
+                      <svg viewBox="0 0 820 390" role="img" aria-label="Five marine sensor signals with a shared event window">
+                        <g class="chart-grid"><path d="M75 55H780M75 120H780M75 185H780M75 250H780M75 315H780M75 370H780"/><path d="M75 55V370M215 55V370M355 55V370M495 55V370M635 55V370M780 55V370"/></g>
+                        <rect class="event-window" x="500" y="55" width="115" height="315" rx="8"/>
+                        <path class="signal signal-a trace-draw" d="M75 96 C135 87 180 104 235 91 S345 101 405 88 S475 96 520 83 S555 138 595 112 S690 98 780 105"/>
+                        <path class="signal signal-b trace-draw" d="M75 157 C140 151 190 164 250 154 S360 168 420 150 S480 158 520 145 S555 198 595 175 S690 163 780 168"/>
+                        <path class="signal signal-c trace-draw" d="M75 222 C145 210 200 229 260 219 S370 226 430 214 S520 221 580 211 S690 219 780 214"/>
+                        <path class="signal signal-d trace-draw" d="M75 285 C145 280 200 291 260 278 S370 287 430 281 S520 286 580 276 S690 286 780 279"/>
+                        <path class="signal signal-e trace-draw" d="M75 343 C145 335 205 350 265 339 S370 348 430 337 S520 344 580 334 S690 343 780 338"/>
+                        <text x="84" y="82">SENSOR A</text><text x="84" y="145">SENSOR B</text><text x="84" y="210">SENSOR C</text><text x="84" y="273">SENSOR D</text><text x="84" y="331">SENSOR E</text><text x="514" y="78">EVENT WINDOW</text>
+                      </svg>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Train the selector">
+                    <div class="workflow-frame-heading"><span>Train the selector</span><h4>Benchmark results provide the target detector for each training window.</h4><p>MuMSAD learns this mapping with deep-learning or feature-based selectors. It does not rerun and score all ten detectors when new data arrives.</p></div>
+                    <div class="detector-board detector-library">
+                      <div class="detector-row"><span>D1</span><strong>Detector 01</strong><b>LABELLED</b></div>
+                      <div class="detector-row"><span>D2</span><strong>Detector 02</strong><b>LABELLED</b></div>
+                      <div class="detector-row"><span>D3</span><strong>Detector 03</strong><b>LABELLED</b></div>
+                      <div class="detector-row"><span>D4</span><strong>Detector 04</strong><b>LABELLED</b></div>
+                      <div class="detector-row"><span>D5</span><strong>Detector 05</strong><b>LABELLED</b></div>
+                      <div class="detector-row"><span>D6</span><strong>Detector 06</strong><b>LABELLED</b></div>
+                      <div class="detector-row"><span>D7</span><strong>Detector 07</strong><b>LABELLED</b></div>
+                      <div class="detector-row"><span>D8</span><strong>Detector 08</strong><b>LABELLED</b></div>
+                      <div class="detector-row"><span>D9</span><strong>Detector 09</strong><b>LABELLED</b></div>
+                      <div class="detector-row"><span>D10</span><strong>Detector 10</strong><b>LABELLED</b></div>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Predict the detector">
+                    <div class="workflow-frame-heading"><span>Predict the detector</span><h4>The trained selector chooses one detector for the new sensor window.</h4><p>Depending on the selector, the prediction uses the raw window or extracted time-series features.</p></div>
+                    <div class="selection-workspace">
+                      <div class="selected-model"><span>Predicted for this sensor group</span><strong>Detector 05</strong><p>An illustrative output from the trained selector, chosen from the ten-detector library.</p><div class="selection-scores"><div><b>Raw</b><small>window input supported</small></div><div><b>Features</b><small>classical selectors supported</small></div><div><b>10</b><small>possible detector classes</small></div></div></div>
+                      <div class="selection-reason"><span>What remains interpretable</span><p>The selector may itself be a deep or classical machine-learning model. The selected anomaly detector still returns the dimension-level evidence used in the report.</p><div class="selection-check">✓ Selection method is recorded</div><div class="selection-check">✓ Detector explanation is retained</div></div>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Trace contributing signals">
+                    <div class="workflow-frame-heading"><span>Trace contributing signals</span><h4>The explanation shows which sensors changed together.</h4><p>Sensors A and B dominate the event window; the other dimensions remain near their usual behavior.</p></div>
+                    <div class="contribution-workspace">
+                      <div class="contribution-heatmap">
+                        <div class="heatmap-row"><strong>Sensor A</strong><span></span><span></span><span></span><span></span><span class="mid"></span><span class="hot"></span><span class="hot"></span><span class="peak"></span><span></span><span></span></div>
+                        <div class="heatmap-row"><strong>Sensor B</strong><span></span><span></span><span></span><span></span><span class="mid"></span><span class="hot"></span><span class="peak"></span><span class="peak"></span><span></span><span></span></div>
+                        <div class="heatmap-row"><strong>Sensor C</strong><span></span><span></span><span></span><span></span><span></span><span class="mid"></span><span></span><span></span><span></span><span></span></div>
+                        <div class="heatmap-row"><strong>Sensor D</strong><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                        <div class="heatmap-row"><strong>Sensor E</strong><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                        <div class="heatmap-axis"><span>Before event</span><span>Event window</span><span>After event</span></div>
+                      </div>
+                      <aside class="contribution-summary" aria-label="MuMSAD contribution summary"><span>Strongest contributors</span><strong>Sensors A and B</strong><p>Both moved together during the detected event. The remaining sensors contributed little to the alarm.</p></aside>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Give the engineer a starting point">
+                    <div class="workflow-frame-heading"><span>Give the engineer a starting point</span><h4>The result joins the selected detector and the sensor-level explanation.</h4><p>The engineer receives a concrete place to begin instead of an unexplained anomaly score.</p></div>
+                    <div class="mumsad-result">
+                      <div class="mumsad-result-main"><span>Event detected</span><strong>Investigate Sensors A and B first.</strong><p>The selector chose Detector 05 from the library, and its explanation shows both signals changing together inside the event window.</p><div class="result-evidence"><div><b>10</b><small>detectors in the library</small></div><div><b>2</b><small>leading sensor dimensions</small></div><div><b>554</b><small>day-long datasets in the study</small></div></div></div>
+                      <img src="mumsad-story.svg" alt="MuMSAD detector selection and contributing sensor explanation" decoding="async">
+                    </div>
+                  </section>
+                </div>
+              </div>
+              <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
+            </div>
+            <figcaption><strong>The workflow learns detector selection from benchmark results, predicts one of ten interpretable candidates for new data and keeps the contributing sensor dimensions attached to the result.</strong></figcaption>
           </figure>
         </div>
       </article>
@@ -317,6 +486,77 @@
           </div>
           <figcaption><strong>Real system output from synthetic scenario S7. The unexplained pressure pattern is strongest near P5, leading to a first inspection area of 700–900 m while the remaining uncertainty stays visible.</strong></figcaption>
         </figure>
+        <figure class="workflow-demo workflow-subsea" data-workflow data-interval="7000" aria-label="Animated Subsea Lens investigation workflow">
+          <div class="workflow-window">
+            <header class="workflow-window-bar">
+              <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <div class="workflow-window-title"><strong>SUBSEA LENS / SAVED INVESTIGATION S7</strong><span data-workflow-status></span></div>
+              <div class="workflow-controls">
+                <button type="button" data-workflow-toggle>Pause</button>
+                <button type="button" data-workflow-replay>Replay</button>
+              </div>
+            </header>
+            <div class="workflow-app">
+              <nav class="workflow-nav" aria-label="Subsea Lens workflow steps">
+                <button type="button" data-workflow-step data-label="Scope the alert"><span>01</span><strong>Scope</strong><small>See the whole pipeline before narrowing it.</small></button>
+                <button type="button" data-workflow-step data-label="Check the readings"><span>02</span><strong>Verify</strong><small>Confirm there is enough reliable evidence.</small></button>
+                <button type="button" data-workflow-step data-label="Remove known explanations"><span>03</span><strong>Eliminate</strong><small>Separate operating changes from unexplained movement.</small></button>
+                <button type="button" data-workflow-step data-label="Compare independent sensors"><span>04</span><strong>Corroborate</strong><small>Look for agreement across gateways.</small></button>
+                <button type="button" data-workflow-step data-label="Define the first inspection"><span>05</span><strong>Recommend</strong><small>Give the engineer a bounded next action.</small></button>
+              </nav>
+              <div class="workflow-canvas">
+                <section class="workflow-frame" data-workflow-frame aria-label="Scope the subsea alert">
+                  <div class="workflow-frame-heading"><span>Scope the alert</span><h4>The pressure alert covers an 11.2 km pipeline network.</h4><p>The system begins with all seven sections visible so the first recommendation is not made from one isolated reading.</p></div>
+                  <div class="subsea-map-stage">
+                    <img src="subsea-report.png" alt="Full Subsea Lens pipeline map before the investigation is narrowed" loading="lazy">
+                    <div class="map-overlay map-overlay-network"><span>Alert S7</span><strong>7 sections · 11.2 km</strong><p>Pressure movement is visible at several locations. No inspection area has been chosen yet.</p></div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Check subsea readings">
+                  <div class="workflow-frame-heading"><span>Check the readings</span><h4>The workflow verifies the evidence before discussing a cause.</h4><p>Missing values remain missing, and weak sensors cannot support the final recommendation.</p></div>
+                  <div class="evidence-ledger">
+                    <div class="ledger-row is-ready"><span>01</span><div><strong>6,623 readings received</strong><p>98.56% of the expected alert window is available.</p></div><b>READY</b></div>
+                    <div class="ledger-row is-ready"><span>02</span><div><strong>Sensor quality checked</strong><p>Readings that fail the quality rules are removed from the decision.</p></div><b>READY</b></div>
+                    <div class="ledger-row is-ready"><span>03</span><div><strong>Independent gateways present</strong><p>The event can be compared across separate measurement paths.</p></div><b>READY</b></div>
+                    <div class="ledger-note"><strong>Evidence rule</strong><p>The system does not fill missing measurements merely to produce a complete-looking pattern.</p></div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Remove known subsea explanations">
+                  <div class="workflow-frame-heading"><span>Remove known explanations</span><h4>Two visible changes have operating records that explain them.</h4><p>Known activities are removed before the workflow decides which signal still deserves attention.</p></div>
+                  <div class="explanation-board">
+                    <article><span>P2</span><strong>+0.4 bar movement</strong><p>A recorded operating adjustment occurred at the same time.</p><b>Explained · not first priority</b></article>
+                    <article><span>P7</span><strong>−0.75 bar movement</strong><p>The drop occurred during a documented gateway test.</p><b>Explained · not first priority</b></article>
+                    <article class="unexplained"><span>P5</span><strong>−1.30 to −1.35 bar</strong><p>No operating record explains the simultaneous movement.</p><b>Still unexplained</b></article>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Compare independent subsea sensors">
+                  <div class="workflow-frame-heading"><span>Compare independent sensors</span><h4>Two sensors on separate gateways fall together at P5.</h4><p>Agreement across independent measurement paths makes one faulty sensor a less likely explanation.</p></div>
+                  <div class="sensor-pair-stage">
+                    <div class="pair-chart">
+                      <svg viewBox="0 0 760 330" role="img" aria-label="Two independent P5 sensors showing the same pressure drop">
+                        <g class="chart-grid"><path d="M70 55H720M70 115H720M70 175H720M70 235H720M70 295H720"/><path d="M70 55V295M200 55V295M330 55V295M460 55V295M590 55V295M720 55V295"/></g>
+                        <rect class="event-window" x="445" y="55" width="95" height="240" rx="8"/>
+                        <path class="pair-line pair-one trace-draw" d="M70 104 C160 99 235 109 320 101 S405 106 445 102 L490 229 C555 225 630 233 720 228"/>
+                        <path class="pair-line pair-two trace-draw" d="M70 130 C160 125 235 135 320 127 S405 132 445 128 L490 254 C555 250 630 258 720 253"/>
+                        <text x="82" y="88">ST4 / GATEWAY A</text><text x="82" y="151">ST5 / GATEWAY B</text><text x="455" y="78">P5 EVENT</text>
+                      </svg>
+                    </div>
+                    <aside class="pair-result" aria-label="Subsea Lens corroboration result"><span>Independent agreement</span><strong>Both sensors fall together.</strong><p>The pattern is localized near P5 and remains unexplained after the operating records are checked.</p><b>Support found</b></aside>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Define the first subsea inspection">
+                  <div class="workflow-frame-heading"><span>Define the first inspection</span><h4>The final report narrows the first field check to 700–900 m at P5.</h4><p>This is an inspection priority supported by the saved evidence, not proof that a leak exists.</p></div>
+                  <div class="subsea-result-stage">
+                    <img src="subsea-report.png" alt="Subsea Lens saved report highlighting P5 as the first inspection area" loading="lazy">
+                    <aside aria-label="Subsea Lens inspection recommendation"><span>Recommendation ready</span><strong>Inspect P5 at 700–900 m first.</strong><p>The branch pattern supports a localized event. Incomplete quality coverage keeps the conclusion at suspected-leak confidence.</p><div><b>11.2 km</b><small>network reviewed</small></div><div><b>200 m</b><small>first inspection area</small></div></aside>
+                  </div>
+                </section>
+              </div>
+            </div>
+            <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
+          </div>
+          <figcaption><strong>The saved synthetic case is shown as a complete investigation: verify the readings, remove known explanations, compare independent sensors and only then define the first inspection area.</strong></figcaption>
+        </figure>
         </div>
       </article>
 
@@ -471,6 +711,66 @@
             <img src="paper-lens-product.png" alt="Paper Lens answer shown beside eight retrieved source passages" loading="eager">
           </div>
           <figcaption><strong>The real application keeps the generated answer and eight retrieved passages in the same view. It also states the important boundary: checking a citation identifier does not prove that the passage supports the claim.</strong></figcaption>
+        </figure>
+        <figure class="workflow-demo workflow-paper" data-workflow data-interval="7000" aria-label="Animated Paper Lens answer and qualification workflow">
+          <div class="workflow-window">
+            <header class="workflow-window-bar">
+              <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <div class="workflow-window-title"><strong>PAPER LENS / EVIDENCE REVIEW</strong><span data-workflow-status></span></div>
+              <div class="workflow-controls">
+                <button type="button" data-workflow-toggle>Pause</button>
+                <button type="button" data-workflow-replay>Replay</button>
+              </div>
+            </header>
+            <div class="workflow-app">
+              <nav class="workflow-nav" aria-label="Paper Lens workflow steps">
+                <button type="button" data-workflow-step data-label="Freeze the research corpus"><span>01</span><strong>Version</strong><small>Keep every answer tied to one release.</small></button>
+                <button type="button" data-workflow-step data-label="Retrieve source passages"><span>02</span><strong>Retrieve</strong><small>Bring the evidence into the review.</small></button>
+                <button type="button" data-workflow-step data-label="Draft claims from evidence"><span>03</span><strong>Answer</strong><small>Write only within the retrieved scope.</small></button>
+                <button type="button" data-workflow-step data-label="Keep verification boundaries visible"><span>04</span><strong>Verify</strong><small>Separate source identity from claim support.</small></button>
+                <button type="button" data-workflow-step data-label="Apply the release gate"><span>05</span><strong>Qualify</strong><small>Block a stable service if answers remain weak.</small></button>
+              </nav>
+              <div class="workflow-canvas">
+                <section class="workflow-frame" data-workflow-frame aria-label="Freeze the research corpus">
+                  <div class="workflow-frame-heading"><span>Freeze the research corpus</span><h4>The answer begins with a versioned collection of 997 papers.</h4><p>Every request records the corpus release so an earlier answer can be traced to the evidence available at the time and audited.</p></div>
+                  <div class="corpus-stage">
+                    <div class="corpus-release"><span>Active corpus release</span><strong>papers-2026.11.18</strong><p>997 papers · immutable manifest · reversible deployment</p><div class="corpus-meter"><i></i></div><b>Release verified</b></div>
+                    <div class="corpus-files"><div><span>001</span><strong>AnglE: Angle-optimized Text Embeddings</strong><b>INDEXED</b></div><div><span>002</span><strong>AutoBencher: Benchmark Construction</strong><b>INDEXED</b></div><div><span>003</span><strong>Domain-aware Agentic Retrieval</strong><b>INDEXED</b></div><div><span>···</span><strong>994 additional papers</strong><b>INDEXED</b></div></div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Retrieve source passages">
+                  <div class="workflow-frame-heading"><span>Retrieve source passages</span><h4>The workflow finds evidence before it writes the answer.</h4><p>The selected passages remain beside the response so the researcher can inspect them directly.</p></div>
+                  <div class="retrieval-stage">
+                    <div class="research-question"><span>Research question</span><strong>What problem does AnglE address, and what does it propose?</strong></div>
+                    <div class="retrieved-passages"><article><span>01 · AnglE · page 1</span><p>Cosine objectives can enter a saturation zone in which gradients become too weak for effective learning.</p><b>High relevance</b></article><article><span>02 · AnglE · page 2</span><p>The proposed method optimizes angles in complex space to improve semantic textual similarity.</p><b>High relevance</b></article><article><span>03–08 · supporting context</span><p>Six additional passages remain available for the researcher to inspect.</p><b>Retrieved</b></article></div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Draft claims from evidence">
+                  <div class="workflow-frame-heading"><span>Draft claims from evidence</span><h4>The answer is short because each claim must remain traceable.</h4><p>The system does not replace the source passages with a fluent paragraph and hide how it arrived there.</p></div>
+                  <div class="answer-stage">
+                    <div class="answer-document"><span>Draft answer</span><p><strong>Claim 1.</strong> AnglE addresses weak gradients caused by cosine saturation during text-embedding training. <b>[1]</b></p><p><strong>Claim 2.</strong> It proposes angle optimization in complex space to improve semantic textual similarity. <b>[1]</b></p><div class="answer-meta">2 claims · citation [1] · 8 passages open for review</div></div>
+                    <aside aria-label="Paper Lens evidence summary"><span>Evidence remains attached</span><strong>The researcher can inspect every passage without leaving the answer.</strong><p>The generated response is a starting point for review, not the end of the evidence trail.</p></aside>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Keep verification boundaries visible">
+                  <div class="workflow-frame-heading"><span>Keep verification boundaries visible</span><h4>A valid citation identifier does not prove that the passage supports the claim.</h4><p>Paper Lens exposes what was checked and what still requires semantic review.</p></div>
+                  <div class="verification-stage">
+                    <div class="verification-checks"><div class="verified"><i>✓</i><span><strong>Source identifier exists</strong><small>Citation [1] resolves to a paper in the active corpus.</small></span></div><div class="verified"><i>✓</i><span><strong>Quoted text is present</strong><small>The displayed passage can be found in the indexed source.</small></span></div><div class="review-needed"><i>!</i><span><strong>Claim support still needs review</strong><small>Identifier checks alone cannot prove semantic entailment.</small></span></div></div>
+                    <aside aria-label="Paper Lens verification boundary"><span>System boundary</span><strong>Traceable does not automatically mean correct.</strong><p>The interface keeps that distinction visible instead of presenting a green check as complete verification.</p></aside>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Apply the release gate">
+                  <div class="workflow-frame-heading"><span>Apply the release gate</span><h4>The service passed its controls, but the answer-quality candidate remained blocked.</h4><p>The pass mark was fixed before testing and was not lowered after the result was known.</p></div>
+                  <div class="paper-result-stage">
+                    <img src="paper-lens-product.png" alt="Paper Lens real answer displayed beside eight retrieved passages" loading="lazy">
+                    <aside aria-label="Paper Lens qualification decision"><span>Qualification decision</span><strong>Release blocked · 9 of 20 passed</strong><p>The required score was 15. Two held-out runs produced the same result, so service stability did not override weak answer quality.</p><div class="release-gate"><i></i><b>9 passed</b><em>15 required</em></div><small>61 of 61 service checks passed, but the product is not production-qualified.</small></aside>
+                  </div>
+                </section>
+              </div>
+            </div>
+            <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
+          </div>
+          <figcaption><strong>The workflow keeps answer generation and product qualification in the same story: version the corpus, retrieve evidence, write bounded claims, expose verification limits and enforce the release gate.</strong></figcaption>
         </figure>
         </div>
       </article>
