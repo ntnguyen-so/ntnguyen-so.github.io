@@ -2,6 +2,7 @@
   "use strict";
 
   const outsideAsiaContent = document.querySelectorAll("[data-outside-asia]");
+  const insideAsiaContent = document.querySelectorAll("[data-in-asia]");
   // Includes XK, used by GeoIP providers for Kosovo.
   const countryCodes = new Set(`
     AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ
@@ -24,8 +25,10 @@
     if (!countryCodes.has(countryCode)) {
       throw new Error("Country lookup returned an unknown country code.");
     }
-    if (asiaCountries.has(countryCode)) return;
-    outsideAsiaContent.forEach((element) => {
+    const audienceContent = asiaCountries.has(countryCode)
+      ? insideAsiaContent
+      : outsideAsiaContent;
+    audienceContent.forEach((element) => {
       element.hidden = false;
     });
   }
