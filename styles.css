@@ -1285,6 +1285,31 @@ figcaption span { color: var(--muted); }
 .case-layout-reverse .case-story { order: initial; }
 .project-case .case-visual-product { display: none; }
 
+#paper-lens .case-layout {
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  align-items: start;
+}
+#paper-lens .case-story {
+  grid-column: 1;
+  grid-row: 1;
+  width: auto;
+  margin-inline: 0;
+}
+#paper-lens .case-visual-product {
+  display: block;
+  grid-column: 2;
+  grid-row: 1;
+}
+
+@media (max-width: 920px) {
+  #paper-lens .case-layout { grid-template-columns: minmax(0, 1fr); }
+  #paper-lens .case-story,
+  #paper-lens .case-visual-product {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
 .workflow-demo {
   --workflow-accent: #65b989;
   --workflow-accent-strong: #19745f;
