@@ -51,7 +51,7 @@
       <section id="corpus-pipeline" aria-labelledby="corpus-pipeline-title">
         <p class="section-kicker">02 / CORPUS &amp; DATA PIPELINE</p>
         <h2 id="corpus-pipeline-title">Build the evidence trail before building the answer.</h2>
-        <p>I treated corpus preparation as the first stage of retrieval quality. Each paper enters through a recorded metadata and licence decision, and the downloaded PDF is checked before it can replace a cached source. Its version, URL and checksum remain attached to every later extraction and release, so a passage can be traced back to the exact source bytes that produced it.</p>
+        <p>I treated corpus preparation as the first stage of retrieval quality. Each paper enters through a recorded metadata and licence decision, and the downloaded PDF is checked before it can replace a cached source. Its URL and checksum remain attached to every later extraction and release, so a passage can be traced back to the exact source bytes that produced it.</p>
         <p>Extraction preserves pages, text blocks and their locations. OCR is used only when a page needs it and remains visible in the extraction record; a weak parse is not hidden behind an abstract-only fallback. Repeated headers and reference lists are kept out of answer evidence, while uncertain reading order, equations and complex layouts remain explicit limitations rather than being presented as clean text.</p>
         <p>Passages follow section boundaries instead of arbitrary character counts. The paper title and section travel with the text, and the complete embedding input remains bounded for the encoder. A source change, text change or locator change produces a new passage identity, which prevents an old citation from silently pointing to different content after a corpus rebuild.</p>
 
@@ -61,7 +61,7 @@
             <div class="diagram-node code-node">
               <span class="node-kind">DISCOVER + ACQUIRE</span>
               <h3>Admit permitted source bytes</h3>
-              <p>Retain selection provenance, license, URL, paper version and the checksum of the verified PDF.</p>
+              <p>Retain selection provenance, license, source URL and the checksum of the verified PDF.</p>
             </div>
             <div class="flow-connector" aria-hidden="true"></div>
             <div class="diagram-node">
@@ -80,7 +80,7 @@
           <div class="diagram-node review-node">
             <span class="node-kind">INDEX + IMMUTABLE RELEASE</span>
             <h3>Verify PostgreSQL lexical rows, exact-cosine vectors and extraction reports together</h3>
-            <p>A checksummed manifest binds the corpus schema, vector snapshot, parse and acquisition metadata and pinned encoder identity. Activation is atomic, and an in-flight request keeps the release it borrowed.</p>
+            <p>A release manifest binds the corpus schema, vector snapshot, parse and acquisition metadata and pinned encoder identity. Activation is atomic, and an in-flight request keeps the release it borrowed.</p>
           </div>
           <figcaption id="corpus-caption">The verified release contains 997 papers and 57,860 passages. The strict extraction path completed for 114 papers; 883 remain explicitly partial, mainly because complex table layouts could not be represented safely.</figcaption>
         </figure>
@@ -137,18 +137,18 @@
       </section>
 
       <section id="evaluation" aria-labelledby="evaluation-title">
-        <p class="section-kicker">05 / SEALED V10 EVALUATION</p>
-        <h2 id="evaluation-title">Keep a failed release decision as part of the evidence.</h2>
-        <p>The sealed v10 evaluation used 20 scientific questions that each required evidence from two papers. Every request completed without an execution error, and 12 answers were judged both supported and complete. Precision and latency cleared their thresholds, but too many answers were missing required source evidence, so the combined release gate failed.</p>
-        <p>I retained the frozen protocol, candidate outputs, independent AI-proxy review and gate decision in a checksummed archive. The source labels originate from human annotations, but the final semantic review was still performed by an AI judge; it is not a passed expert qualification. The failed run therefore remains a measured limitation rather than being converted into a success by changing the interpretation afterward.</p>
-        <p>That test is now consumed because its cases and outcomes have been inspected. Later retrieval improvements can use it as regression material, but they cannot turn a rerun into fresh release evidence. A new production claim must be made against a new cohort that was not used to guide the changes.</p>
+        <p class="section-kicker">05 / EVALUATION</p>
+        <h2 id="evaluation-title">Measure evidence coverage separately from execution reliability.</h2>
+        <p>I evaluate whether requests complete, whether the cited passages support the claims, whether every required paper is represented and whether the answer covers the full question. These checks are kept separate because a fast response with valid citation identifiers can still omit a source or overstate what a passage proves.</p>
+        <p>Human annotations provide reference answers and evidence, while an independent model can help review claim support at scale. That model review remains a fallible proxy rather than expert verification, so the original sources stay visible and disagreements remain reviewable.</p>
+        <p>Evaluation results feed back into retrieval, evidence selection and abstention behavior. They do not appear in the product as a badge of correctness; the reviewer still decides whether the visible evidence is strong enough to use.</p>
       </section>
 
       <section id="release-boundary" aria-labelledby="release-boundary-title">
         <p class="section-kicker">06 / RELEASE BOUNDARY</p>
         <h2 id="release-boundary-title">Treat the current system as a production candidate, not a finished scientific authority.</h2>
         <p>Paper Lens now connects licensed acquisition, qualified extraction, table-aware evidence, immutable releases, bounded retrieval, exact witness checks, abstention and restart-safe service accounting into one inspectable system. That work demonstrates how I would engineer a scientific RAG product whose sources and failure boundaries remain visible.</p>
-        <p>It does not establish that every future answer will be scientifically correct. The current record shows why the distinction matters: the service can execute reliably and the answers it attempts can be precise while evidence coverage still falls below the release bar. Production qualification therefore requires a fresh sealed cohort and service evidence from the intended deployment environment.</p>
+        <p>It does not establish that every future answer will be scientifically correct. The service can execute reliably while a synthesis still lacks required evidence, which is why the product keeps source inspection and explicit abstention inside the normal review path.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">
@@ -156,7 +156,7 @@
         <div class="project-links">
           <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>
           <a href="https://github.com/ntnguyen-so/paper-lens/blob/main/docs/03_CORPUS_PIPELINE.md">Corpus and data pipeline</a>
-          <a href="https://github.com/ntnguyen-so/paper-lens/blob/main/eval/README.md">Qualification protocol</a>
+          <a href="https://github.com/ntnguyen-so/paper-lens/blob/main/eval/README.md">Evaluation method</a>
         </div>
       </aside>
     </article>
