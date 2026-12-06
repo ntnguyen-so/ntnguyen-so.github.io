@@ -943,7 +943,7 @@
                   <div class="workflow-frame-heading">
                     <span>Create passages that retain their context</span>
                     <h4>A passage should be small enough to retrieve and complete enough to interpret.</h4>
-                    <p>Paper Lens follows section headings when it groups prose, so a paragraph about experimental results does not lose the title and section that explain what those numbers mean. The complete title, section and passage stay within the encoder's input limit rather than being cut at an arbitrary character count.</p>
+                    <p>Paper Lens follows section headings when it groups prose, so a paragraph about experimental results does not lose the title and section that explain what those numbers mean. The working chunk bound applies to the complete embedding input, not only the paragraph: <code>tokens(title + section + passage) &le; 350</code>. A final <code>512-token</code> encoder check stops the build rather than silently truncating an oversized input.</p>
                     <p>Tables follow a different rule. The caption and header travel with every continuation, and a split can occur only between complete rows. If one row is too large or the grid cannot be reconstructed safely, the system keeps the uncertainty instead of presenting shifted columns as precise evidence.</p>
                     <p>Each passage retains its paper, pages and source locations. That identity changes when the underlying document, text or locator changes, preventing an old citation from silently pointing to different content after the corpus is rebuilt.</p>
                   </div>
@@ -952,13 +952,14 @@
                     <div class="claim-audit-row is-mechanical"><span>02</span><div><strong>Keep the passage bounded</strong><p>The complete retrieval text fits the encoder without losing its paper and section.</p></div><b>READABLE</b></div>
                     <div class="claim-audit-row is-mechanical"><span>03</span><div><strong>Keep table rows intact</strong><p>Captions and headers repeat, while data rows stay aligned with their columns.</p></div><b>ROW SAFE</b></div>
                     <div class="claim-audit-row is-mechanical"><span>ID</span><div><strong>Keep the citation stable</strong><p>A changed source or passage receives a different identity.</p></div><b>TRACEABLE</b></div>
+                    <p class="workflow-plain-note"><strong>Chunking rule.</strong> The 350-token bound includes the paper title and section heading. Tables repeat their caption and header in each continuation, so a split is allowed only when the next complete row still fits.</p>
                   </div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Prepare one searchable evidence collection">
                   <div class="workflow-frame-heading">
                     <span>Prepare one searchable evidence collection</span>
                     <h4>The same passages must support keyword search, semantic search and later citation.</h4>
-                    <p>Paper Lens stores the papers, passages and their source locations in PostgreSQL. It also creates a dense representation from the same title, section and passage text. These are two ways of finding the same evidence, not two independent copies whose citations can drift apart.</p>
+                    <p>Paper Lens stores the papers, passages and their source locations in PostgreSQL. It also creates a dense representation from the same title, section and passage text. Before storage, each embedding is normalized as <code>v&#770; = v / ||v||<sub>2</sub></code>; this later lets a dot product represent cosine similarity. These are two ways of finding the same evidence, not two independent copies whose citations can drift apart.</p>
                     <p>Before the collection can answer a question, the text records, search data, dense vectors and extraction notes are checked together. Only then does the application make the collection available to new requests. A later update can replace it for future searches without changing the evidence already being reviewed.</p>
                     <p>The collection used in this walkthrough contains 997 papers and 57,860 passages. Those numbers describe the searchable material; they do not imply that every paper was extracted equally well or that every question can be answered from it.</p>
                   </div>
@@ -1027,9 +1028,9 @@
                   <div class="workflow-frame-heading">
                     <span>Find passages that can answer the question</span>
                     <h4>The search brings the AnglE problem statement into view with its surrounding context.</h4>
-                    <p>Semantic search ranks passages from the selected paper, then Paper Lens keeps a small evidence packet for answering. The abstract passage that states the optimization problem is retained together with its paper and page; nearby passages remain available to prevent the answer from being built from one isolated sentence.</p>
-                    <p>Keyword, semantic and combined retrieval are measurable alternatives in the project. This example uses semantic retrieval because the question asks for a relation—what problem the method addresses—rather than one exact phrase. Finding a passage still does not make it a citation automatically; the later answer must choose and quote the evidence it actually uses.</p>
-                    <p>Table questions receive additional handling. If one continuation of a long table is found, the system can gather its neighboring parts, but it calculates a minimum or maximum only after the complete qualified rows and columns are present. The same principle applies to prose: retrieve enough context to support the requested fact, not merely enough words to resemble the question.</p>
+                    <p>Semantic search ranks passages from the selected paper by exact cosine similarity. Because both vectors are normalized, the score is <code>dense(q, p) = q&#770; &middot; p&#770; = cos(q, p)</code>. The abstract passage that states the optimization problem is retained together with its paper and page; nearby passages remain available to prevent the answer from being built from one isolated sentence.</p>
+                    <p>Keyword, semantic and combined retrieval are measurable alternatives in the project. When hybrid retrieval is selected, reciprocal-rank fusion combines the two ranked lists as <code>RRF(p) = &Sigma;<sub>b</sub> 1 / (60 + rank<sub>b</sub>(p))</code>. This example uses semantic retrieval because the question asks for a relation—what problem the method addresses—rather than one exact phrase. A high score still does not make a passage a citation automatically; the later answer must choose and quote the evidence it actually uses.</p>
+                    <p>Table questions receive additional handling. If one continuation of a long table is found, the system can gather its neighboring parts, but it calculates <code>arg min</code> or <code>arg max</code> only after every qualified row and the requested column are present. The same principle applies to prose: retrieve enough context to support the requested fact, not merely enough words to resemble the question.</p>
                   </div>
                   <div class="retrieval-stage">
                     <div class="research-question"><span>Passage that answers this question</span><strong>AnglE-optimized Text Embeddings · abstract · page 1</strong></div>
@@ -1038,6 +1039,7 @@
                       <article><span>SEARCH METHOD</span><p>Semantic similarity brings the relevant relation into the candidate set.</p><b>Selected paper only</b></article>
                       <article><span>WIDER CONTEXT</span><p>Additional passages remain available for interpretation without becoming automatic citations.</p><b>The answer chooses its witness</b></article>
                     </div>
+                    <p class="workflow-plain-note"><strong>Ranking and table rules.</strong> Passages are ordered by decreasing cosine score. For a table column <code>c</code>, the winning row is <code>r* = arg min/max<sub>r &isin; R<sub>qualified</sub></sub> value(r, c)</code>; if the qualified grid is incomplete, Paper Lens emits no computed result.</p>
                   </div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Check whether every requested fact is covered">
@@ -1046,7 +1048,7 @@
                     <h4>The AnglE paper and its problem statement are both present, so writing can begin.</h4>
                     <p>Before asking a model to compose an answer, Paper Lens checks whether the evidence packet contains the source and relation required by the question. A highly ranked passage from another paper cannot substitute for the named method.</p>
                     <p>This becomes more important for cross-paper questions. Finding one strong source is not enough when the reviewer asked for two experimental settings or a comparison between several papers. Each required side must survive retrieval and fit into the evidence shown to the answer model.</p>
-                    <p>If a required fact is missing, the application may try one focused follow-up search. A remaining gap becomes an explicit refusal. In this example, the necessary AnglE passage is already present, so the workflow continues without pretending that source coverage alone proves the final interpretation.</p>
+                    <p>If a required fact is missing, the application may try one focused follow-up search. The decision is conjunctive: <code>ready = supported(f<sub>1</sub>) &and; ... &and; supported(f<sub>n</sub>)</code>. One uncovered fact makes the complete answer not ready. In this example, the necessary AnglE passage is already present, so the workflow continues without pretending that source coverage alone proves the final interpretation.</p>
                   </div>
                   <div class="verification-checks">
                     <div><i>✓</i><div><strong>Named method found</strong><small>The evidence comes from the selected AnglE paper.</small></div></div>
@@ -1054,6 +1056,7 @@
                     <div><i>✓</i><div><strong>No follow-up search needed</strong><small>The first evidence packet already covers this single-paper question.</small></div></div>
                     <div><i>✓</i><div><strong>Ready to write</strong><small>Coverage is sufficient to attempt a source-linked answer.</small></div></div>
                   </div>
+                  <p class="workflow-plain-note"><strong>Coverage rule.</strong> This is not an average that lets one strong passage compensate for a missing comparison side. Every requested fact must have source-linked support before the answer can proceed.</p>
                   <div class="audit-conclusion"><span>Decision at this step</span><strong>Continue because the requested evidence is present; stop if a required source or fact remains missing.</strong></div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Write a source-linked answer">
@@ -1075,7 +1078,7 @@
                   <div class="workflow-frame-heading">
                     <span>Verify the quotation and source location</span>
                     <h4>The quoted words must exist in the evidence that was actually shown to the model.</h4>
-                    <p>Paper Lens checks that the cited passage belongs to this question's evidence, that the quotation matches the source text and that the page locator still points back to the AnglE paper. An invented identifier or rewritten quotation is rejected before the answer reaches the reviewer.</p>
+                    <p>Paper Lens checks that the cited passage belongs to this question's evidence, that the quotation matches the source text and that the page locator still points back to the AnglE paper. Mechanically, the required condition is <code>normalize(quote) &isin; normalize(source passage)</code>, with a narrow correction only for PDF line-wrap hyphenation. An invented identifier or rewritten quotation is rejected before the answer reaches the reviewer.</p>
                     <p>This is a mechanical check, not a judgment of scientific meaning. A genuine sentence can still be cited for the wrong claim, taken from prior work or stripped of an experimental condition that changes its interpretation.</p>
                     <p>Keeping these checks separate makes the failure easier to understand. Citation verification establishes that the evidence is real; the final review decides whether that evidence is sufficient for the conclusion.</p>
                   </div>
@@ -1083,6 +1086,7 @@
                     <div class="claim-audit-row is-mechanical"><span>01</span><div><strong>Source is available</strong><p>The cited abstract passage belongs to the evidence selected for this question.</p></div><b>FOUND</b></div>
                     <div class="claim-audit-row is-mechanical"><span>02</span><div><strong>Quotation matches</strong><p>The supporting words are present in that passage without being rewritten.</p></div><b>EXACT</b></div>
                     <div class="claim-audit-row is-mechanical"><span>03</span><div><strong>Page can be reopened</strong><p>The citation returns the reviewer to the AnglE abstract on page 1.</p></div><b>VISIBLE</b></div>
+                    <p class="workflow-plain-note"><strong>Exact-witness rule.</strong> Whitespace may be normalized and a uniquely resolvable PDF line-break hyphen may be repaired; paraphrased or ambiguous witness text does not pass.</p>
                     <div class="audit-conclusion"><span>What this proves</span><strong>The quotation is traceable. Whether it supports the conclusion still requires semantic review.</strong></div>
                   </div>
                 </section>
@@ -1090,7 +1094,7 @@
                   <div class="workflow-frame-heading">
                     <span>Review the meaning of the complete answer</span>
                     <h4>A separate review asks whether the quotation supports the claim the reviewer will read.</h4>
-                    <p>The final check returns to both the original question and the supporting passage. It asks whether the answer states the problem AnglE addresses, whether the proposed mechanism is represented faithfully and whether any requested part was omitted.</p>
+                    <p>The final check returns to both the original question and the supporting passage. It asks whether the answer states the problem AnglE addresses, whether the proposed mechanism is represented faithfully and whether any requested part was omitted. This is an entailment review, not another cosine score or a keyword-overlap formula: a passage can be similar to the question and still fail to support the claim.</p>
                     <p>For numerical comparisons, this same review keeps the dataset, metric, split, units and experimental conditions attached to the result. A real quotation from one setting cannot be used to support a stronger conclusion about another.</p>
                     <p>This AnglE answer is returned because its claim follows from the visible abstract passage and addresses the requested relation. Automated review can still be wrong, so the researcher receives the answer, quotation and page together and remains responsible for deciding whether to use the conclusion.</p>
                   </div>
