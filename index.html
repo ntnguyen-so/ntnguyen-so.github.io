@@ -262,7 +262,7 @@
               <a href="https://inria.hal.science/hal-05630535/file/ieeebigdata25-marineanomalies.pdf">Read the paper</a>
             </div>
           </div>
-          <figure class="workflow-demo workflow-mumsad" data-workflow data-interval="6500" aria-label="Animated MuMSAD workflow">
+          <figure class="workflow-demo workflow-mumsad" data-workflow data-interval="8500" aria-label="Animated MuMSAD workflow">
             <div class="workflow-window">
               <header class="workflow-window-bar">
                 <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -278,7 +278,10 @@
                   <button type="button" data-workflow-step data-label="Split the day into windows"><span>02</span><strong>Split</strong><small>Create shorter windows that can be compared reliably.</small></button>
                   <button type="button" data-workflow-step data-label="Predict a detector for each window"><span>03</span><strong>Predict</strong><small>Assign one candidate detector to every window.</small></button>
                   <button type="button" data-workflow-step data-label="Vote for one detector"><span>04</span><strong>Vote</strong><small>Choose one detector for the complete day.</small></button>
-                  <button type="button" data-workflow-step data-label="Detect and explain the anomaly"><span>05</span><strong>Diagnose</strong><small>Show when the anomaly occurred and which parameter contributed most.</small></button>
+                  <button type="button" data-workflow-step data-label="Run the selected detector"><span>05</span><strong>Run</strong><small>Pass the original complete day to the chosen detector.</small></button>
+                  <button type="button" data-workflow-step data-label="Combine dimension scores"><span>06</span><strong>Combine</strong><small>See how parameter scores support the overall score.</small></button>
+                  <button type="button" data-workflow-step data-label="Locate the suspect interval"><span>07</span><strong>Locate</strong><small>Find when the overall score rises and select a point.</small></button>
+                  <button type="button" data-workflow-step data-label="Explain the same observation"><span>08</span><strong>Explain</strong><small>Trace that point's score back to its contributing parameters.</small></button>
                 </nav>
                 <div class="workflow-canvas">
                   <section class="workflow-frame" data-workflow-frame aria-label="Read one day of marine data">
@@ -317,7 +320,7 @@
                     <p class="workflow-plain-note"><strong>The eight blocks are a schematic view, not the paper's window count.</strong> The study evaluates several window lengths; the number of subsequences changes with that choice.</p>
                   </section>
                   <section class="workflow-frame" data-workflow-frame aria-label="Predict a detector for each window">
-                    <div class="workflow-frame-heading"><span>Predict a detector for each window</span><h4>The selector examines every subsequence and predicts which detector is most suitable for that local pattern.</h4><p>Each prediction is one vote. No anomaly detector has yet been run on the complete day.</p></div>
+                    <div class="workflow-frame-heading"><span>Predict a detector for each window</span><h4>The selector examines every subsequence and predicts which detector is most suitable for that local pattern.</h4><p>A trained feature-based classifier or deep model predicts a detector identifier for each window. Each prediction is one vote, not an anomaly score. No anomaly detector has yet been run on the complete day.</p></div>
                     <div class="prediction-stage">
                       <div class="window-predictions">
                         <div><span>Window 01</span><i></i><strong>Detector 02</strong></div>
@@ -333,7 +336,7 @@
                     </div>
                   </section>
                   <section class="workflow-frame" data-workflow-frame aria-label="Vote for one detector">
-                    <div class="workflow-frame-heading"><span>Vote for one detector</span><h4>Majority voting turns the window-level predictions into one detector for the complete day.</h4><p>Detector 02 receives the most votes, so it is selected once and then applied to the full multivariate series.</p></div>
+                    <div class="workflow-frame-heading"><span>Vote for one detector</span><h4>Majority voting turns the window-level predictions into one detector for the complete day.</h4><p>Detector 02 receives the most votes, so it is selected for the full multivariate series. This step chooses a method; it does not yet score observations or identify an anomaly.</p></div>
                     <div class="contribution-workspace">
                       <div class="contribution-bars" role="img" aria-label="Majority vote across window-level detector predictions">
                         <div><strong>Detector 02</strong><i style="--contribution:100%"></i><b>5 votes</b></div>
@@ -342,39 +345,95 @@
                         <div><strong>Other seven</strong><i style="--contribution:0%"></i><b>0 votes</b></div>
                         <p>The highest vote count wins. The identifiers are illustrative, matching the paper's operational pipeline.</p>
                       </div>
-                      <aside class="contribution-summary" aria-label="MuMSAD majority-vote result"><span>Detector selected</span><strong>Run Detector 02 on the complete day.</strong><p>MuMSAD adds a 35–100 second selection step in the study, then runs one chosen detector instead of executing and averaging all ten.</p></aside>
+                      <aside class="contribution-summary" aria-label="MuMSAD majority-vote result"><span>Detector selected</span><strong>Detector 02 is ready for the next step.</strong><p>MuMSAD adds a 35–100 second selection step in the study, then runs one chosen detector instead of executing and averaging all ten.</p></aside>
                     </div>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Detect and explain the anomaly">
-                    <div class="workflow-frame-heading"><span>Detect and explain the anomaly</span><h4>The selected detector runs on the full day and returns two linked outputs.</h4><p>The overall score shows when an anomaly occurred. The dimension-level scores show which marine parameter contributed most, enabling root-cause analysis.</p></div>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Run the selected detector">
+                    <div class="workflow-frame-heading"><span>Run the selected detector</span><h4>The chosen method now receives the original complete day, not the windows' votes.</h4><p>Detector 02 processes temperature, conductivity and salinity together as one multivariate series. It returns dimension-level scores for each observation, preserving the parameter evidence behind the overall score.</p></div>
+                    <div class="mumsad-run-inputs">
+                      <article><span>Original input from step 1</span><strong>The complete multivariate day</strong><p>Study input: 8,640 observations with temperature, conductivity and salinity together.</p></article>
+                      <article><span>Method chosen in step 4</span><strong>Detector 02</strong><p>Run this one selected detector on the full series, rather than switching methods between windows or averaging all ten detectors.</p></article>
+                    </div>
+                    <div class="segment-arrow" aria-hidden="true">&darr;</div>
+                    <div class="diagnosis-output">
+                      <article>
+                        <span>Output: a parameter score at every observation</span>
+                        <div class="mumsad-score-table">
+                          <table>
+                            <caption>Illustrative rows from the dimension-level score matrix</caption>
+                            <thead><tr><th scope="col">Observation</th><th scope="col">Temperature</th><th scope="col">Conductivity</th><th scope="col">Salinity</th></tr></thead>
+                            <tbody>
+                              <tr><th scope="row">Earlier</th><td>0.02</td><td>0.03</td><td>0.04</td></tr>
+                              <tr class="mumsad-selected-point"><th scope="row">t*</th><td>0.05</td><td>0.60</td><td>0.25</td></tr>
+                              <tr><th scope="row">Later</th><td>0.03</td><td>0.02</td><td>0.04</td></tr>
+                            </tbody>
+                          </table>
+                        </div>
+                        <p>Keep the highlighted observation t* in view. The next steps use these same three scores, not a new prediction.</p>
+                      </article>
+                    </div>
+                    <p class="workflow-plain-note"><strong>The detector identifier and score values are illustrative.</strong> These are anomaly scores, not fault probabilities or measured benchmark results.</p>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Combine dimension scores">
+                    <div class="workflow-frame-heading"><span>Combine dimension scores</span><h4>The overall score is supported by a decomposition across the original parameters.</h4><p>In the MuMSAD study, dimension-level scores are summed at each observation. At the example point t*, the three scores from the previous step produce one overall score.</p></div>
+                    <div class="mumsad-score-components" aria-label="Dimension-level scores at the same illustrative observation t*">
+                      <article><span>Temperature</span><strong>0.05</strong></article>
+                      <article><span>Conductivity</span><strong>0.60</strong></article>
+                      <article><span>Salinity</span><strong>0.25</strong></article>
+                    </div>
+                    <div class="mumsad-score-total">
+                      <span>Overall score at the same t*</span>
+                      <strong>0.90</strong>
+                      <code>S(t*) = 0.05 + 0.60 + 0.25 = 0.90</code>
+                    </div>
+                    <p class="workflow-plain-note">Applying this aggregation at every observation forms the overall score curve. It combines <strong>parameter scores from one detector</strong>, not the selector's votes or outputs from an ensemble.</p>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Locate the suspect interval">
+                    <div class="workflow-frame-heading"><span>Locate the suspect interval</span><h4>Read the overall score over time to find when the multivariate day needs closer review.</h4><p>The high-scoring interval is a starting point for investigation. Select observation t* inside it; its overall score is the same 0.90 calculated in the previous step.</p></div>
+                    <div class="diagnosis-output">
+                      <article>
+                        <span>Overall anomaly score across the complete day</span>
+                        <svg viewBox="0 0 520 155" role="img" aria-label="Illustrative overall anomaly score over one day, highlighting a suspect interval and observation t* with score 0.90">
+                          <path class="score-grid" d="M20 30H500M20 70H500M20 110H500"/>
+                          <rect class="score-event" x="350" y="15" width="70" height="100" rx="6"/>
+                          <polyline class="score-line trace-draw" points="20,104 45,101 70,105 95,99 120,103 145,100 170,104 195,98 220,102 245,99 270,103 295,96 320,101 345,93 365,42 385,24.5 405,47 425,89 450,99 475,96 500,101"/>
+                          <path class="mumsad-point-marker" d="M385 32V115"/>
+                          <circle class="mumsad-score-point" cx="385" cy="24.5" r="5"/>
+                          <text x="4" y="18">1</text><text x="4" y="113">0</text>
+                          <text x="347" y="12">S(t*) = 0.90</text>
+                          <text x="20" y="139">START OF DAY</text><text x="378" y="139">t*</text><text x="428" y="139">END OF DAY</text>
+                        </svg>
+                        <p>The peak identifies when the day departs from expected behavior. It does not, by itself, tell the engineer which parameter contributed most.</p>
+                      </article>
+                    </div>
+                    <p class="workflow-plain-note"><strong>Next: explain this same t*.</strong> Return to its dimension-level scores rather than treating the peak as an unexplained alarm. The curve is schematic, not a measured study trace.</p>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Explain the same observation">
+                    <div class="workflow-frame-heading"><span>Explain the same observation</span><h4>The parameters behind the peak are the same scores that built it.</h4><p>At t* from the overall curve, compare the three dimension-level scores. This links when the anomaly occurred to which marine parameter contributed most, enabling root-cause analysis.</p></div>
                     <div class="mumsad-result">
-                      <div class="mumsad-result-main"><span>Root-cause lead</span><strong>Review conductivity first.</strong><p>The point-level score marks the suspect interval, while the parameter ranking gives conductivity the highest dimension-level score in this illustrative example. It is an investigation priority, not proof of cause.</p><div class="result-evidence"><div><b>15%</b><small>accuracy gain over the best single detector</small></div><div><b>Up to 20%</b><small>best reported interpretability gain</small></div><div><b>554</b><small>one-day series in the dataset</small></div></div></div>
+                      <div class="mumsad-result-main"><span>Root-cause lead</span><strong>Review conductivity first.</strong><p>The point-level score marks the suspect interval. At t*, conductivity contributes 0.60, salinity 0.25 and temperature 0.05 to the overall 0.90. Conductivity is therefore the first parameter to review in this illustrative example, not a proven cause.</p><div class="result-evidence"><div><b>15%</b><small>accuracy gain over the best single detector</small></div><div><b>Up to 20%</b><small>best reported interpretability gain</small></div><div><b>554</b><small>one-day series in the dataset</small></div></div></div>
                       <div class="diagnosis-output">
                         <article>
-                          <span>Overall anomaly score</span>
-                          <svg viewBox="0 0 520 130" role="img" aria-label="Point-level anomaly score with one high-scoring interval">
-                            <path class="score-grid" d="M20 30H500M20 70H500M20 110H500"/>
-                            <polyline class="score-line trace-draw" points="20,104 45,101 70,105 95,99 120,103 145,100 170,104 195,98 220,102 245,99 270,103 295,96 320,101 345,93 365,42 385,26 405,47 425,89 450,99 475,96 500,101"/>
-                            <rect class="score-event" x="350" y="15" width="70" height="100" rx="6"/>
-                            <text x="356" y="28">ANOMALY</text>
-                          </svg>
-                          <p>The peak identifies when the day departs from expected behavior.</p>
+                          <span>Same overall score at t*</span>
+                          <strong class="mumsad-point-score">0.90</strong>
+                          <p>The ranking below decomposes this score. It is not a new model, a new observation or a count of selector votes.</p>
                         </article>
                         <article class="parameter-ranking">
-                          <span>Dimension-level scores at the event</span>
-                          <div><strong>Conductivity</strong><i style="--contribution:92%"></i><b>Highest</b></div>
-                          <div><strong>Salinity</strong><i style="--contribution:58%"></i><b>Second</b></div>
-                          <div><strong>Temperature</strong><i style="--contribution:18%"></i><b>Low</b></div>
+                          <span>Dimension-level scores at the same t*</span>
+                          <div><strong>Conductivity</strong><i style="--contribution:60%"></i><b>0.60</b></div>
+                          <div><strong>Salinity</strong><i style="--contribution:25%"></i><b>0.25</b></div>
+                          <div><strong>Temperature</strong><i style="--contribution:5%"></i><b>0.05</b></div>
                           <p>The ranking gives the operator a parameter to review first; it does not prove the root cause.</p>
                         </article>
                       </div>
+                      <p class="workflow-plain-note">The score values are illustrative; the reported gains and dataset size are study-level results, not outcomes measured for this example.</p>
                     </div>
                   </section>
                 </div>
               </div>
               <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
             </div>
-            <figcaption><strong>MuMSAD splits one multivariate day into windows, predicts a detector for each window, uses majority voting to select one detector for the complete series, then returns both overall and parameter-level anomaly scores.</strong></figcaption>
+            <figcaption><strong>MuMSAD splits one multivariate day into windows, predicts a detector for each window and selects one by majority vote. The chosen detector runs on the original complete series; its parameter scores support the overall score, which locates the suspect interval and can be traced back to the contributing parameters at the same observation.</strong></figcaption>
           </figure>
         </div>
       </article>
@@ -876,7 +935,7 @@
           <article><span class="principle-number">01</span><h3>Start with the decision.</h3><p>AdapAD decides whether a new reading still fits an evolving normal range. MuMSAD selects one detector for a complete multivariate day. Subsea Lens prioritizes an inspection or stops, while Paper Lens determines whether the evidence is complete enough to answer.</p></article>
           <article><span class="principle-number">02</span><h3>Keep evidence inspectable.</h3><p>Time windows, detector choices, parameter contributions, sensor records and paper quotations remain attached to the result. Missing or incompatible evidence stays visible instead of being hidden behind a confident prediction.</p></article>
           <article><span class="principle-number">03</span><h3>Make complexity earn its place.</h3><p>I compare detector candidates, retrieval strategies and deterministic, single-agent and specialist workflows before keeping an extra stage. Accuracy, evidence coverage, latency and failure behavior decide whether the added complexity remains.</p></article>
-          <article><span class="principle-number">04</span><h3>Own the system around the model.</h3><p>I build the data preparation, APIs, PostgreSQL state, release controls, checkpoints, observability and tests needed to operate the workflow. The model is one component of a system that must recover, explain itself and fail safely.</p></article>
+          <article><span class="principle-number">04</span><h3>Build data quality into the pipeline.</h3><p>I validate schema, completeness, units, timing and source identity before inference; preserve missingness instead of defaulting it away; and version preprocessing, corpus releases and derived artifacts. Observability and tests expose upstream failures before they become confident model outputs.</p></article>
         </div>
       </div>
     </section>
