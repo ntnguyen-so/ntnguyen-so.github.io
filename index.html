@@ -868,12 +868,15 @@
             <h3 id="paper-lens-title"><a class="project-title-link" href="#paper-lens">Paper Lens</a></h3>
             <p class="project-tagline">Evidence you can inspect before you trust the answer</p>
           </div>
-          <p class="project-abstract">A researcher has a trusted corpus and wants to ask questions across it without reopening dozens of PDFs. A basic RAG demo can return a fluent answer and real citations; it can also omit a required paper or compare results measured under different conditions. Paper Lens treats every answer as a reviewable evidence package, not a search result.</p>
+          <p class="project-abstract">A researcher wants to ask questions across a paper collection without reopening dozens of PDFs. The difficult part begins before retrieval: the system must acquire permitted source files, preserve page provenance, qualify imperfect extraction, build stable chunks and publish a versioned retrieval release. Paper Lens treats that data pipeline and every resulting answer as one reviewable evidence chain.</p>
         </header>
         <div class="case-layout case-layout-reverse">
           <div class="project-content case-story">
             <p>The product question was not whether an LLM could search papers. It was what had to remain true before a researcher could act on the synthesis. A cross-paper answer may depend on several sources, and every number must keep its dataset, metric, split and experimental conditions. A citation can resolve and a quotation can be exact while the conclusion is still incomplete or wrong. I defined that evidence contract first, including the cases in which the system must refuse to answer.</p>
-            <p>I built Paper Lens around that evidence obligation. The system prepares a versioned collection of <strong>997 full-text papers</strong>, allows the model to plan only a small number of source-scoped searches and keeps the selected quotations, pages and paper identities beside the answer. Application code controls the paper set, evidence budget, stopping rules and abstention path, so a missing required source cannot be replaced by confident prose.</p>
+            <p>I built the corpus pipeline as part of the evidence contract rather than treating indexing as an invisible setup script. Deterministic discovery records arXiv metadata and provenance, while downloads admit only permitted PDFs and verify their content type, PDF structure, openability and checksum before parsing. PyMuPDF and optional OCR then produce page- and block-level records with source locations. Repeated page furniture is removed, extraction warnings are retained and insufficient text fails instead of being replaced by an abstract.</p>
+            <p>Section headings and a fixed token budget shape the passages used by retrieval. Each chunk contains its title, section and text within a 350-token target, uses no fixed overlap, keeps page and block provenance and receives a content-derived identifier tied to the paper checksum and source locators. Long prose is divided at whitespace boundaries; tables prefer row boundaries and become explicitly partial when their structure cannot be qualified safely.</p>
+            <p>The pinned local encoder embeds the same title, section and text used to define a passage. PostgreSQL stores the papers, chunks, lexical-search rows, provenance and extraction reports, while a normalized exact-cosine snapshot stores the dense vectors. Publication verifies corpus, vector and encoder identity before creating an immutable release that can be activated or rolled back atomically. The evaluated release contains <strong>997 papers and 57,860 passages</strong>; extraction is complete for 114 papers and explicitly partial for 883, mostly because complex table layouts cannot be treated as fully recovered evidence.</p>
+            <p>Only after that offline pipeline succeeds does the request workflow begin. The model may plan a small number of source-scoped searches, but application code controls the paper set, evidence budget, stopping rules and abstention path. Selected quotations, pages, paper identities and extraction warnings remain beside the answer, so a missing required source cannot be replaced by confident prose.</p>
             <p>I designed the agentic part around bounded retrieval decisions, not an open-ended conversation between autonomous roles. A request pins one corpus release, uses direct retrieval or at most three planned search intents, and keeps each required paper's identity through candidate selection and evidence packing. Drafting produces structured claims with exact source witnesses; deterministic code validates those references before a separate model checks semantic support and question-level completeness. Planning, drafting, review and any eligible repair share a four-call ceiling and a 110-second request budget. The application controls those transitions, so extra model judgment cannot silently expand the paper set or replace missing evidence with a plausible answer.</p>
             <p>The application keeps each answer claim beside its citations, exact witness text, paper pages and the wider retrieved context.</p>
             <p>I evaluate retrieval and generation separately: labeled evidence recall and required-paper completeness first, then supported claims, exact quotations, answer sufficiency and correct abstention. The retained scientific-pair qualifications each reached 9 of 20 supported-complete answers against a frozen minimum of 15 of 20, while development runs and operational checks have their own records. That distinction prevents a supported answer in the walkthrough, a successful AI review or a clean service test from being presented as general scientific accuracy. The design keeps those limits inspectable alongside latency, provider usage, cleanup and release provenance.</p>
@@ -889,11 +892,11 @@
           </div>
           <figcaption><strong>The application keeps the generated answer and its source evidence in one review view. Citation integrity, semantic support and answer completeness remain separate checks.</strong></figcaption>
         </figure>
-        <figure class="workflow-demo workflow-paper" data-workflow data-interval="24000" aria-label="Animated Paper Lens research-evidence decision workflow">
+        <figure class="workflow-demo workflow-paper" data-workflow data-interval="30000" aria-label="Animated Paper Lens corpus and research-evidence workflow">
           <div class="workflow-window">
             <header class="workflow-window-bar">
               <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <div class="workflow-window-title"><strong>PAPER LENS / CLAIM EVIDENCE REVIEW</strong><span data-workflow-status></span></div>
+              <div class="workflow-window-title"><strong>PAPER LENS / CORPUS BUILD + CLAIM REVIEW</strong><span data-workflow-status></span></div>
               <div class="workflow-controls">
                 <button type="button" data-workflow-toggle>Pause</button>
                 <button type="button" data-workflow-replay>Replay</button>
@@ -901,16 +904,84 @@
             </header>
             <div class="workflow-app">
               <nav class="workflow-nav" aria-label="Paper Lens workflow steps">
-                <button type="button" data-workflow-step data-label="Receive the recorded AnglE question"><span>01</span><strong>Request</strong><small>Fix the real question and its named subject.</small></button>
-                <button type="button" data-workflow-step data-label="Pin the recorded corpus release"><span>02</span><strong>Pin</strong><small>Keep one release fixed through review.</small></button>
-                <button type="button" data-workflow-step data-label="Plan one paper-scoped search"><span>03</span><strong>Plan</strong><small>Resolve AnglE to one bounded search intent.</small></button>
-                <button type="button" data-workflow-step data-label="Retrieve the recorded AnglE evidence"><span>04</span><strong>Retrieve</strong><small>Keep its paper, page and chunk identity.</small></button>
-                <button type="button" data-workflow-step data-label="Confirm AnglE evidence coverage"><span>05</span><strong>Gate</strong><small>Continue because the required source is present.</small></button>
-                <button type="button" data-workflow-step data-label="Draft the recorded source-linked claim"><span>06</span><strong>Draft</strong><small>Attach the claim to its exact witness.</small></button>
-                <button type="button" data-workflow-step data-label="Validate the recorded citation and witness"><span>07</span><strong>Validate</strong><small>Resolve the chunk and match its quotation.</small></button>
-                <button type="button" data-workflow-step data-label="Review the recorded claim support"><span>08</span><strong>Review</strong><small>Return the supported answer with evidence visible.</small></button>
+                <button type="button" data-workflow-step data-label="Acquire permitted corpus inputs"><span>01</span><strong>Acquire</strong><small>Verify source metadata, license and PDF identity.</small></button>
+                <button type="button" data-workflow-step data-label="Extract pages with provenance"><span>02</span><strong>Extract</strong><small>Retain page blocks, OCR use and quality warnings.</small></button>
+                <button type="button" data-workflow-step data-label="Build section-aware chunks"><span>03</span><strong>Chunk</strong><small>Create bounded passages without fixed overlap.</small></button>
+                <button type="button" data-workflow-step data-label="Publish the retrieval release"><span>04</span><strong>Index</strong><small>Build lexical and dense artifacts, then verify them.</small></button>
+                <button type="button" data-workflow-step data-label="Receive the recorded AnglE question"><span>05</span><strong>Request</strong><small>Fix the real question and its named subject.</small></button>
+                <button type="button" data-workflow-step data-label="Pin the recorded corpus release"><span>06</span><strong>Pin</strong><small>Keep one release fixed through review.</small></button>
+                <button type="button" data-workflow-step data-label="Plan one paper-scoped search"><span>07</span><strong>Plan</strong><small>Resolve AnglE to one bounded search intent.</small></button>
+                <button type="button" data-workflow-step data-label="Retrieve the recorded AnglE evidence"><span>08</span><strong>Retrieve</strong><small>Keep its paper, page and chunk identity.</small></button>
+                <button type="button" data-workflow-step data-label="Confirm AnglE evidence coverage"><span>09</span><strong>Gate</strong><small>Continue because the required source is present.</small></button>
+                <button type="button" data-workflow-step data-label="Draft the recorded source-linked claim"><span>10</span><strong>Draft</strong><small>Attach the claim to its exact witness.</small></button>
+                <button type="button" data-workflow-step data-label="Validate the recorded citation and witness"><span>11</span><strong>Validate</strong><small>Resolve the chunk and match its quotation.</small></button>
+                <button type="button" data-workflow-step data-label="Review the recorded claim support"><span>12</span><strong>Review</strong><small>Return the supported answer with evidence visible.</small></button>
               </nav>
               <div class="workflow-canvas">
+                <section class="workflow-frame" data-workflow-frame aria-label="Acquire permitted corpus inputs">
+                  <div class="workflow-frame-heading">
+                    <span>Offline corpus build · acquire</span>
+                    <h4>The evidence chain starts by proving which papers entered the corpus and which PDF bytes were accepted.</h4>
+                    <p>Discovery reads arXiv OAI records through fixed category and topic rules, caches the source responses and records the metadata and OAI provenance used to select each paper. A generative model does not choose the corpus. Selection and identity controls are deterministic so a later passage can be traced back to the same recorded paper.</p>
+                    <p>Download admits only CC BY or CC0 papers in this pipeline. It checks the response type, PDF markers and whether the file can be opened, writes through a temporary <code>.part</code> file and records the PDF SHA-256 together with retrieval and version metadata. A cached PDF is reused only when its checksum still matches the database record.</p>
+                    <p>Failures remain attached to the paper instead of disappearing from the build. That matters for RAG because a missing, substituted or silently changed PDF would invalidate every later chunk, embedding and citation even if the answer model produced fluent text.</p>
+                  </div>
+                  <div class="retrieved-passages">
+                    <article><span>DISCOVERY RECORD</span><p>arXiv identity, title, source URL, category/topic decision and OAI provenance are retained.</p><b>Deterministic selection</b></article>
+                    <article><span>LICENSE + FILE CHECK</span><p>Only permitted PDFs continue after content-type, PDF-marker and openability checks.</p><b>Failure stays visible</b></article>
+                    <article><span>CONTENT IDENTITY</span><p>The stored SHA-256 binds parsing, chunk construction and release publication to the accepted bytes.</p><b>No silent replacement</b></article>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Extract pages with provenance">
+                  <div class="workflow-frame-heading">
+                    <span>Offline corpus build · extract</span>
+                    <h4>Parsing preserves page and block provenance while qualifying what the extractor could not recover safely.</h4>
+                    <p>PyMuPDF produces native page text and eligible native tables. Optional OCR is used for empty or predominantly scanned pages rather than for every document. Each retained block carries its page, block identity, bounding box and extraction kind so a later chunk can resolve to the original location instead of only to a flattened text file.</p>
+                    <p>Repeated headers and footers are removed before chunking, and references are omitted from the body path. The parser does not claim semantic understanding of figures, equations or complex layouts. It explicitly warns that native PDF content order may be unreliable in multi-column pages and that a readable table is not automatically a qualified table association.</p>
+                    <p>Insufficient text fails rather than falling back to an abstract. Partial extraction is allowed only as an explicit mode, and its warnings travel into the corpus report and later evidence packet. The evaluated release records 114 complete and 883 partial papers, mostly because complex tables could not be qualified completely.</p>
+                  </div>
+                  <div class="research-obligation-stage">
+                    <div class="obligation-question"><span>Provenance retained</span><strong>Page → block → bounding box → extracted text</strong><p>The source locator survives normalization so the application can reopen the exact paper location beside an answer.</p></div>
+                    <div class="obligation-checklist">
+                      <div><i>01</i><p><strong>Native extraction first</strong><span>Page text and eligible table structure come from the PDF content stream.</span></p></div>
+                      <div><i>02</i><p><strong>OCR only when needed</strong><span>Empty or scan-dominant pages can use the pinned local OCR path.</span></p></div>
+                      <div class="obligation-stop"><i>!</i><p><strong>Warnings remain evidence</strong><span>Layout, table, figure and equation limitations are not hidden by a successful parse.</span></p></div>
+                    </div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Build section-aware chunks">
+                  <div class="workflow-frame-heading">
+                    <span>Offline corpus build · chunk</span>
+                    <h4>Section boundaries and a measured token budget create passages that remain small enough to embed and precise enough to cite.</h4>
+                    <p>A heading updates the active section and flushes the current passage. Text then accumulates across eligible blocks until adding another unit would exceed a 350-token target that already includes the paper title and section. The final embedding input is checked against the encoder's 512-token ceiling.</p>
+                    <p>This ingestion path uses no fixed chunk overlap. Oversized prose is divided at whitespace boundaries, while tables prefer row boundaries. If one table row must be fragmented, the parse becomes partial and fails unless partial extraction was explicitly allowed. These rules avoid inventing a clean rectangular table from text whose structure the extractor could not establish.</p>
+                    <p>Every chunk keeps its paper, section, page range and block-level locators. Its 24-character ID is derived from the paper ID, PDF hash, section, serialized locators and chunk text. Changing the source file, passage text or provenance therefore changes the identifier instead of letting an old citation point to new content.</p>
+                  </div>
+                  <div class="claim-audit-stage">
+                    <div class="claim-audit-row is-mechanical"><span>01</span><div><strong>Section-aware boundary</strong><p>Headings flush the passage; repeated page furniture and references stay outside the body chunks.</p></div><b>STRUCTURE</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>02</span><div><strong>Bounded embedding text</strong><p>Title + section + passage target 350 tokens and remain within the 512-token encoder limit.</p></div><b>≤350</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>03</span><div><strong>No fixed overlap</strong><p>Continuity comes from section-aware accumulation and retained source locators, not duplicated windows.</p></div><b>0 OVERLAP</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>ID</span><div><strong>Content-derived identity</strong><p>Paper checksum, section, locators and text determine the stable citation key.</p></div><b>SHA-256</b></div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Publish the retrieval release">
+                  <div class="workflow-frame-heading">
+                    <span>Offline corpus build · index and release</span>
+                    <h4>Lexical rows, dense vectors and extraction reports are verified together before the corpus can serve a request.</h4>
+                    <p>PostgreSQL stores papers, chunks, full-text-search rows, provenance and parse reports. Dense embedding uses the pinned <code>BAAI/bge-small-en-v1.5</code> encoder over the same title, section and chunk text, then normalizes the vectors for an exact cosine snapshot. This is a measured local retrieval design, not an approximate-nearest-neighbor vector database.</p>
+                    <p>Incremental indexing reuses a vector only when the embedding text and encoder identity are unchanged. Before publication replaces the snapshot, code checks that the corpus signature did not change during the build. The release then clones the corpus into its own PostgreSQL schema, copies the dense artifact and writes a checksummed manifest binding corpus, vector and encoder identity.</p>
+                    <p>The operational order is parse, index, publish, verify and activate. Activation changes one checksummed pointer atomically under a lock; rollback activates a retained release without rewriting it. The verified release used by the recorded walkthrough contains 997 papers and 57,860 passages, while its extraction warnings remain available to every later request.</p>
+                  </div>
+                  <div class="corpus-stage">
+                    <div class="corpus-release"><span>Verified corpus release</span><strong>997 papers · 57,860 passages</strong><p>Corpus signature, PostgreSQL schema, extraction reports, dense artifact and encoder identity are bound by one release manifest.</p><div class="corpus-meter"><i></i></div><b>VERIFY BEFORE ATOMIC ACTIVATION</b></div>
+                    <div class="corpus-files">
+                      <div><span>01</span><strong>PostgreSQL chunks + lexical rows</strong><b>CONSISTENT</b></div>
+                      <div><span>02</span><strong>Normalized exact-cosine vectors</strong><b>PINNED</b></div>
+                      <div><span>03</span><strong>Provenance + extraction reports</strong><b>RETAINED</b></div>
+                      <div><span>04</span><strong>Checksummed release manifest</strong><b>VERIFIED</b></div>
+                    </div>
+                  </div>
+                </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Receive the recorded AnglE question">
                   <div class="workflow-frame-heading">
                     <span>Recorded app request</span>
@@ -933,8 +1004,8 @@
                     <span>Pin the recorded release</span>
                     <h4>The request borrowed <code>corpus-v6-qualified-20261203</code> for retrieval, drafting and review.</h4>
                     <p>The recorded receipt ties every later source ID to this release, so citation resolution cannot silently move to a different corpus snapshot.</p>
-                    <p>Corpus preparation happens before the request: acquisition, extraction, page provenance and embedding construction produce a versioned release. Pinning binds the paper identities, chunk text, extraction metadata and encoder configuration used throughout this investigation. Activation or rollback can change which release serves later requests without changing the evidence borrowed by an in-flight request or breaking its previous citations.</p>
-                    <p>Qualified here describes the corpus and release checks, not a guarantee that an answer is scientifically correct. The collection contains 997 papers, but extraction quality is not uniform; partial tables and uncertain layouts retain warnings. Those warnings must travel with the evidence because a readable paragraph can support a claim while an unqualified table on the same paper may not establish the requested experimental association.</p>
+                    <p>The offline build has already verified the corpus schema, chunk identities, extraction reports, dense artifact and encoder identity. Request-time pinning borrows that immutable release for the duration of the investigation. Activation or rollback can change which release serves later requests without changing the evidence already borrowed by this one or breaking its previous citations.</p>
+                    <p>Qualified here describes artifact consistency and release controls, not a guarantee that an answer is scientifically correct. Partial tables, uncertain layouts and other extraction warnings remain attached to their passages. A readable paragraph can support a claim while an unqualified table on the same paper may still be insufficient for an experimental comparison.</p>
                   </div>
                   <div class="corpus-stage">
                     <div class="corpus-release"><span>Recorded request snapshot</span><strong>Qualified release pinned</strong><p>Corpus signature, dense encoder identity and source locators remain fixed until the separate review finishes.</p><div class="corpus-meter"><i></i></div><b>RELEASE ID RETAINED IN THE RECEIPT</b></div>
@@ -1047,7 +1118,7 @@
             </div>
             <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
           </div>
-          <figcaption><strong>Paper Lens pins one corpus release, plans only bounded source-scoped searches, gates required-paper coverage, drafts from exact witnesses, validates citation integrity in code and runs a separate semantic review before returning an answer or explicit abstention.</strong> <span>The eight steps follow the recorded AnglE request while explaining the general contract and evaluation boundaries. Select a step to pause and read its full explanation.</span></figcaption>
+          <figcaption><strong>Paper Lens verifies permitted PDFs, extracts page-level provenance, builds section-aware chunks, publishes lexical and dense retrieval artifacts as one immutable release, then pins that release before bounded retrieval, drafting and review.</strong> <span>The twelve steps separate offline corpus construction from the recorded AnglE request so data quality, retrieval quality and answer quality remain distinct. Select a step to pause and read its full explanation.</span></figcaption>
         </figure>
         </div>
       </article>

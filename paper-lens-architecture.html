@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Paper Lens | Agentic RAG &amp; Evaluation | Ngoc Thanh Nguyen</title>
-  <meta name="description" content="How Paper Lens supports research review with bounded retrieval, exact source quotations, abstention and defensible workflow evaluation.">
+  <meta name="description" content="How Paper Lens builds a provenance-backed research corpus, creates section-aware chunks and supports bounded retrieval, exact source quotations, abstention and defensible evaluation.">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/paper-lens-architecture.html">
-  <link rel="stylesheet" href="styles.css?v=20261205-10">
+  <link rel="stylesheet" href="styles.css?v=20261206-6">
   <link rel="stylesheet" href="project-notes.css?v=20261204-5">
 </head>
 <body>
@@ -24,11 +24,12 @@
         <p class="eyebrow">EVIDENCE-GROUNDED RESEARCH SYSTEM</p>
         <h1>Paper Lens</h1>
         <p class="case-study-lead">The researcher's risk is not receiving no answer. It is receiving a persuasive answer that cites real papers but does not support the requested claim completely or under comparable conditions.</p>
-        <p>I built Paper Lens to keep the answer, exact quotations, page locations, selected papers and remaining evidence gaps in one review path. The system can accelerate evidence gathering; the researcher decides whether the claim is supported enough to use.</p>
+        <p>I built Paper Lens to keep the raw-paper pipeline, retrieved passages, answer, exact quotations, page locations, selected papers and remaining evidence gaps in one review path. The system can accelerate evidence gathering; the researcher decides whether the claim is supported enough to use.</p>
       </header>
 
       <nav class="case-study-nav" aria-label="Architecture sections">
         <a href="#business-decision">Business workflow</a>
+        <a href="#corpus-pipeline">Corpus pipeline</a>
         <a href="#workflow">Agent workflow</a>
         <a href="#retrieval">Retrieval</a>
         <a href="#operations">Operations</a>
@@ -44,7 +45,7 @@
       <div class="case-study-at-glance">
         <article><span>Research decision</span><p>Decide whether every material claim has complete, compatible and inspectable evidence, or whether the answer should be withheld.</p></article>
         <article><span>System I owned</span><p>Corpus and release pipeline, retrieval alternatives, bounded agentic RAG, semantic review, browser app and service controls.</p></article>
-        <article><span>Current release evidence</span><p>The PostgreSQL release passed automated, browser, container and recovery qualification against the shipped system.</p></article>
+        <article><span>Current release evidence</span><p>The verified release contains 997 papers and 57,860 provenance-backed passages; extraction remains explicitly partial where layouts could not be qualified.</p></article>
         <article><span>Production boundary</span><p>The release gate rejected the artifact because its annotations and adjudication were AI-only. A good rehearsal is not human qualification.</p></article>
       </div>
 
@@ -55,8 +56,51 @@
         <p>Paper Lens therefore treats the question as an evidence contract. It keeps each claim beside its exact quotation, page and source paper; it preserves missing selected sources and extraction warnings; and it provides an explicit abstention path when the available evidence cannot support a complete answer. The output is designed to be challenged, not merely consumed.</p>
       </section>
 
+      <section id="corpus-pipeline" aria-labelledby="corpus-pipeline-title">
+        <p class="section-kicker">02 / CORPUS &amp; DATA PIPELINE</p>
+        <h2 id="corpus-pipeline-title">Make source identity, extraction quality and chunk boundaries part of the RAG design.</h2>
+        <p>The retrieval system does not begin with a folder of anonymous text files. Discovery records arXiv OAI metadata and provenance through fixed category and topic rules. Download admits only CC BY or CC0 PDFs, checks the response type, PDF structure and openability, writes through a temporary file and stores the accepted PDF checksum. A changed source file therefore changes the identity used by parsing, chunking and release publication.</p>
+        <p>PyMuPDF extracts page-native text and eligible tables, with optional OCR for empty or predominantly scanned pages. Page, block, bounding-box and extraction-kind metadata remain attached to the text. Repeated headers and footers are removed, references stay outside the body chunks and insufficient text fails instead of falling back to an abstract. Multi-column order, complex tables, figures and equations remain explicit extraction limitations rather than hidden assumptions.</p>
+        <p>Section headings flush the current passage. Title, section and text target 350 tokens and remain within the 512-token embedding limit; this path uses no fixed overlap. Long prose splits at whitespace boundaries, while tables prefer row boundaries and become partial when their structure cannot be retained safely. Each chunk ID is derived from the paper ID, PDF hash, section, source locators and chunk text, so an old citation cannot silently resolve to changed content.</p>
+
+        <figure class="architecture-diagram" aria-labelledby="corpus-caption">
+          <div class="diagram-label">Offline preparation / no generative model in the corpus build</div>
+          <div class="flow-row">
+            <div class="diagram-node code-node">
+              <span class="node-kind">ACQUIRE + VERIFY</span>
+              <h3>Record permitted source files</h3>
+              <p>Retain paper metadata, OAI provenance, license, source URL and the checksum of the accepted PDF bytes.</p>
+            </div>
+            <div class="flow-connector" aria-hidden="true"></div>
+            <div class="diagram-node">
+              <span class="node-kind">EXTRACT + QUALIFY</span>
+              <h3>Preserve pages and warnings</h3>
+              <p>Store native text, optional OCR output, table status, page blocks, bounding boxes and partial-extraction reasons.</p>
+            </div>
+            <div class="flow-connector" aria-hidden="true"></div>
+            <div class="diagram-node coordinator-node">
+              <span class="node-kind">CHUNK + IDENTIFY</span>
+              <h3>Create bounded source passages</h3>
+              <p>Use section-aware 350-token passages, no fixed overlap and content-derived IDs tied to their source locators.</p>
+            </div>
+          </div>
+          <div class="flow-connector" aria-hidden="true"></div>
+          <div class="diagram-node review-node">
+            <span class="node-kind">INDEX + RELEASE</span>
+            <h3>Verify lexical rows, exact-cosine vectors and extraction reports together</h3>
+            <p>PostgreSQL stores papers, chunks, provenance and full-text-search rows. The pinned BGE-small encoder builds normalized dense vectors. Publication binds the corpus schema, vector artifact, extraction reports and encoder identity in a checksummed release before atomic activation.</p>
+          </div>
+          <figcaption id="corpus-caption">Diagram 1. Corpus preparation is a versioned evidence pipeline, not an unobserved preprocessing step. The verified release contains 997 papers and 57,860 passages; 114 parses are complete and 883 remain explicitly partial, mostly because complex table layouts could not be qualified completely.</figcaption>
+        </figure>
+
+        <div class="design-pair">
+          <div><h3>Deterministic where identity matters</h3><p>Selection rules, checksums, parse cache keys, passage boundaries, source locators, corpus signatures and release transitions are controlled in code.</p></div>
+          <div><h3>Qualified rather than assumed complete</h3><p>OCR, table structure and page order can still be imperfect. Their warnings remain attached to the evidence and do not become a claim of semantic correctness.</p></div>
+        </div>
+      </section>
+
       <section id="workflow" aria-labelledby="workflow-title">
-        <p class="section-kicker">02 / BOUNDED AGENTIC WORKFLOW</p>
+        <p class="section-kicker">03 / BOUNDED AGENTIC WORKFLOW</p>
         <h2 id="workflow-title">Let the model plan searches, but make code preserve the evidence contract.</h2>
         <p>Simple questions go directly to retrieval. Harder questions may create at most three source-scoped search intents within a four-call request budget. Code owns the selected paper set, source identity, evidence budget, stopping rules and the decision to abstain when required coverage is missing.</p>
 
@@ -87,7 +131,7 @@
             <h3>Check semantic support before returning the answer</h3>
             <p>The reviewer rejects adjacent facts, incomplete lists and claims that change the requested relation or semantic type.</p>
           </div>
-          <figcaption id="workflow-caption">Diagram 1. The model can plan scoped searches and review an answer; deterministic code controls the workflow scope.</figcaption>
+          <figcaption id="workflow-caption">Diagram 2. The model can plan scoped searches and review an answer; deterministic code controls the workflow scope.</figcaption>
         </figure>
 
         <div class="design-pair">
@@ -97,7 +141,7 @@
       </section>
 
       <section id="retrieval" aria-labelledby="retrieval-title">
-        <p class="section-kicker">03 / PRAGMATIC RETRIEVAL</p>
+        <p class="section-kicker">04 / PRAGMATIC RETRIEVAL</p>
         <h2 id="retrieval-title">Measure each retrieval stage before keeping it.</h2>
         <p>I implemented PostgreSQL lexical, dense, hybrid and reranked search as explicit alternatives. Each stage is judged by whether it finds the expected evidence and covers every paper required by the question.</p>
         <p>Lexical search uses a PostgreSQL <code>tsvector</code> index and ranked full-text queries; semantic search uses pinned local embeddings and exact cosine similarity. The verified release contains 57,860 passages across 997 full-text papers. A distributed vector database would add operational complexity without solving a measured bottleneck.</p>
@@ -105,7 +149,7 @@
       </section>
 
       <section id="operations" aria-labelledby="operations-title">
-        <p class="section-kicker">04 / SERVICE &amp; RELEASE OPERATIONS</p>
+        <p class="section-kicker">05 / SERVICE &amp; RELEASE OPERATIONS</p>
         <h2 id="operations-title">Treat the corpus and the provider as production dependencies.</h2>
         <p>Immutable releases bind the paper corpus, extraction reports and encoder identity. A request pins one release, activation is atomic and previous citations remain resolvable after rollback. Extraction warnings travel with the evidence instead of disappearing behind a successful answer.</p>
         <p>The local demo uses loopback access and the owner's authenticated inference client. A separate service mode adds HTTPS enforcement, authentication, CSRF protection, bounded admission, persistent quotas and sanitized metrics. Provider failures and spent inference calls remain visible.</p>
@@ -118,14 +162,14 @@
       </section>
 
       <section id="agent-evaluation" aria-labelledby="agent-evaluation-title">
-        <p class="section-kicker">05 / AGENT EVALUATION</p>
+        <p class="section-kicker">06 / AGENT EVALUATION</p>
         <h2 id="agent-evaluation-title">Test the shipped system, then refuse to promote rehearsal evidence into a production claim.</h2>
         <p>Evaluation runs the shipped workflow against the exact verified release, checks answerability and evidence coverage, and records execution failures instead of excluding them from the result.</p>
         <p>AI-only rehearsal remains development evidence, not expert validation. Production qualification requires a sealed answerable and unanswerable cohort, independent human annotations and separate adjudication.</p>
       </section>
 
       <section id="business-evaluation" aria-labelledby="business-evaluation-title">
-        <p class="section-kicker">06 / BUSINESS EVALUATION</p>
+        <p class="section-kicker">07 / BUSINESS EVALUATION</p>
         <h2 id="business-evaluation-title">Operational readiness and release authority are separate decisions.</h2>
         <p>The PostgreSQL candidate passed 610 automated tests and the full Windows, Ubuntu, browser and container pipeline. Load qualification produced the intended quota and overload rejections with exact accounting, no telemetry loss and complete cleanup. A separate PostgreSQL recovery drill reproduced the quota, durable-counter and request ledgers exactly.</p>
         <p>Those results show that the service can fail predictably and recover its operational state. They do not establish expert answer quality, real-provider capacity or ownership of the deployment environment. The production gate therefore rejects the AI-only rehearsal before considering its scores. Release remains blocked until the human cohort and service-owned provider evidence exist.</p>

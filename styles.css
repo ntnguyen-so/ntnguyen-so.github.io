@@ -1506,9 +1506,13 @@ figcaption span { color: var(--muted); }
 }
 @media (min-width: 901px) {
   .workflow-subsea .workflow-app,
-  .workflow-subsea .workflow-canvas,
+  .workflow-subsea .workflow-canvas { min-height: 760px; }
   .workflow-paper .workflow-app,
-  .workflow-paper .workflow-canvas { min-height: 760px; }
+  .workflow-paper .workflow-canvas { min-height: 940px; }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  .workflow-paper .workflow-app,
+  .workflow-paper .workflow-canvas { min-height: 940px; }
 }
 
 .sensor-workspace,
@@ -2735,7 +2739,7 @@ figcaption span { color: var(--muted); }
   .workbench-consequence { grid-column: 1; }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 760px) {
   .project-case .case-layout,
   #subsea-lens .case-layout { gap: 2.2rem; }
   .workflow-window { border-radius: 11px; }
