@@ -147,6 +147,7 @@ figcaption span { color: var(--muted); }
 .stack-panel dl > div + div { border-top: 1px solid var(--line); }
 .stack-panel dt { font-size: .75rem; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: .05em; }
 .stack-panel dd { margin: .35rem 0 0; font-size: .9rem; color: var(--muted); }
+.credential-list { display: grid; gap: .3rem; margin: 0; padding-left: 1.1rem; }
 .contact-section { background: #132b2b; color: var(--paper); padding-block: 3.5rem; }
 .contact-inner { display: flex; gap: 2rem; justify-content: space-between; align-items: center; }
 .contact-inner .eyebrow { color: var(--accent); }
