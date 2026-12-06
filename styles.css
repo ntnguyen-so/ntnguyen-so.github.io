@@ -156,7 +156,7 @@ figcaption span { color: var(--muted); }
 .contact-inner p:not(.eyebrow) { color: #c2d2c9; font-size: .95rem; margin-top: 1rem; }
 .contact-inner .button { flex-shrink: 0; }
 .contact-actions { display: flex; flex-direction: column; gap: .7rem; flex-shrink: 0; }
-.contact-email { display: inline-block; margin-top: 1.2rem; color: var(--accent); font-size: 1.05rem; }
+.contact-email { color: var(--accent); font-size: 1.05rem; }
 .site-footer { display: flex; justify-content: space-between; gap: 1rem; padding-block: 1.6rem; font-size: .75rem; color: var(--muted); }
 .site-footer p span { margin-inline: .5rem; }
 
