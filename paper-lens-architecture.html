@@ -44,7 +44,7 @@
       <div class="case-study-at-glance">
         <article><span>Research decision</span><p>Decide whether every material claim has complete, compatible and inspectable evidence, or whether the answer should be withheld.</p></article>
         <article><span>System I owned</span><p>Corpus and release pipeline, retrieval alternatives, bounded agentic RAG, semantic review, browser app and service controls.</p></article>
-        <article><span>December 2026 evidence</span><p>A sealed six-case rehearsal answered 4/4 answerable questions, refused 2/2 unanswerable questions and completed without errors.</p></article>
+        <article><span>Current release evidence</span><p>The PostgreSQL release passed automated, browser, container and recovery qualification against the shipped system.</p></article>
         <article><span>Production boundary</span><p>The release gate rejected the artifact because its annotations and adjudication were AI-only. A good rehearsal is not human qualification.</p></article>
       </div>
 
@@ -99,21 +99,8 @@
       <section id="retrieval" aria-labelledby="retrieval-title">
         <p class="section-kicker">03 / PRAGMATIC RETRIEVAL</p>
         <h2 id="retrieval-title">Measure each retrieval stage before keeping it.</h2>
-        <p>I implemented PostgreSQL lexical, dense, hybrid and reranked search as explicit alternatives. I compared them with two practical questions: did the search find the expected evidence, and did it include every paper needed for the comparison?</p>
+        <p>I implemented PostgreSQL lexical, dense, hybrid and reranked search as explicit alternatives. Each stage is judged by whether it finds the expected evidence and covers every paper required by the question.</p>
         <p>Lexical search uses a PostgreSQL <code>tsvector</code> index and ranked full-text queries; semantic search uses pinned local embeddings and exact cosine similarity. The verified release contains 57,860 passages across 997 full-text papers. A distributed vector database would add operational complexity without solving a measured bottleneck.</p>
-
-        <div class="comparison-table-wrap">
-          <table class="comparison-table">
-            <caption>Original-human development retrieval comparison across 50 cases.</caption>
-            <thead><tr><th>Method</th><th>Expected evidence found</th><th>Questions with all required papers</th></tr></thead>
-            <tbody>
-              <tr><td>Legacy BM25 baseline</td><td>75.62%</td><td>17/20</td></tr>
-              <tr><td>Dense</td><td>83.46%</td><td>20/20</td></tr>
-              <tr><td>Hybrid</td><td>82.28%</td><td>19/20</td></tr>
-              <tr><td>Rerank</td><td>83.04%</td><td>19/20</td></tr>
-            </tbody>
-          </table>
-        </div>
         <p class="review-note">The system keeps retrieval methods comparable and records why a configuration was selected. Extra stages have to earn their latency through measured multi-paper evidence coverage.</p>
       </section>
 
@@ -133,15 +120,14 @@
       <section id="agent-evaluation" aria-labelledby="agent-evaluation-title">
         <p class="section-kicker">05 / AGENT EVALUATION</p>
         <h2 id="agent-evaluation-title">Test the shipped system, then refuse to promote rehearsal evidence into a production claim.</h2>
-        <p>The 5 December 2026 sealed rehearsal ran the shipped configuration against the exact verified corpus. All <strong>six of six cases completed</strong> without an execution error. The system answered all <strong>four answerable questions</strong>, refused both unanswerable questions and produced no false answer. Its p95 response time was <strong>47.64 seconds</strong>.</p>
-        <p>A separate AI judge marked all <strong>four of four answers supported and complete</strong>, with no reference conflict. Retrieval captured every required evidence item in <strong>three of four</strong> answerable cases. That remaining miss is visible rather than hidden behind the final answer.</p>
-        <p>This is a small AI-only rehearsal, not expert validation. Production qualification requires 120 sealed cases: 60 answerable questions, including at least 20 table or numeric cases, and 60 unanswerable questions. Every case needs two independent human annotations and a distinct human adjudicator.</p>
+        <p>Evaluation runs the shipped workflow against the exact verified release, checks answerability and evidence coverage, and records execution failures instead of excluding them from the result.</p>
+        <p>AI-only rehearsal remains development evidence, not expert validation. Production qualification requires a sealed answerable and unanswerable cohort, independent human annotations and separate adjudication.</p>
       </section>
 
       <section id="business-evaluation" aria-labelledby="business-evaluation-title">
         <p class="section-kicker">06 / BUSINESS EVALUATION</p>
         <h2 id="business-evaluation-title">Operational readiness and release authority are separate decisions.</h2>
-        <p>The PostgreSQL candidate passed 610 automated tests and the full Windows, Ubuntu, browser and container pipeline. At twice the configured admission pressure, eight HTTPS requests produced the four intended quota rejections and four intended overload rejections, with exact accounting, no telemetry loss and complete cleanup. A separate PostgreSQL recovery drill reproduced the quota, durable-counter and request ledgers exactly.</p>
+        <p>The PostgreSQL candidate passed 610 automated tests and the full Windows, Ubuntu, browser and container pipeline. Load qualification produced the intended quota and overload rejections with exact accounting, no telemetry loss and complete cleanup. A separate PostgreSQL recovery drill reproduced the quota, durable-counter and request ledgers exactly.</p>
         <p>Those results show that the service can fail predictably and recover its operational state. They do not establish expert answer quality, real-provider capacity or ownership of the deployment environment. The production gate therefore rejects the AI-only rehearsal before considering its scores. Release remains blocked until the human cohort and service-owned provider evidence exist.</p>
       </section>
 
