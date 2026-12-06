@@ -166,21 +166,21 @@
               </header>
               <div class="workflow-app">
                 <nav class="workflow-nav" aria-label="AdapAD workflow steps">
-                  <button type="button" data-workflow-step data-label="Observe normal behavior"><span>01</span><strong>Observe</strong><small>Collect a stable training window.</small></button>
-                  <button type="button" data-workflow-step data-label="Learn the normal range"><span>02</span><strong>Learn</strong><small>Estimate the range around normal data.</small></button>
-                  <button type="button" data-workflow-step data-label="Predict and measure the departure"><span>03</span><strong>Predict</strong><small>Compare a new reading with its expected normal value.</small></button>
-                  <button type="button" data-workflow-step data-label="Follow legitimate drift"><span>04</span><strong>Adapt</strong><small>Move with gradual environmental change.</small></button>
-                  <button type="button" data-workflow-step data-label="Keep operational safeguards"><span>05</span><strong>Guard</strong><small>Retain warm-up and safety limits.</small></button>
-                  <button type="button" data-workflow-step data-label="Expose a true departure"><span>06</span><strong>Decide</strong><small>Flag what no longer fits the new normal.</small></button>
+                  <button type="button" data-workflow-step data-label="Choose the healthy starting data"><span>01</span><strong>Choose</strong><small>Begin with a representative normal history.</small></button>
+                  <button type="button" data-workflow-step data-label="Learn the value and error patterns"><span>02</span><strong>Learn</strong><small>Predict the next value and the error it may produce.</small></button>
+                  <button type="button" data-workflow-step data-label="Compare one reading with its prediction"><span>03</span><strong>Compare</strong><small>Follow one illustrative reading through the decision.</small></button>
+                  <button type="button" data-workflow-step data-label="Update when conditions drift"><span>04</span><strong>Adapt</strong><small>Follow gradual change under configured conditions.</small></button>
+                  <button type="button" data-workflow-step data-label="Apply the safety boundaries"><span>05</span><strong>Guard</strong><small>Keep a threshold floor and physical range checks.</small></button>
+                  <button type="button" data-workflow-step data-label="Return the flag and its evidence"><span>06</span><strong>Decide</strong><small>Show why the reading was flagged.</small></button>
                 </nav>
                 <div class="workflow-canvas">
-                  <section class="workflow-frame" data-workflow-frame aria-label="Observe normal behavior">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Choose the healthy starting data">
                     <div class="workflow-frame-heading">
-                      <span>Observe normal behavior</span>
-                      <h4>The detector first learns what healthy data looks like.</h4>
-                      <p>A stable training window gives the system a reference before it is allowed to adapt.</p>
-                      <p>AdapAD is semi-supervised and univariate: the published method starts from representative normal observations for one parameter, such as seawater temperature, tide pressure or wave height. That initial history supplies examples of ordinary variation; it is not an automatic guarantee that any data collected during start-up is healthy. Training selection and the instrument's operating range therefore matter before online monitoring begins.</p>
-                      <p>Each measurement is normalized using the configured sensor limits: x<sub>norm</sub> = (x - x<sub>min</sub>) / (x<sub>max</sub> - x<sub>min</sub>). The implementation constructs short lookback windows with next-value targets. Warm-up must provide enough representative observations for those windows before the models can be fitted. The one-day plot below is schematic, not a claim that every deployment requires exactly 24 hours of training.</p>
+                      <span>Choose the healthy starting data</span>
+                      <h4>The detector needs a representative normal history before it can monitor safely.</h4>
+                      <p>AdapAD follows one sensor stream at a time, such as seawater temperature, tide pressure or wave height. The starting observations show the ordinary variation the models should learn; collecting data during start-up does not automatically make those readings healthy.</p>
+                      <p>Each reading is placed on a common scale using <code>x<sub>norm</sub> = (x - x<sub>min</sub>) / (x<sub>max</sub> - x<sub>min</sub>)</code>, where the configured sensor limits define the range. Short histories are then paired with the next observed value so the model can learn what normally follows each recent pattern.</p>
+                      <p>Monitoring begins only after enough representative histories are available. The one-day plot below illustrates a warm-up period; it does not mean that every deployment uses exactly 24 hours or that any selected training window is automatically trustworthy.</p>
                     </div>
                     <div class="sensor-workspace">
                       <div class="sensor-chart">
@@ -192,16 +192,16 @@
                           <text class="chart-axis" x="70" y="318">00:00</text><text class="chart-axis" x="680" y="318">24:00</text>
                         </svg>
                       </div>
-                      <aside class="workflow-reading" aria-label="AdapAD training status"><span>Input accepted</span><strong>1 healthy sensor stream</strong><p>The model waits for enough representative data before learning a boundary.</p><b>Warm-up in progress</b></aside>
+                      <aside class="workflow-reading" aria-label="AdapAD training status"><span>Input accepted</span><strong>1 candidate normal sensor stream</strong><p>The model waits for enough representative data before learning expected behavior.</p><b>Warm-up in progress</b></aside>
                     </div>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Learn the normal range">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Learn the value and error patterns">
                     <div class="workflow-frame-heading">
-                      <span>Learn the normal range</span>
-                      <h4>Normal behavior becomes a range, not one fixed line.</h4>
-                      <p>The range captures ordinary variation around the learned sensor pattern.</p>
-                      <p>The first LSTM predicts the next normalized sensor value from its recent history. For each training target, the squared prediction error is e<sub>t</sub> = (x<sub>t</sub> - x&#770;<sub>t</sub>)<sup>2</sup>. A second LSTM learns sequences of these errors, trained with mean-squared error to predict the error threshold for the current history. This lets the tolerance respond to recent prediction-error behavior instead of relying on one global threshold.</p>
-                      <p>Both learning components use mean-squared-error training in the public implementation. The shaded band is a schematic view of expected behavior; the actual decision compares squared prediction error with an adaptive error threshold. It is not a calibrated confidence interval or a probability that an instrument is healthy. The following step makes that distinction concrete with one illustrative observation.</p>
+                      <span>Learn the value and error patterns</span>
+                      <h4>One model predicts the next reading; the second learns how much prediction error is ordinary.</h4>
+                      <p>The first LSTM reads the recent normalized history and predicts the next value. Its error at time t is <code>e<sub>t</sub> = (x<sub>t</sub> - x&#770;<sub>t</sub>)<sup>2</sup></code>, so a larger difference between the observation and prediction produces a larger anomaly score.</p>
+                      <p>A second LSTM learns the recent sequence of those errors and proposes the threshold for the current pattern. Both models are trained with mean-squared error, <code>MSE = (1/N) &sum;<sub>i</sub>(y<sub>i</sub> - y&#770;<sub>i</sub>)<sup>2</sup></code>. The threshold can therefore change with the stream instead of remaining one fixed value forever.</p>
+                      <p>The shaded band below is only a visual explanation of expected behavior. It is not a confidence interval or a probability that the sensor is healthy. The actual decision compares the squared prediction error with the threshold learned from recent error history.</p>
                     </div>
                     <div class="sensor-workspace">
                       <div class="sensor-chart">
@@ -215,13 +215,13 @@
                       <aside class="workflow-reading success" aria-label="AdapAD learned boundary status"><span>Boundary learned</span><strong>Normal variation retained</strong><p>Small changes stay inside the range instead of becoming unnecessary alarms.</p><b>Ready to monitor</b></aside>
                     </div>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Predict and measure the departure">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Compare one reading with its prediction">
                     <div class="workflow-frame-heading">
-                      <span>Predict and measure the departure</span>
-                      <h4>A new reading is compared with the value predicted from its recent history.</h4>
-                      <p>For observation t*, the value predictor reads the preceding lookback window and estimates the next normal value. The measurement remains the observed input; a prediction does not replace it merely because it is unexpected. Their difference becomes a squared error in normalized units, which can be compared with the learned error threshold.</p>
-                      <p>Use one schematic example throughout the remaining steps: the observed normalized value is 0.45 and the prediction is 0.80. The squared error is therefore (0.45 - 0.80)^2 = 0.1225. These numbers are illustrative, not values measured in the benchmark. They explain what the detector compares and why a large departure from the current prediction can remain visible even after healthy drift has been followed.</p>
-                      <p>This step produces an error, not yet the complete operational decision. The adaptive threshold, its minimum floor and the physical range checks still have to be considered. Keeping those pieces separate prevents the drawing of a normal band from being mistaken for the entire detection algorithm.</p>
+                      <span>Compare one reading with its prediction</span>
+                      <h4>Follow the same illustrative reading t* through the remaining decision.</h4>
+                      <p>The predictor uses the observations immediately before t* and estimates the next normalized value as 0.80. The sensor actually reports 0.45. AdapAD keeps that observation unchanged and calculates <code>e<sub>t*</sub> = (0.45 - 0.80)<sup>2</sup> = 0.1225</code>.</p>
+                      <p>These values are schematic, not measurements from the benchmark. They make the comparison visible: t* is far from what the recent history led the model to expect, even though the detector may have followed earlier gradual drift.</p>
+                      <p>An error of 0.1225 is not yet the final flag. The next steps still have to determine the effective error threshold and apply the separate physical range check.</p>
                     </div>
                     <div class="integrity-workbench">
                       <article><span>New observation t*</span><strong>0.45</strong><p>The measured value in normalized units, retained as the observation rather than silently replaced.</p><b>Illustrative input</b></article>
@@ -230,13 +230,13 @@
                       <div class="workbench-consequence"><span>Carry forward the same t*</span><strong>Compare error 0.1225 with the effective threshold, while retaining the separate physical-range check.</strong></div>
                     </div>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Follow legitimate drift">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Update when conditions drift">
                     <div class="workflow-frame-heading">
-                      <span>Follow legitimate drift</span>
-                      <h4>The range moves when healthy operating conditions move.</h4>
-                      <p>A fixed threshold would label the gradual seasonal shift as a sequence of faults.</p>
-                      <p>For each new observation, the detector first predicts its value and computes the squared error, then compares that error with the current threshold. The published implementation performs configured online learning updates on in-range observations, including some it flags as anomalous; an out-of-range observation does not meet that update condition. These history-dependent updates let the predictor follow changing patterns and the error model track recent prediction behavior, but they do not guarantee that suspect data can never affect learning.</p>
-                      <p>The four red markers below illustrate how a fixed value threshold can flag a healthy drifting signal; they are not a measured four-alarm reduction. Adaptation settings, physical range checks and validation against labeled events remain important safeguards.</p>
+                      <span>Update when conditions drift</span>
+                      <h4>Online learning can follow gradual environmental change without moving the physical limits.</h4>
+                      <p>For each new reading, AdapAD predicts the value, calculates the error and makes the current decision before applying its configured online update. This order keeps the latest observation visible instead of first learning it and then declaring it normal.</p>
+                      <p>The published implementation updates on readings that remain inside the configured physical range, including some in-range readings that it has flagged. A reading outside that range does not satisfy the update condition. Adaptation can therefore follow a changing operating pattern, but it does not guarantee that suspect in-range data can never influence later predictions.</p>
+                      <p>The four red points below show how a fixed value threshold can react to healthy drift. They are a schematic comparison, not a measured reduction of four alarms. Safe use still requires suitable update settings and validation against labeled events.</p>
                     </div>
                     <div class="sensor-workspace">
                       <div class="sensor-chart">
@@ -252,26 +252,26 @@
                       <aside class="workflow-reading warning" aria-label="AdapAD drift decision"><span>Illustrative comparison</span><strong>Four fixed-threshold alarms</strong><p>The adaptive model follows the gradual environmental shift instead of treating these four schematic points as faults.</p><b>Drift remains within tolerance</b></aside>
                     </div>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Keep operational safeguards">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Apply the safety boundaries">
                     <div class="workflow-frame-heading">
-                      <span>Keep operational safeguards</span>
-                      <h4>The learned threshold keeps a floor, while physical limits remain separate.</h4>
-                      <p>Warm-up, minimum evidence and operating limits remain outside the learned model.</p>
-                      <p>The effective threshold is T<sub>eff,t</sub> = max(T<sub>model,t</sub>, T<sub>min</sub>). For our illustrative t*, a model proposal of 0.01 and a configured minimum of 0.02 give T<sub>eff,t</sub> = 0.02. Independently, a reading below the configured minimum or above the maximum physical range is flagged by the range check.</p>
-                      <p>Update epochs and learning rates are explicit configuration, with early stopping in the online update loops. They constrain how learning is performed, but they are not a formal guarantee that every fault will be detected. The implementation also uses recent range history when recovering from sustained out-of-range data. This clean in-range example does not exercise that recovery branch; it shows why a learned threshold, a minimum tolerance and physical validity must not be collapsed into one unexplained boundary.</p>
+                      <span>Apply the safety boundaries</span>
+                      <h4>The learned threshold cannot shrink below its configured floor.</h4>
+                      <p>The effective threshold is <code>T<sub>eff,t</sub> = max(T<sub>model,t</sub>, T<sub>min</sub>)</code>. For t*, the error model proposes 0.01 and the configured floor is 0.02, so the comparison uses <code>T<sub>eff,t*</sub> = 0.02</code>.</p>
+                      <p>The physical operating range remains a separate rule. A reading below the sensor minimum or above its maximum is flagged directly, regardless of the error threshold. This prevents adaptation from redefining an impossible physical value as normal.</p>
+                      <p>Learning rates, update epochs and early stopping limit how each online update is performed, but they cannot guarantee that every fault will be detected. The threshold floor, physical range and update settings therefore remain visible as separate safeguards.</p>
                     </div>
                     <div class="guard-workspace">
                       <div class="guard-track"><span class="guard-limit guard-limit-high">Maximum operating range</span><div class="guard-normal"><strong>Learned normal behavior</strong><small>Allowed to adapt inside the operational envelope</small></div><span class="guard-limit guard-limit-low">Minimum operating range</span></div>
                       <div class="guard-checks"><div><i>✓</i><span><strong>Warm-up complete</strong><small>Enough normal history is available.</small></span></div><div><i>✓</i><span><strong>Range check active</strong><small>Physical limits remain authoritative.</small></span></div><div><i>✓</i><span><strong>Update settings are bounded</strong><small>Epochs, learning rates and early stopping constrain each online update.</small></span></div></div>
                     </div>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Expose a true departure">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Return the flag and its evidence">
                     <div class="workflow-frame-heading">
-                      <span>Expose a true departure</span>
-                      <h4>A reading outside the adapted range remains visible as an anomaly.</h4>
-                      <p>The system follows legitimate drift without hiding a sudden change that no longer fits.</p>
-                      <p>The final flag is raised when either the squared error exceeds its effective threshold, e<sub>t</sub> &gt; T<sub>eff,t</sub>, or the observed value falls outside the configured physical range. For the illustrative in-range t*, 0.1225 &gt; 0.02, so the error test flags it. The public implementation logs the observation, prediction, error, threshold and flag for inspection; an alert is not proof of a particular physical cause.</p>
-                      <p>The decision is evaluated against labeled observations: precision asks how many flagged points are genuinely anomalous, recall asks how many labeled anomalies were found, and F1 balances those two. Score-based ROC-AUC and precision-recall AUC provide a separate view across thresholds. The visible departure below explains one case; the research comparison and industry evaluations establish a different, broader evidence record and do not guarantee performance on a new instrument.</p>
+                      <span>Return the flag and its evidence</span>
+                      <h4>The illustrative reading is flagged because 0.1225 is greater than 0.02.</h4>
+                      <p>AdapAD raises a flag when either <code>e<sub>t</sub> &gt; T<sub>eff,t</sub></code> or the observation falls outside the configured physical range. The example t* remains inside the physical range, but its squared error exceeds the effective threshold, so the error branch raises the flag.</p>
+                      <p>The output retains the observation, prediction, error, threshold and final decision. This lets an engineer inspect why the point was flagged; it does not prove which physical event caused the departure.</p>
+                      <p>Evaluation compares flags with expert labels using <code>precision = TP/(TP+FP)</code>, <code>recall = TP/(TP+FN)</code> and <code>F1 = 2PR/(P+R)</code>. ROC-AUC and precision-recall AUC evaluate the score across thresholds. Those study results do not guarantee the same performance on a new instrument.</p>
                     </div>
                     <div class="sensor-workspace">
                       <div class="sensor-chart">
@@ -284,7 +284,7 @@
                           <path class="alert-stem" d="M720 174V128"/>
                           <text x="32" y="59">1.0</text><text x="32" y="299">0.0</text>
                           <text x="510" y="84">PREDICTED = 0.80</text><text x="496" y="216">OBSERVED t* = 0.45</text>
-                          <text class="alert-text" x="568" y="111">TRUE DEPARTURE</text>
+                          <text class="alert-text" x="568" y="111">FLAGGED DEPARTURE</text>
                         </svg>
                       </div>
                       <aside class="workflow-reading alert" aria-label="AdapAD anomaly decision"><span>Anomaly detected</span><strong>The squared error exceeds its threshold.</strong><p>Either this error test or an independent physical-range violation can raise a flag.</p><b>Review required</b></aside>
@@ -294,7 +294,7 @@
               </div>
               <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
             </div>
-            <figcaption><strong>AdapAD normalizes sensor readings, learns a value predictor and an error-threshold model, and applies a minimum threshold floor. It flags when prediction error exceeds that threshold or a physical range check fails; configured online updates are limited to in-range observations.</strong> <span>Predict, Guard and Decide follow the same illustrative t*. Select a step to pause and read its full explanation.</span></figcaption>
+            <figcaption><strong>AdapAD follows one sensor reading from its recent history to a reviewable anomaly flag.</strong> <span>The same t* shows the prediction error, adaptive threshold, safety floor and final decision. Select a step to pause and read its full explanation.</span></figcaption>
           </figure>
         </div>
       </article>
@@ -332,23 +332,23 @@
               </header>
               <div class="workflow-app">
                 <nav class="workflow-nav" aria-label="MuMSAD workflow steps">
-                  <button type="button" data-workflow-step data-label="Read one day of marine data"><span>01</span><strong>Read</strong><small>Take temperature, conductivity and salinity together.</small></button>
-                  <button type="button" data-workflow-step data-label="Split the day into windows"><span>02</span><strong>Split</strong><small>Create shorter windows that can be compared reliably.</small></button>
-                  <button type="button" data-workflow-step data-label="Predict a detector for each window"><span>03</span><strong>Predict</strong><small>Assign one candidate detector to every window.</small></button>
-                  <button type="button" data-workflow-step data-label="Vote for one detector"><span>04</span><strong>Vote</strong><small>Choose one detector for the complete day.</small></button>
-                  <button type="button" data-workflow-step data-label="Run the selected detector"><span>05</span><strong>Run</strong><small>Pass the original complete day to the chosen detector.</small></button>
-                  <button type="button" data-workflow-step data-label="Combine dimension scores"><span>06</span><strong>Combine</strong><small>See how parameter scores support the overall score.</small></button>
-                  <button type="button" data-workflow-step data-label="Locate the suspect interval"><span>07</span><strong>Locate</strong><small>Find when the overall score rises and select a point.</small></button>
-                  <button type="button" data-workflow-step data-label="Explain the same observation"><span>08</span><strong>Explain</strong><small>Trace that point's score back to its contributing parameters.</small></button>
+                  <button type="button" data-workflow-step data-label="Keep the three signals together"><span>01</span><strong>Read</strong><small>Preserve temperature, conductivity and salinity at the same time.</small></button>
+                  <button type="button" data-workflow-step data-label="Create windows for detector selection"><span>02</span><strong>Shape</strong><small>Use shorter patterns to choose a suitable method.</small></button>
+                  <button type="button" data-workflow-step data-label="Recommend one detector per window"><span>03</span><strong>Recommend</strong><small>Produce method labels, not anomaly scores.</small></button>
+                  <button type="button" data-workflow-step data-label="Choose one detector for the day"><span>04</span><strong>Choose</strong><small>Resolve the recommendations with a plurality vote.</small></button>
+                  <button type="button" data-workflow-step data-label="Score the original complete day"><span>05</span><strong>Score</strong><small>Keep one score per parameter at every observation.</small></button>
+                  <button type="button" data-workflow-step data-label="Build the overall score"><span>06</span><strong>Combine</strong><small>Add the parameter scores from the same observation.</small></button>
+                  <button type="button" data-workflow-step data-label="Locate when closer review is needed"><span>07</span><strong>Locate</strong><small>Find the high-scoring interval and select t*.</small></button>
+                  <button type="button" data-workflow-step data-label="Explain the same observation"><span>08</span><strong>Explain</strong><small>Use the same parameter scores to direct the review.</small></button>
                 </nav>
                 <div class="workflow-canvas">
-                  <section class="workflow-frame" data-workflow-frame aria-label="Read one day of marine data">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Keep the three signals together">
                     <div class="workflow-frame-heading">
-                      <span>Read one day of marine data</span>
-                      <h4>MuMSAD keeps temperature, conductivity and salinity together because they influence one another.</h4>
-                      <p>In the study, each input was one day from the OBSEA observatory: 8,640 observations recorded every ten seconds across three marine parameters.</p>
-                      <p>The relationships between those channels matter. Temperature and conductivity jointly determine salinity, so reviewing each parameter independently can miss the context of a change or produce false alarms. The input therefore keeps the three measurements aligned at each observation instead of treating them as unrelated time series.</p>
-                      <p>The curves below are schematic. The highlighted interval and observation t* give us one example to follow through the workflow: first as input measurements, later as dimension-level scores, and finally as one point on the overall score curve.</p>
+                      <span>Keep the three signals together</span>
+                      <h4>The review asks both when the day became unusual and which parameter contributed most.</h4>
+                      <p>This walkthrough begins with one day from the OBSEA observatory: 8,640 observations recorded every ten seconds for temperature, conductivity and salinity.</p>
+                      <p>These parameters are related. Temperature and conductivity help determine salinity, so separating the channels can hide the context of a change or create a misleading alarm. MuMSAD keeps all three measurements aligned at every observation.</p>
+                      <p>The highlighted interval and observation t* are schematic. We will follow that same point from the original measurements to the overall anomaly score and then back to the parameter scores that produced it.</p>
                     </div>
                     <div class="multi-signal-chart">
                       <svg viewBox="0 0 820 390" role="img" aria-label="Temperature, conductivity and salinity over one day with a suspect window">
@@ -363,13 +363,13 @@
                       </svg>
                     </div>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Split the day into windows">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Create windows for detector selection">
                     <div class="workflow-frame-heading">
-                      <span>Split the day into windows</span>
-                      <h4>The complete day is divided into fixed-length subsequences before a detector is chosen.</h4>
-                      <p>This preprocessing gives the selector comparable inputs, supports feature extraction and lets the framework handle series of different lengths.</p>
-                      <p>Each window contains all three parameters over the same time span. We are shortening the time axis for model selection, not separating conductivity, salinity and temperature into independent detector inputs. A local window can expose a different pattern from another part of the day, which is why their predicted detector choices may disagree.</p>
-                      <p>Window length is a selector configuration, not the length of the final anomaly-detection input. The study tests lengths from 4 to 1,024 observations; after selection, the chosen detector still receives the original complete day. The eight blocks here let us track example votes without pretending they are the study's actual segmentation.</p>
+                      <span>Create windows for detector selection</span>
+                      <h4>The windows help choose a method; they do not replace the complete day.</h4>
+                      <p>MuMSAD divides the time axis into shorter windows so the selector can compare local multivariate patterns. Every window still contains temperature, conductivity and salinity over the same period.</p>
+                      <p>Different parts of the day can favor different detectors, which is why the window-level recommendations may disagree. The study evaluates window lengths from 4 to 1,024 observations.</p>
+                      <p>After selection, the chosen detector receives the original 8,640-observation day. The eight blocks below only make the example votes easy to follow; they are not the study's actual number of windows.</p>
                     </div>
                     <div class="segment-stage">
                       <div class="segment-day">
@@ -389,15 +389,15 @@
                         <div><span>Window 08</span><b>Local pattern</b></div>
                       </div>
                     </div>
-                    <p class="workflow-plain-note"><strong>The eight blocks are a schematic view, not the paper's window count.</strong> The study evaluates several window lengths; the number of subsequences changes with that choice.</p>
+                    <p class="workflow-plain-note"><strong>The eight blocks are a schematic view, not the paper's window count.</strong> The study evaluates several window lengths, so the number of windows changes with that choice.</p>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Predict a detector for each window">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Recommend one detector per window">
                     <div class="workflow-frame-heading">
-                      <span>Predict a detector for each window</span>
-                      <h4>The selector examines every subsequence and predicts which detector is most suitable for that local pattern.</h4>
-                      <p>A trained feature-based classifier or deep model predicts a detector identifier for each window. In notation, the selector relation is d&#770;<sub>j</sub> = f<sub>&theta;</sub>(W<sub>j</sub>): applying the trained selector f<sub>&theta;</sub> to window W<sub>j</sub> produces its proposed detector label d&#770;<sub>j</sub>. Each prediction is one vote, not an anomaly score. No anomaly detector has yet been run on the complete day.</p>
-                      <p>For feature-based selection, the window is represented by descriptive features, such as those extracted with TSFresh or catch22, before a classifier predicts the detector class. A deep selector learns a window representation for the same classification task. The selector is trained offline using detector-performance labels; it is not choosing a method merely because a sensor value looks large.</p>
-                      <p>Read the output below as a list of proposed methods. Window 04 recommending Detector 02 does not mean that Detector 02 has already found an anomaly there. The predictions must first be combined into one method for the full day, so that its eventual scores come from a consistent detector rather than a patchwork of local choices.</p>
+                      <span>Recommend one detector per window</span>
+                      <h4>The selector proposes a method for each local pattern; it does not detect the anomaly yet.</h4>
+                      <p>For window j, the trained selector returns a detector label: <code>d&#770;<sub>j</sub> = f<sub>&theta;</sub>(W<sub>j</sub>)</code>. Each output names one candidate method and contributes one vote in the next step.</p>
+                      <p>A feature-based selector summarizes the window with descriptors such as TSFresh or catch22 before classification. A deep selector learns its own representation for the same task. Both are trained offline using labels that identify which detector performed best on the training examples.</p>
+                      <p>Detector 02 beside Window 04 is therefore a recommendation, not an anomaly score and not evidence that Window 04 contains a fault. MuMSAD must first resolve all window recommendations into one detector for the complete day.</p>
                     </div>
                     <div class="prediction-stage">
                       <div class="window-predictions">
@@ -413,13 +413,13 @@
                       <aside aria-label="MuMSAD window prediction status"><span>Eight example predictions</span><strong>No final detector yet.</strong><p>The schematic windows can disagree. MuMSAD resolves that disagreement in the next step instead of switching detectors throughout the day.</p></aside>
                     </div>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Vote for one detector">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Choose one detector for the day">
                     <div class="workflow-frame-heading">
-                      <span>Vote for one detector</span>
-                      <h4>A plurality vote turns the window-level predictions into one detector for the complete day.</h4>
-                      <p>The selected detector is the label with the largest vote count: d&#770; = arg max<sub>d</sub> &sum;<sub>j</sub> 1[d&#770;<sub>j</sub> = d]. Detector 02 receives the most votes in this example, so it is selected for the full multivariate series. This step chooses a method; it does not yet score observations or identify an anomaly.</p>
-                      <p>In this example, five of the eight windows propose Detector 02, two propose Detector 01 and one proposes Detector 03. The output of voting is therefore the identifier Detector 02. Those counts are neither anomaly scores nor probabilities that a sensor has failed; they only resolve disagreement between the selector's local recommendations.</p>
-                      <p>This choice is carried forward as one method for the original complete series. A minority window does not trigger a detector switch, and the framework does not average the ten detectors' anomaly outputs. The next step is where anomaly detection actually begins: the chosen method must now process the measurements and produce scores.</p>
+                      <span>Choose one detector for the day</span>
+                      <h4>The most frequent recommendation becomes the method for the complete series.</h4>
+                      <p>MuMSAD uses a plurality vote: <code>d&#770; = arg max<sub>d</sub> &sum;<sub>j</sub> 1[d&#770;<sub>j</sub> = d]</code>. The rule chooses the detector label with the largest number of window recommendations; it does not require more than half of all votes.</p>
+                      <p>In this example, Detector 02 receives five votes, Detector 01 receives two and Detector 03 receives one. Detector 02 is therefore carried into the next step. These counts are method-selection votes, not anomaly scores or fault probabilities.</p>
+                      <p>The selected method runs once on the original complete day. MuMSAD does not switch detector at every window or average the anomaly outputs from all ten candidates. The study defines the plurality rule but does not establish a universal tie-breaking policy.</p>
                     </div>
                     <div class="contribution-workspace">
                       <div class="contribution-bars" role="img" aria-label="Plurality vote across window-level detector predictions">
@@ -427,19 +427,18 @@
                         <div><strong>Detector 01</strong><i style="--contribution:40%"></i><b>2 votes</b></div>
                         <div><strong>Detector 03</strong><i style="--contribution:20%"></i><b>1 vote</b></div>
                         <div><strong>Other seven</strong><i style="--contribution:0%"></i><b>0 votes</b></div>
-                        <p>The highest vote count wins. The identifiers are illustrative, matching the paper's operational pipeline.</p>
+                        <p>The highest vote count wins. The detector identifiers are illustrative, but the selection rule follows the paper.</p>
                       </div>
                       <aside class="contribution-summary" aria-label="MuMSAD plurality-vote result"><span>Detector selected</span><strong>Detector 02 is ready for the next step.</strong><p>MuMSAD adds a 35–100 second selection step in the study, then runs one chosen detector instead of executing and averaging all ten.</p></aside>
                     </div>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Run the selected detector">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Score the original complete day">
                     <div class="workflow-frame-heading">
-                      <span>Run the selected detector</span>
-                      <h4>The chosen method now receives the original complete day, not the windows' votes.</h4>
-                      <p>Detector 02 processes temperature, conductivity and salinity together as one multivariate series. It returns dimension-level scores for each observation, preserving the parameter evidence behind the overall score.</p>
-                      <p>There are two things entering this step: the complete input from step 1 and the detector identifier chosen in step 4. The fixed-length windows served the selector; they do not replace the full-day detector input. Likewise, the five votes for Detector 02 are not five detected anomalies and are not values that can be used to score a sensor.</p>
-                      <p>The interpretable detector retains one score per parameter per observation, alongside the point-level output. For this study input, the dimension-level output has 8,640 rows and three parameter columns. Each row keeps its original time correspondence, allowing the overall score and its explanation to refer to exactly the same measurements. The table shows only three illustrative rows; t* is the one we will trace next.</p>
-                      <p>These entries describe unusual behavior according to the selected detector. They are not raw temperature, conductivity or salinity measurements, so the next step combines score values rather than adding physical quantities with different units.</p>
+                      <span>Score the original complete day</span>
+                      <h4>Anomaly detection begins only after one detector has been selected.</h4>
+                      <p>Detector 02 now processes the original day with all three parameters aligned. The selection windows and their five votes are no longer the data being scored; they only determined which method to run.</p>
+                      <p>At each observation t, the detector returns one score per parameter: <code>s(t) = (s<sub>1</sub>(t), ..., s<sub>D</sub>(t))</code>. For this day, the result has 8,640 rows and three score columns, preserving the link between every score and its original time.</p>
+                      <p>The highlighted row is t*: temperature scores 0.05, conductivity 0.60 and salinity 0.25. These are anomaly scores from the selected detector, not raw measurements and not probabilities that each sensor has failed.</p>
                     </div>
                     <div class="mumsad-run-inputs">
                       <article><span>Original input from step 1</span><strong>The complete multivariate day</strong><p>Study input: 8,640 observations with temperature, conductivity and salinity together.</p></article>
@@ -465,13 +464,13 @@
                     </div>
                     <p class="workflow-plain-note"><strong>The detector identifier and score values are illustrative.</strong> These are anomaly scores, not fault probabilities or measured benchmark results.</p>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Combine dimension scores">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Build the overall score">
                     <div class="workflow-frame-heading">
-                      <span>Combine dimension scores</span>
-                      <h4>The overall score is supported by a decomposition across the original parameters.</h4>
-                      <p>At observation t, the detector returns the dimension-score vector s(t) = (s<sub>1</sub>(t), ..., s<sub>D</sub>(t)), and the MuMSAD study forms the overall score as S(t) = &sum;<sub>k</sub> s<sub>k</sub>(t). At the example point t*, the three scores from the previous step produce one overall score.</p>
-                      <p>This aggregation is the link between the detector's two outputs. At t*, temperature contributes 0.05, conductivity 0.60 and salinity 0.25, giving an overall score of 0.90. The scalar value is not an unexplained extra prediction: its support remains visible in the three input dimensions. That decomposition is the interpretability requirement used to curate the detector library.</p>
-                      <p>The same operation applies at every observation, producing one overall value for each point of the complete day. Keep the row correspondence intact: the three values used for S(t*) must come from t*, not different times or averages across the day. Summing these parameter scores is also different from combining the earlier window votes or averaging multiple detectors' outputs.</p>
+                      <span>Build the overall score</span>
+                      <h4>The point-level score is the sum of the parameter scores from the same observation.</h4>
+                      <p>For every observation, MuMSAD calculates <code>S(t) = &sum;<sub>k</sub> s<sub>k</sub>(t)</code>. At t*, the three values from the highlighted row give <code>S(t*) = 0.05 + 0.60 + 0.25 = 0.90</code>.</p>
+                      <p>The overall value is therefore not a separate unexplained prediction. Its support remains visible in the parameter scores that produced it, which is the interpretability requirement used to choose the detector library.</p>
+                      <p>All values in a sum must come from the same observation. This operation does not combine selector votes, average several detectors or add raw measurements with different physical units.</p>
                     </div>
                     <div class="mumsad-score-components" aria-label="Dimension-level scores at the same illustrative observation t*">
                       <article><span>Temperature</span><strong>0.05</strong></article>
@@ -483,15 +482,15 @@
                       <strong>0.90</strong>
                       <code>S(t*) = 0.05 + 0.60 + 0.25 = 0.90</code>
                     </div>
-                    <p class="workflow-plain-note">Applying this aggregation at every observation forms the overall score curve. It combines <strong>parameter scores from one detector</strong>, not the selector's votes or outputs from an ensemble.</p>
+                    <p class="workflow-plain-note">Adding the parameter scores at every observation forms the overall score curve. It uses <strong>scores from one selected detector</strong>, not the earlier votes or outputs from several detectors.</p>
                   </section>
-                  <section class="workflow-frame" data-workflow-frame aria-label="Locate the suspect interval">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Locate when closer review is needed">
                     <div class="workflow-frame-heading">
-                      <span>Locate the suspect interval</span>
-                      <h4>Read the overall score over time to find when the multivariate day needs closer review.</h4>
-                      <p>The high-scoring interval is a starting point for investigation. Select observation t* inside it; its overall score is the same 0.90 calculated in the previous step.</p>
-                      <p>The curve has one overall score for each observation of the original day, not one value per selector window. Its rise narrows the review to a part of the time series where the selected detector sees unusual behavior. The highlighted interval corresponds to the same example interval in the input chart; t* keeps the same position within that day.</p>
-                      <p>At this stage we know when to look, but the peak alone does not say whether conductivity, salinity or temperature is the main contributor. Selecting t* gives us a precise lookup into the dimension-level score matrix. An engineer can inspect several observations within an event; the ranking at this one point should not be mistaken for an average explanation of the entire day.</p>
+                      <span>Locate when closer review is needed</span>
+                      <h4>The overall curve shows when the selected detector sees unusual multivariate behavior.</h4>
+                      <p>The curve contains one overall score for every observation in the original day, not one value for each selection window. The highlighted rise narrows the review to the same suspect interval shown in the input signals.</p>
+                      <p>Select t* inside that interval. Its point-level score is the same 0.90 calculated from the three parameter scores in the previous step.</p>
+                      <p>The peak tells the engineer when to look, but not which parameter contributed most. That question is answered by returning to the t* row rather than treating the overall curve as a complete explanation of the event.</p>
                     </div>
                     <div class="diagnosis-output">
                       <article>
@@ -514,26 +513,25 @@
                   <section class="workflow-frame" data-workflow-frame aria-label="Explain the same observation">
                     <div class="workflow-frame-heading">
                       <span>Explain the same observation</span>
-                      <h4>The parameters behind the peak are the same scores that built it.</h4>
-                      <p>At t* from the overall curve, compare the three dimension-level scores. This links when the anomaly occurred to which marine parameter contributed most, enabling root-cause analysis.</p>
-                      <p>Return to the row for t* and rank its entries: conductivity 0.60, salinity 0.25 and temperature 0.05. Their sum is still the overall 0.90. We have not run a second explanation model or computed a global importance ranking; we are inspecting the selected detector's own decomposition of this particular observation.</p>
-                      <p>Conductivity is the first parameter to review in this example, with salinity also contributing. Because these marine parameters are linked, that ranking is not enough to conclude that a conductivity sensor has failed or that salinity has a separate fault. An engineer would still compare the original signal changes with the instrument's operating context before deciding whether the event reflects bad data or a real environmental change.</p>
-                      <p>The study evaluates the usefulness of such rankings with HitRate@K. For each labeled anomalous observation, it counts how many ground-truth anomalous dimensions appear in the top-K ranking, divides by the number of ground-truth anomalous dimensions, and averages the result over those observations. The implementation sets K to that ground-truth count; the marine study reports HitRate@1. This is different from asking whether the overall score locates an anomaly accurately.</p>
+                      <h4>The same scores that created the peak also show which parameter to inspect first.</h4>
+                      <p>Return to the t* row and rank its entries: conductivity 0.60, salinity 0.25 and temperature 0.05. Their sum remains the overall score of 0.90. MuMSAD does not run a second explanation model or substitute a global feature-importance score.</p>
+                      <p>Conductivity is therefore the first parameter to review in this example, with salinity also contributing. The ranking does not prove that the conductivity sensor failed or identify the physical cause; the engineer still has to compare the original signals with the operating context.</p>
+                      <p>The study evaluates these rankings with <code>HitRate@K = |TopK(s(t)) &cap; A(t)| / |A(t)|</code>, averaged over labeled anomalous observations. The implementation sets K to the number of ground-truth anomalous dimensions, while the marine study also reports HitRate@1. This tests explanation quality separately from whether the overall curve located the anomaly.</p>
                     </div>
                     <div class="mumsad-result">
-                      <div class="mumsad-result-main"><span>Root-cause lead</span><strong>Review conductivity first.</strong><p>The point-level score marks the suspect interval. At t*, conductivity contributes 0.60, salinity 0.25 and temperature 0.05 to the overall 0.90. Conductivity is therefore the first parameter to review in this illustrative example, not a proven cause.</p><div class="result-evidence"><div><b>15%</b><small>accuracy gain over the best single detector</small></div><div><b>Up to 20%</b><small>best reported interpretability gain</small></div><div><b>554</b><small>one-day series in the dataset</small></div></div></div>
+                      <div class="mumsad-result-main"><span>Parameter review lead</span><strong>Review conductivity first.</strong><p>The point-level score marks the suspect interval. At t*, conductivity contributes 0.60, salinity 0.25 and temperature 0.05 to the overall 0.90. Conductivity is therefore the first parameter to review in this illustrative example, not a proven cause.</p><div class="result-evidence"><div><b>15%</b><small>accuracy gain over the best single detector</small></div><div><b>Up to 20%</b><small>best reported interpretability gain</small></div><div><b>554</b><small>one-day series in the dataset</small></div></div></div>
                       <div class="diagnosis-output">
                         <article>
                           <span>Same overall score at t*</span>
                           <strong class="mumsad-point-score">0.90</strong>
-                          <p>The ranking below decomposes this score. It is not a new model, a new observation or a count of selector votes.</p>
+                          <p>The three values below add to this score. They are not a new model, a new observation or a count of selector votes.</p>
                         </article>
                         <article class="parameter-ranking">
                           <span>Dimension-level scores at the same t*</span>
                           <div><strong>Conductivity</strong><i style="--contribution:60%"></i><b>0.60</b></div>
                           <div><strong>Salinity</strong><i style="--contribution:25%"></i><b>0.25</b></div>
                           <div><strong>Temperature</strong><i style="--contribution:5%"></i><b>0.05</b></div>
-                          <p>The ranking gives the operator a parameter to review first; it does not prove the root cause.</p>
+                          <p>The ranking gives the operator a parameter to review first; it does not prove the physical cause.</p>
                         </article>
                       </div>
                       <p class="workflow-plain-note">The score values are illustrative; the reported gains and dataset size are study-level results, not outcomes measured for this example.</p>
@@ -543,7 +541,7 @@
               </div>
               <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
             </div>
-            <figcaption><strong>MuMSAD splits one multivariate day into windows, predicts a detector for each window and selects the plurality winner. The chosen detector runs on the original complete series; its parameter scores support the overall score, which locates the suspect interval and can be traced back to the contributing parameters at the same observation.</strong> <span>Select a step to pause the animation and read its full explanation; Play resumes it.</span></figcaption>
+            <figcaption><strong>MuMSAD follows one multivariate day from detector selection to an explainable high-scoring observation.</strong> <span>The same t* links the overall score to the parameter scores that produced it. Select a step to pause and read its full explanation.</span></figcaption>
           </figure>
         </div>
       </article>
