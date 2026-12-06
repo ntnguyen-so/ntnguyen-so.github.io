@@ -700,7 +700,7 @@
           <div class="project-content case-story">
             <p>The product question was not whether an LLM could search papers. It was what had to remain true before a researcher could act on the synthesis. A cross-paper answer may depend on several sources, and every number must keep its dataset, metric, split and experimental conditions. A citation can resolve and a quotation can be exact while the conclusion is still incomplete or wrong. I defined that evidence contract first, including the cases in which the system must refuse to answer.</p>
             <p>I built Paper Lens around that evidence obligation. The system prepares a versioned collection of <strong>997 full-text papers</strong>, allows the model to plan only a small number of source-scoped searches and keeps the selected quotations, pages and paper identities beside the answer. Application code controls the paper set, evidence budget, stopping rules and abstention path, so a missing required source cannot be replaced by confident prose.</p>
-            <p>The application keeps each answer claim beside its citations, exact witness text, paper pages and the wider retrieved context. This makes the synthesis inspectable without pretending that a valid citation identifier proves semantic support.</p>
+            <p>The application keeps each answer claim beside its citations, exact witness text, paper pages and the wider retrieved context.</p>
             <p>Operational qualification and answer-quality qualification remain separate. The PostgreSQL service, release controls and recovery path are tested independently; production answer claims remain blocked until a sealed expert-reviewed cohort establishes support, completeness and correct abstention.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>
@@ -708,132 +708,6 @@
             </div>
           </div>
           <figure class="project-visual case-visual case-visual-product">
-          <template class="legacy-demo">
-            <div class="demo-browser-bar">
-              <span class="demo-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <strong>PAPER LENS / ANSWER REVIEW</strong>
-              <div class="demo-playback-controls">
-                <span>PAUSE AT ANY STEP</span>
-                <button type="button" data-demo-toggle aria-controls="paper-evidence-demo" aria-pressed="false">Pause</button>
-                <button type="button" data-demo-replay aria-controls="paper-evidence-demo">Replay</button>
-              </div>
-            </div>
-            <div class="evidence-demo evidence-demo-paper" id="paper-evidence-demo" data-evidence-demo aria-hidden="true">
-              <div class="evidence-nav">
-                <div class="evidence-brand"><span>PL</span><strong>Paper Lens</strong></div>
-                <div class="evidence-nav-items">
-                  <span class="active">Evidence review</span>
-                  <span>New question</span>
-                  <span>Library</span>
-                </div>
-                <div class="evidence-project"><strong>Recorded example</strong><span>AnglE source review</span></div>
-              </div>
-              <div class="evidence-app">
-                <header class="evidence-app-header">
-                  <div><strong>Answer review</strong><span>Recorded example / AnglE</span></div>
-                  <span class="evidence-snapshot">EXAMPLE ANSWER</span>
-                </header>
-                <div class="evidence-body">
-                  <div class="evidence-sources">
-                    <p class="evidence-label">EVIDENCE USED IN THIS ANSWER</p>
-                    <div class="source-row" style="--stage: 0">
-                      <span class="source-number">01</span>
-                      <div><strong>AnglE paper</strong><small>Pages 1, 2 and 4–5</small></div>
-                      <b>READY</b>
-                    </div>
-                    <div class="source-row" style="--stage: 1">
-                      <span class="source-number">02</span>
-                      <div><strong>8 passages</strong><small>Retrieved source evidence</small></div>
-                      <b>READY</b>
-                    </div>
-                    <div class="source-row" style="--stage: 2">
-                      <span class="source-number">03</span>
-                      <div><strong>Citation [1]</strong><small>Source ID checked</small></div>
-                      <b>READY</b>
-                    </div>
-                  </div>
-                  <div class="evidence-review">
-                    <div class="evidence-flow">
-                      <div class="evidence-question">
-                        <span>RESEARCH QUESTION</span>
-                        <div><h4>What problem does AnglE address, and what does it propose?</h4><p>The system answers from the paper itself and keeps the supporting passages beside the answer.</p></div>
-                      </div>
-                      <article class="evidence-check evidence-stage-1">
-                        <div class="check-heading">
-                          <span class="check-mark"><i></i></span>
-                          <div><small>STEP 1 · FIX THE SCOPE</small><strong>Use the AnglE paper, not a general web summary.</strong></div>
-                        </div>
-                        <p>The question asks for two things: the training problem AnglE identifies and the method it proposes.</p>
-                        <blockquote>Restricting the search to the original paper keeps the answer tied to what the authors actually wrote.</blockquote>
-                        <span class="evidence-citation">Source: AnglE in the reviewed 997-paper collection</span>
-                      </article>
-                      <article class="evidence-check evidence-stage-2">
-                        <div class="check-heading">
-                          <span class="check-mark"><i></i></span>
-                          <div><small>STEP 2 · FIND THE PROBLEM</small><strong>Cosine-based training can lose a useful learning signal.</strong></div>
-                        </div>
-                        <p>When cosine similarity reaches a saturation zone, gradients can become too weak to train text embeddings well.</p>
-                        <blockquote>In plain English: the model can stop learning effectively even though training is still running.</blockquote>
-                        <span class="evidence-citation">Claim 1 → citation [1], problem statement</span>
-                      </article>
-                      <article class="evidence-check evidence-stage-3">
-                        <div class="check-heading">
-                          <span class="check-mark"><i></i></span>
-                          <div><small>STEP 3 · FIND THE PROPOSED APPROACH</small><strong>AnglE trains the model using angles in complex space.</strong></div>
-                        </div>
-                        <p>The authors use angle optimization to avoid cosine saturation and improve the resulting text embeddings.</p>
-                        <blockquote>The answer keeps this specific mechanism instead of replacing it with a vague summary.</blockquote>
-                        <span class="evidence-citation">Claim 2 → citation [1], proposed method</span>
-                      </article>
-                      <article class="evidence-check evidence-stage-4">
-                        <div class="check-heading">
-                          <span class="check-mark"><i></i></span>
-                          <div><small>STEP 4 · TRACE EACH CLAIM</small><strong>Both answer claims link back to exact pages in the paper.</strong></div>
-                        </div>
-                        <p>The reviewer can open citation [1] and inspect the relevant text on pages 1, 2 and 4–5.</p>
-                        <blockquote>The generated answer is not the end of the trail; every claim remains checkable.</blockquote>
-                        <span class="evidence-citation">Citation [1] checked · pages 1, 2 and 4–5</span>
-                      </article>
-                      <article class="evidence-check evidence-stage-5">
-                        <div class="check-heading">
-                          <span class="check-mark"><i></i></span>
-                          <div><small>STEP 5 · KEEP THE EVIDENCE OPEN</small><strong>Eight supporting passages stay beside the answer.</strong></div>
-                        </div>
-                        <p>The browser keeps the answer, citations and retrieved passages together for review.</p>
-                        <blockquote>The run finished in 16.42 seconds, but the researcher—not the agent—makes the final judgment.</blockquote>
-                        <span class="evidence-citation">Observed result: 8 passages, 16.42 seconds</span>
-                      </article>
-                      <div class="evidence-decision">
-                        <div><small>ANSWER READY FOR REVIEW</small><strong>Two claims, each linked to the source.</strong><p>The researcher can read the answer, inspect eight passages and open the original paper.</p></div>
-                        <span class="evidence-action">OPEN SOURCE-LINKED ANSWER</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="real-result-panel">
-                  <div class="real-result-heading">
-                    <div><small>RECORDED APPLICATION OUTPUT / ANGLE</small><strong>Two claims answered with citation [1]</strong></div>
-                    <span>CITATION IDS CHECKED</span>
-                  </div>
-                  <div class="real-result-visual paper-result-visual">
-                    <img src="paper-lens-product.png" alt="" loading="lazy" decoding="async">
-                    <div class="real-result-callout">
-                      <small>WHAT THE RESEARCHER GETS</small>
-                      <strong>A short answer with the evidence still attached.</strong>
-                      <p>AnglE addresses weak gradients caused by cosine saturation and proposes angle optimization in complex space.</p>
-                    </div>
-                  </div>
-                  <div class="real-result-metrics">
-                    <div><strong>2 claims</strong><span>linked to citation [1]</span></div>
-                    <div><strong>8 passages</strong><span>available for source review</span></div>
-                    <div><strong>16.42 s</strong><span>observed total response</span></div>
-                    <div><strong>997 papers</strong><span>in the versioned source collection</span></div>
-                  </div>
-                </div>
-                <div class="evidence-toast"><span>✓</span> Recorded example — 2 claims / 8 passages / 16.42 s</div>
-              </div>
-            </div>
-          </template>
           <div class="case-output case-output-paper">
             <img src="paper-lens-product.png" alt="Paper Lens answer shown beside its retrieved source evidence" loading="eager">
           </div>
@@ -851,99 +725,99 @@
             </header>
             <div class="workflow-app">
               <nav class="workflow-nav" aria-label="Paper Lens workflow steps">
-                <button type="button" data-workflow-step data-label="Receive the question and selected papers"><span>01</span><strong>Request</strong><small>Fix the question and the papers the answer must cover.</small></button>
-                <button type="button" data-workflow-step data-label="Pin one verified corpus release"><span>02</span><strong>Pin</strong><small>Use one immutable corpus, index and extraction state.</small></button>
-                <button type="button" data-workflow-step data-label="Choose direct or planned retrieval"><span>03</span><strong>Plan</strong><small>Create bounded paper-scoped searches only when needed.</small></button>
-                <button type="button" data-workflow-step data-label="Retrieve a source-qualified evidence packet"><span>04</span><strong>Retrieve</strong><small>Preserve paper, page and passage identity.</small></button>
-                <button type="button" data-workflow-step data-label="Check required source coverage"><span>05</span><strong>Gate</strong><small>Correct one missing-source gap or abstain.</small></button>
-                <button type="button" data-workflow-step data-label="Draft claims from exact witnesses"><span>06</span><strong>Draft</strong><small>Attach each claim to citations and exact quotations.</small></button>
-                <button type="button" data-workflow-step data-label="Validate citations and witness text"><span>07</span><strong>Validate</strong><small>Reject invented citations or altered quotations in code.</small></button>
-                <button type="button" data-workflow-step data-label="Review semantic support and return the packet"><span>08</span><strong>Review</strong><small>Return the answer or withhold it, with evidence visible.</small></button>
+                <button type="button" data-workflow-step data-label="Receive the recorded AnglE question"><span>01</span><strong>Request</strong><small>Fix the real question and its named subject.</small></button>
+                <button type="button" data-workflow-step data-label="Pin the recorded corpus release"><span>02</span><strong>Pin</strong><small>Keep one release fixed through review.</small></button>
+                <button type="button" data-workflow-step data-label="Plan one paper-scoped search"><span>03</span><strong>Plan</strong><small>Resolve AnglE to one bounded search intent.</small></button>
+                <button type="button" data-workflow-step data-label="Retrieve the recorded AnglE evidence"><span>04</span><strong>Retrieve</strong><small>Keep its paper, page and chunk identity.</small></button>
+                <button type="button" data-workflow-step data-label="Confirm AnglE evidence coverage"><span>05</span><strong>Gate</strong><small>Continue because the required source is present.</small></button>
+                <button type="button" data-workflow-step data-label="Draft the recorded source-linked claim"><span>06</span><strong>Draft</strong><small>Attach the claim to its exact witness.</small></button>
+                <button type="button" data-workflow-step data-label="Validate the recorded citation and witness"><span>07</span><strong>Validate</strong><small>Resolve the chunk and match its quotation.</small></button>
+                <button type="button" data-workflow-step data-label="Review the recorded claim support"><span>08</span><strong>Review</strong><small>Return the supported answer with evidence visible.</small></button>
               </nav>
               <div class="workflow-canvas">
                 <section class="workflow-frame" data-workflow-frame aria-label="Receive the research question and selected papers">
-                  <div class="workflow-frame-heading"><span>Receive the request</span><h4>The workflow starts with a question and an explicit source obligation.</h4><p>The selected papers are not suggestions. If the user asks for a comparison across them, the final answer must cover each one or state that the evidence is incomplete.</p></div>
+                  <div class="workflow-frame-heading"><span>Recorded app request</span><h4>“What problem does AnglE address in text embeddings?”</h4><p>This qualified run starts from the same question entered in the application. The named subject and requested relation become an evidence obligation before retrieval begins.</p></div>
                   <div class="research-obligation-stage">
-                    <div class="obligation-question"><span>Example request</span><strong>Compare the retrieval trade-offs reported by the selected papers.</strong><p>The request carries both the research question and the permitted paper IDs into the workflow.</p></div>
+                    <div class="obligation-question"><span>Question contract</span><strong>Identify the problem AnglE addresses.</strong><p>The answer must stay with the AnglE paper and describe the problem the authors identify, not a general text-embedding issue.</p></div>
                     <div class="obligation-checklist">
-                      <div><i>A</i><p><strong>Selected paper A</strong><span>Required source; its findings must remain attributed to this paper.</span></p></div>
-                      <div><i>B</i><p><strong>Selected paper B</strong><span>Required source; a neighboring paper cannot substitute for it.</span></p></div>
-                      <div><i>✓</i><p><strong>Completion rule</strong><span>Both selected papers must be represented by usable evidence before drafting.</span></p></div>
+                      <div><i>01</i><p><strong>Named subject</strong><span>AnglE-optimized Text Embeddings.</span></p></div>
+                      <div><i>02</i><p><strong>Requested relation</strong><span>Problem addressed by the method.</span></p></div>
+                      <div><i>✓</i><p><strong>Completion rule</strong><span>Return a source-supported problem statement or explicit missing evidence.</span></p></div>
                     </div>
                   </div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Pin one verified Paper Lens corpus release">
-                  <div class="workflow-frame-heading"><span>Pin the evidence base</span><h4>One request uses one immutable corpus release from retrieval through review.</h4><p>This prevents the answer from retrieving against one index and resolving citations against another. Extraction warnings and source locators travel with the release.</p></div>
+                  <div class="workflow-frame-heading"><span>Pin the recorded release</span><h4>The request borrowed <code>corpus-v6-qualified-20261203</code> for retrieval, drafting and review.</h4><p>The recorded receipt ties every later source ID to this release, so citation resolution cannot silently move to a different corpus snapshot.</p></div>
                   <div class="corpus-stage">
-                    <div class="corpus-release"><span>Request snapshot</span><strong>Verified PostgreSQL release pinned</strong><p>The corpus schema, vector artifacts and encoder identity are fixed for the lifetime of the request.</p><div class="corpus-meter"><i></i></div><b>RELEASE BORROWED UNTIL REVIEW COMPLETES</b></div>
+                    <div class="corpus-release"><span>Recorded request snapshot</span><strong>Qualified release pinned</strong><p>Corpus signature, dense encoder identity and source locators remain fixed until the separate review finishes.</p><div class="corpus-meter"><i></i></div><b>RELEASE ID RETAINED IN THE RECEIPT</b></div>
                     <div class="corpus-files">
-                      <div><span>01</span><strong>Paper and passage identities</strong><b>PINNED</b></div>
-                      <div><span>02</span><strong>Lexical and dense index state</strong><b>PINNED</b></div>
-                      <div><span>03</span><strong>Pages, OCR and extraction warnings</strong><b>RETAINED</b></div>
+                      <div><span>01</span><strong>Paper 2309.12871 · AnglE</strong><b>RESOLVABLE</b></div>
+                      <div><span>02</span><strong>Dense retrieval configuration</strong><b>RECORDED</b></div>
+                      <div><span>03</span><strong>Page and extraction metadata</strong><b>RETAINED</b></div>
                     </div>
                   </div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Choose direct or planned Paper Lens retrieval">
-                  <div class="workflow-frame-heading"><span>Route the question</span><h4>Simple questions retrieve directly; dependent or multi-paper questions receive a bounded plan.</h4><p>The model may interpret the question and propose searches, but code owns the selected paper scope, call ceiling, deadline and stopping rules.</p></div>
+                  <div class="workflow-frame-heading"><span>Recorded adaptive plan</span><h4>The planner resolved the named subject to one paper-scoped search intent.</h4><p>This was not a comparison, so the run did not invent extra subquestions. Code retained the request's call ceiling, deadline and paper scope.</p></div>
                   <div class="research-obligation-stage">
-                    <div class="obligation-question"><span>Route result</span><strong>Multi-paper comparison → planned retrieval</strong><p>The planner sees source previews and creates independently searchable intents. It does not answer the question.</p></div>
+                    <div class="obligation-question"><span>Recorded route result</span><strong>Adaptive pipeline · one intent · comparison false</strong><p>The planner produced a search instruction only. It did not draft the answer.</p></div>
                     <div class="obligation-checklist">
-                      <div><i>01</i><p><strong>Intent A · paper A</strong><span>Find the reported retrieval design and its stated trade-offs.</span></p></div>
-                      <div><i>02</i><p><strong>Intent B · paper B</strong><span>Find the corresponding design and evaluation conditions.</span></p></div>
-                      <div><i>≤3</i><p><strong>Bounded plan</strong><span>At most three standalone intents within the request's four-call ceiling.</span></p></div>
+                      <div><i>01</i><p><strong>Search query</strong><span>“What problem does AnglE address in text embeddings?”</span></p></div>
+                      <div><i>ID</i><p><strong>Paper scope</strong><span>2309.12871 · AnglE-optimized Text Embeddings.</span></p></div>
+                      <div><i>≤3</i><p><strong>Bounded planner</strong><span>The runtime allows up to three intents; this request needed one.</span></p></div>
                     </div>
                   </div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Retrieve source-qualified Paper Lens evidence">
-                  <div class="workflow-frame-heading"><span>Retrieve and pack evidence</span><h4>Each intent searches inside its permitted paper scope, then code builds one bounded evidence packet.</h4><p>Retrieval preserves the original paper ID, page locator and passage ID. Duplicate or near-identical passages are removed before the drafting context is assembled.</p></div>
+                  <div class="workflow-frame-heading"><span>Recorded dense retrieval</span><h4>The scoped search returned an evidence packet from the AnglE paper.</h4><p>The cited abstract passage kept its real paper ID, page locator and chunk ID. Other retrieved passages remained available as context but did not become citations automatically.</p></div>
                   <div class="retrieval-stage">
-                    <div class="research-question"><span>Scoped searches</span><strong>Intent A searches paper A · Intent B searches paper B</strong></div>
+                    <div class="research-question"><span>Actual cited source</span><strong>AnglE-optimized Text Embeddings · paper 2309.12871 · abstract · page 1</strong></div>
                     <div class="retrieved-passages">
-                      <article><span>PAPER A · PAGE LOCATOR</span><p>Qualified passage retained with its source identity and extraction status.</p><b>Supports intent A</b></article>
-                      <article><span>PAPER B · PAGE LOCATOR</span><p>Qualified passage retained independently; fusion cannot erase the source requirement.</p><b>Supports intent B</b></article>
-                      <article><span>EVIDENCE PACKET</span><p>De-duplicated passages are packed under one shared passage and byte budget.</p><b>Ready for coverage gate</b></article>
+                      <article><span>CITED CHUNK</span><p><code>42db8a9fa39d87f711594b60</code> contains the problem statement and proposed angle optimization.</p><b>Page 1 · retained exactly</b></article>
+                      <article><span>RETRIEVAL MODE</span><p>Dense search produced the candidate set; source-scoped selection kept the AnglE passages together.</p><b>Mode recorded in receipt</b></article>
+                      <article><span>ANSWER CONTEXT</span><p>The final packet contained eight passages from the named paper under the shared evidence budget.</p><b>One passage became the citation</b></article>
                     </div>
                   </div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Gate Paper Lens source coverage before drafting">
-                  <div class="workflow-frame-heading"><span>Gate required coverage</span><h4>Paper Lens checks whether every selected paper is represented before asking for prose.</h4><p>A missing selected source triggers one deterministic corrective lookup. If the gap remains, the workflow abstains here instead of drafting an incomplete comparison.</p></div>
+                  <div class="workflow-frame-heading"><span>Recorded coverage gate</span><h4>The named AnglE source was present, so this run could continue without correction.</h4><p>The same gate would run one scoped corrective lookup if the required source were missing, then abstain if the gap remained.</p></div>
                   <div class="verification-checks">
-                    <div><i>✓</i><div><strong>Selected paper A is covered</strong><small>The evidence packet contains a qualified passage for the requested topic.</small></div></div>
-                    <div class="review-needed"><i>!</i><div><strong>Selected paper B is missing after the first pass</strong><small>This is a coverage gap, not permission to replace it with a similar paper.</small></div></div>
-                    <div><i>↻</i><div><strong>Run one paper-B corrective lookup</strong><small>The correction stays inside the original source scope and remaining evidence budget.</small></div></div>
-                    <div><i>✓</i><div><strong>Continue only if paper B becomes covered</strong><small>Otherwise return explicit missing evidence with no answer claims.</small></div></div>
+                    <div><i>✓</i><div><strong>Named subject resolved</strong><small>The plan identified paper 2309.12871 as the AnglE source.</small></div></div>
+                    <div><i>✓</i><div><strong>Required evidence present</strong><small>The packet contains the page-1 abstract passage describing the problem.</small></div></div>
+                    <div><i>✓</i><div><strong>No correction needed</strong><small>The actual receipt records a covered single-paper intent.</small></div></div>
+                    <div><i>✓</i><div><strong>No missing-evidence result</strong><small>The structured answer's <code>missing_evidence</code> field is empty.</small></div></div>
                   </div>
-                  <div class="audit-conclusion"><span>Fail-closed branch</span><strong>Required paper still missing → stop and explain the evidence gap. Required papers covered → allow drafting.</strong></div>
+                  <div class="audit-conclusion"><span>Actual path</span><strong>AnglE evidence covered → allow drafting. Missing required evidence would have produced an explicit abstention instead.</strong></div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Draft Paper Lens claims from exact source witnesses">
-                  <div class="workflow-frame-heading"><span>Draft from the packet</span><h4>The answer model receives source-qualified evidence and must return structured claims with citations and exact witness text.</h4><p>Each material claim keeps its own support. Evidence attached to another claim cannot repair a local citation gap.</p></div>
+                  <div class="workflow-frame-heading"><span>Recorded structured draft</span><h4>The app returned one claim tied to the exact AnglE abstract passage.</h4><p>The model did not return a citation label alone. The structured response carried the claim, chunk ID and exact witness text together.</p></div>
                   <div class="answer-document">
-                    <span>Structured draft</span>
-                    <p><b>Claim A · [A-1]</b><br>A concise finding attributed to paper A.<br><em>Witness retained: exact quotation from the cited passage and page.</em></p>
-                    <p><b>Claim B · [B-1]</b><br>A concise finding attributed to paper B under its reported conditions.<br><em>Witness retained: exact quotation from the cited passage and page.</em></p>
-                    <div class="answer-meta">Claims, citations, witnesses and missing-evidence fields are returned as typed data—not parsed from free-form prose.</div>
+                    <span>Actual answer claim</span>
+                    <p><b>Citation · 42db8a9fa39d87f711594b60</b><br>The paper identifies cosine-function saturation zones as a cause of vanishing gradients that hinder text-embedding optimization. AnglE mitigates this problem through angle optimization in complex space.</p>
+                    <p><b>Exact witness retained in the response</b><br>The page-1 abstract passage states the vanishing-gradient problem, cosine saturation zones and angle optimization in complex space.</p>
+                    <div class="answer-meta">Recorded status: answered · one claim · one exact witness · no missing evidence.</div>
                   </div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Validate Paper Lens citations and exact witness text">
-                  <div class="workflow-frame-heading"><span>Run deterministic validation</span><h4>Code checks source identity and quotation integrity before semantic review.</h4><p>These checks can prove that the cited evidence exists and was copied exactly. They cannot prove that the evidence entails the claim.</p></div>
+                  <div class="workflow-frame-heading"><span>Recorded deterministic validation</span><h4>The citation resolved to the same AnglE chunk and the witness matched its source text exactly.</h4><p>These checks established traceability inside the pinned release before the separate reviewer assessed meaning.</p></div>
                   <div class="claim-audit-stage">
-                    <div class="claim-audit-row is-mechanical"><span>01</span><div><strong>Does every citation resolve inside the pinned packet?</strong><p>Unknown or out-of-scope source IDs are rejected.</p></div><b>CODE CHECK</b></div>
-                    <div class="claim-audit-row is-mechanical"><span>02</span><div><strong>Is each witness an exact substring of its cited passage?</strong><p>Invented or altered quotations are rejected.</p></div><b>CODE CHECK</b></div>
-                    <div class="claim-audit-row is-mechanical"><span>03</span><div><strong>Do paper, page and passage identities still agree?</strong><p>The source locator must belong to the same pinned release.</p></div><b>CODE CHECK</b></div>
-                    <div class="audit-conclusion"><span>Mechanical boundary</span><strong>Any failed check prevents answer claims from being emitted. Passing proves traceability, not semantic support.</strong></div>
+                    <div class="claim-audit-row is-mechanical"><span>01</span><div><strong>Citation ID resolves</strong><p><code>42db8a9fa39d87f711594b60</code> exists in the answer packet.</p></div><b>PASS</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>02</span><div><strong>Witness text matches</strong><p>The retained quotation is an exact substring of that chunk.</p></div><b>PASS</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>03</span><div><strong>Source locator agrees</strong><p>Paper 2309.12871 · abstract · page 1 · pinned release.</p></div><b>PASS</b></div>
+                    <div class="audit-conclusion"><span>Mechanical boundary</span><strong>The recorded claim is traceable. This still does not prove that the quotation semantically supports the claim.</strong></div>
                   </div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Review Paper Lens semantic support and return the evidence packet">
-                  <div class="workflow-frame-heading"><span>Run separate support review</span><h4>A second model checks whether each witness supports the precise claim and whether the answer preserved the requested relation.</h4><p>The reviewer is a fallible guard, not an expert verdict. A rejection withholds the claims; an acceptance returns the answer with all evidence and limitations still visible.</p></div>
+                  <div class="workflow-frame-heading"><span>Recorded separate review</span><h4>The reviewer returned <code>supported</code> with no issues for this claim.</h4><p>The reviewer checked the claim against the retained witness and the original question. Its acceptance is a runtime guard, not human expert sign-off.</p></div>
                   <div class="research-obligation-stage">
-                    <div class="obligation-question"><span>Return to the researcher</span><strong>Answer + source panel + execution receipt</strong><p>The final view keeps claims beside exact witnesses, pages, paper identities, extraction warnings and the call ledger.</p></div>
+                    <div class="obligation-question"><span>Actual short answer</span><strong>AnglE addresses vanishing gradients caused by cosine saturation, using angle optimization in complex space.</strong><p>The app returned this answer together with the cited passage, page locator and execution receipt.</p></div>
                     <div class="obligation-checklist">
-                      <div><i>01</i><p><strong>Claim support</strong><span>Does the cited witness say what the claim says, not merely discuss the same topic?</span></p></div>
-                      <div><i>02</i><p><strong>Question fidelity</strong><span>Did the answer preserve the requested relation, semantic type and comparison conditions?</span></p></div>
-                      <div class="obligation-stop"><i>!</i><p><strong>Answer or withhold</strong><span>Rejected support returns no success-shaped answer; accepted support remains open for human review.</span></p></div>
+                      <div><i>✓</i><p><strong>Review decision</strong><span>Supported · no recorded issues.</span></p></div>
+                      <div><i>✓</i><p><strong>Question fidelity</strong><span>The answer states the problem AnglE addresses and the mechanism it uses.</span></p></div>
+                      <div class="obligation-stop"><i>!</i><p><strong>Human boundary</strong><span>The source stays open because automated review can still be wrong.</span></p></div>
                     </div>
                   </div>
-                  <div class="audit-conclusion"><span>Research decision</span><strong>Paper Lens makes the evidence inspectable. The researcher still decides whether it is complete and compatible enough to use.</strong></div>
+                  <div class="audit-conclusion"><span>Recorded outcome</span><strong>Answered, source-linked and reviewable. The researcher still decides whether the evidence is sufficient to use.</strong></div>
                 </section>
               </div>
             </div>
