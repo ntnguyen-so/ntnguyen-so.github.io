@@ -251,7 +251,7 @@
                   <section class="workflow-frame" data-workflow-frame aria-label="Keep operational safeguards">
                     <div class="workflow-frame-heading">
                       <span>Keep operational safeguards</span>
-                      <h4>Adaptation is bounded so the detector cannot learn every change as normal.</h4>
+                      <h4>The learned threshold keeps a floor, while physical limits remain separate.</h4>
                       <p>Warm-up, minimum evidence and operating limits remain outside the learned model.</p>
                       <p>The effective error threshold is the larger of the threshold generator's proposal and the configured minimum. For our illustrative t*, a generated threshold of 0.01 and a minimum of 0.02 give an effective threshold of 0.02: the floor prevents the proposed tolerance from shrinking further. Separately, an observation outside the configured physical range is flagged by the range check, even when the learning components would otherwise follow its movement.</p>
                       <p>Update epochs and learning rates are explicit configuration, with early stopping in the online update loops. They constrain how learning is performed, but they are not a formal guarantee that every fault will be detected. The implementation also uses recent range history when recovering from sustained out-of-range data. This clean in-range example does not exercise that recovery branch; it shows why a learned threshold, a minimum tolerance and physical validity must not be collapsed into one unexplained boundary.</p>
@@ -273,10 +273,13 @@
                       <div class="sensor-chart">
                         <svg viewBox="0 0 760 330" role="img" aria-label="True anomaly falling outside the adaptive normal range">
                           <g class="chart-grid"><path d="M70 55H720M70 115H720M70 175H720M70 235H720M70 295H720"/><path d="M70 55V295M200 55V295M330 55V295M460 55V295M590 55V295M720 55V295"/></g>
-                          <path class="chart-band" d="M70 264 C150 260 195 262 245 244 S335 215 395 184 S505 140 565 109 S625 91 670 82 L670 124 C625 137 602 143 565 157 S480 183 415 213 S325 252 260 276 S145 294 70 297 Z"/>
-                          <polyline class="chart-line trace-draw" points="70,283 90,281 110,277 130,274 150,283 170,280 190,269 210,268 230,269 250,261 270,250 290,249 310,239 330,236 350,237 370,229 390,224 410,215 430,199 450,204 470,188 490,188 510,183 530,163 550,162 570,149 590,141 610,142 630,127 650,116 670,109 690,106 710,98 720,254"/>
-                          <circle class="true-anomaly" cx="720" cy="254" r="11"/>
-                          <path class="alert-stem" d="M720 241V128"/>
+                          <path class="chart-band" d="M70 264 C150 260 195 262 245 244 S335 215 395 184 S505 140 565 109 S665 82 720 82 L720 124 C665 124 602 143 565 157 S480 183 415 213 S325 252 260 276 S145 294 70 297 Z"/>
+                          <polyline class="chart-line trace-draw" points="70,283 90,281 110,277 130,274 150,283 170,280 190,269 210,268 230,269 250,261 270,250 290,249 310,239 330,236 350,237 370,229 390,224 410,215 430,199 450,204 470,188 490,188 510,183 530,163 550,162 570,149 590,141 610,142 630,127 650,116 670,109 690,106 710,98 720,187"/>
+                          <circle class="chart-line" cx="720" cy="103" r="5"/>
+                          <circle class="true-anomaly" cx="720" cy="187" r="11"/>
+                          <path class="alert-stem" d="M720 174V128"/>
+                          <text x="32" y="59">1.0</text><text x="32" y="299">0.0</text>
+                          <text x="510" y="84">PREDICTED = 0.80</text><text x="496" y="216">OBSERVED t* = 0.45</text>
                           <text class="alert-text" x="568" y="111">TRUE DEPARTURE</text>
                         </svg>
                       </div>
