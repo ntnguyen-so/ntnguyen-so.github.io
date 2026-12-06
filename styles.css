@@ -1956,6 +1956,53 @@ figcaption span { color: var(--muted); }
 .result-evidence b { color: var(--workflow-accent); font-size: 1.15rem; }
 .result-evidence small { margin-top: .2rem; color: #b8cbc1; font-size: .56rem; line-height: 1.35; }
 .mumsad-result img { height: 100%; max-height: 390px; object-fit: contain; border: 1px solid #d8e1da; border-radius: 10px; background: white; }
+.mumsad-run-inputs,
+.mumsad-score-components {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+.mumsad-score-components { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mumsad-run-inputs article,
+.mumsad-score-components article {
+  padding: 1rem;
+  border: 1px solid #d8e1da;
+  border-radius: 10px;
+  background: white;
+}
+.mumsad-run-inputs article > span,
+.mumsad-score-components article > span,
+.mumsad-score-total > span {
+  font-size: .65rem;
+  font-weight: 800;
+}
+.mumsad-run-inputs article > span { color: var(--workflow-accent-strong); }
+.mumsad-run-inputs article > strong { display: block; margin-top: .4rem; font-size: 1rem; line-height: 1.4; }
+.mumsad-run-inputs article > p { margin-top: .45rem; color: var(--muted); font-size: .72rem; }
+.mumsad-score-table { overflow-x: auto; margin-top: .65rem; }
+.mumsad-score-table table { width: 100%; border-collapse: collapse; font-size: .7rem; }
+.mumsad-score-table caption { margin-bottom: .5rem; color: var(--muted); text-align: left; font-size: .65rem; }
+.mumsad-score-table th,
+.mumsad-score-table td { padding: .65rem .45rem; border-bottom: 1px solid #e4e9e5; text-align: right; }
+.mumsad-score-table th:first-child { text-align: left; }
+.mumsad-selected-point { background: color-mix(in srgb, var(--workflow-accent) 15%, white); }
+.mumsad-score-components article { text-align: center; }
+.mumsad-score-components article > span { overflow-wrap: anywhere; color: var(--muted); }
+.mumsad-score-components article > strong,
+.mumsad-point-score { display: block; margin-top: .5rem; color: var(--workflow-accent-strong); font-size: 1.75rem; }
+.mumsad-score-total {
+  margin-top: .75rem;
+  padding: 1.4rem;
+  border-radius: 10px;
+  background: var(--workflow-nav);
+  color: white;
+  text-align: center;
+}
+.mumsad-score-total > span { color: var(--workflow-accent); }
+.mumsad-score-total > strong { display: block; margin: .3rem 0 .6rem; font-size: 2.5rem; }
+.mumsad-score-total > code { display: block; font-size: .75rem; overflow-wrap: anywhere; }
+.mumsad-point-marker { fill: none; stroke: var(--workflow-accent-strong); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.mumsad-score-point { fill: var(--workflow-accent-strong); stroke: white; stroke-width: 2; }
 .diagnosis-output {
   display: grid;
   gap: .75rem;
@@ -2673,6 +2720,7 @@ figcaption span { color: var(--muted); }
   .answer-stage > aside,
   .verification-stage > aside { min-height: 160px; }
   .mumsad-result { grid-template-columns: 1fr; }
+  .mumsad-run-inputs { grid-template-columns: 1fr; }
   .subsea-map-stage > img,
   .subsea-alert-stage > img,
   .subsea-result-stage > img,
