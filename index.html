@@ -550,18 +550,18 @@
         <header class="case-header">
           <div>
             <h3 id="subsea-title"><a class="project-title-link" href="#subsea-lens">Subsea Lens</a></h3>
-            <p class="project-tagline">From an ambiguous pressure alert to a defensible integrity decision</p>
+            <p class="project-tagline">Decide what to inspect after a subsea pressure alert</p>
           </div>
-          <p class="project-abstract">An integrity engineer receives an alert across 11.2 km of pipeline. Sending a vessel because several sensors are red is expensive; dismissing the alert because some readings share a gateway is worse. The real task is to turn incomplete, dependent and sometimes contradictory evidence into a bounded inspection decision that another engineer can challenge.</p>
+          <p class="project-abstract">Subsea Lens compares measurement quality, sensor topology and incident-time operating records before recommending a bounded field check—or asking for more evidence.</p>
         </header>
         <div class="case-layout">
           <div class="project-content case-story">
-            <p>That framing came from a recurring gap in marine monitoring: detection systems identify unusual measurements, but the accountable engineer must decide whether to mobilize an inspection and where to begin. Pressure can move because of containment loss, sensor failure, tilt, communication problems or an approved operating change. Those explanations can produce similar plots, and several agreeing sensors may still share one failure path. I therefore treated the evidence hierarchy, not the anomaly model, as the core product problem.</p>
-            <p>I built Subsea Lens around that decision rather than around anomaly detection alone. The system fixes the exact evidence window, preserves missing readings, checks each instrument against its own normal reference, separates physical proximity from shared communication paths and keeps the original records beside every conclusion. The model can organize and explain this evidence, but application rules control which evidence is comparable and when the system must stop without an answer.</p>
-            <p>I implemented three serial roles with different evidence responsibilities: Sensor Quality establishes what can be trusted, Event Diagnosis compares the surviving physical and operational explanations, and the Response Coordinator turns checked findings into a source-linked report. Code owns that order and the required intake; the models choose permitted follow-up evidence reads within their roles. A separate grounding review checks the report and its typed map findings before publication. Corrections, specialist handoffs and restarts share the same persisted execution budget, while PostgreSQL leases and receipts preserve the investigation's identity and committed work.</p>
-            <p>The saved S7 investigation makes the difference visible. P2, P7 and P5 all look abnormal, yet they do not justify the same action. P2 moves with a recorded operating adjustment. Eight P7 readings share one gateway and align with an approved calibration test, so their agreement is not independent confirmation. At P5, paired instruments on separate gateways show the strongest persistent local loss, with no approved operating record that explains it.</p>
-            <p>The reviewed report therefore prioritizes <strong>P5 at 700–900 m</strong>, while keeping the wider 500–1,100 m pattern and the unresolved limitations visible. That priority and interval are evidence-based, model-assisted engineering judgments from the checked S7 record, not outputs of a deterministic leak-localization formula, and the report does not claim that a leak has been located. A December 2026 rerun covered <strong>66 saved checkpoints</strong>: 38 ended with a source-supported report, 28 ended with a reviewed abstention and <strong>792 of 792 operational checks passed</strong>. The supported-versus-stopped decision remained stable in 63 of 66 cases, including all 20 previously positive leak cases. This is version-scoped evidence from synthetic scenarios, not field validation. A separate matched study also showed that the deterministic path was faster and more reliable for familiar work, so I kept agents only where flexible evidence gathering could justify their additional cost.</p>
-            <p>I separated the evaluation answer sheet from the measurements and records available to the agents. The runner retains the actual report, extracts its claims without supplying hidden truth, and then scores section identification, instrument issues and inspection-interval containment against the synthetic case labels. Evidence support, abstention, recovery, isolation and execution bounds are checked separately from those diagnostic matches. The matched comparison made the architecture trade-off concrete: the deterministic path produced 18 of 18 rubric-correct reports at 0.56 seconds median, versus 15 of 18 at 129 seconds for the agent path. Neither that comparison nor the historical checkpoint rerun establishes field accuracy or an automatic safety decision.</p>
+            <p>A subsea pressure alert identifies unusual measurements, but the integrity engineer still has to decide whether to inspect the pipeline, investigate an instrument or wait for more evidence. Similar plots can come from a physical event, a sensor fault, a shared gateway or an approved operating change, and several agreeing sensors may still share the same failure path.</p>
+            <p>The obvious shortcut is to count the red sensors and send the vessel toward the largest cluster. That fails when missing readings hide part of the pattern, when nearby instruments operate at different depths or when eight alarms travel through one gateway. I designed Subsea Lens around a stricter question: which explanation is supported by the evidence available at the incident time, and what is the smallest defensible next check?</p>
+            <p>The investigation begins before any model writes an explanation. The application fixes the measurement window and source clock, converts documented pressure units, preserves missing and rejected rows and compares every instrument with its own separate normal reference. Physical neighbors remain distinct from shared communication paths, while operating records keep their approval state and the time at which they became available.</p>
+            <p>Three roles then work in a fixed order. Sensor Quality establishes which measurements and comparisons are usable. Event Diagnosis reads that result, compares possible physical, instrument and operating explanations and opens the original records it needs. The Response Coordinator writes a source-linked report. Application code owns the calculations, evidence scope and stopping rules; the models choose permitted follow-up reads and explain the checked evidence.</p>
+            <p>The saved S7 case shows why the separation matters. P2 rises with a recorded operating adjustment. Eight P7 readings fall together, but they share one gateway and align with an approved calibration test. At P5, paired instruments on separate gateways show the strongest persistent local loss and no approved record explains it. The reviewed report therefore proposes <strong>P5 at 700–900 m</strong> as the first inspection area while keeping 500–1,100 m visible as comparison context.</p>
+            <p>That proposal is not published directly. Fixed checks verify the event, report structure, source references and required coverage; a separate reviewer checks the meaning of the prose and map against the original evidence. In the saved trace, review removed one unsupported statement before accepting the report. The evaluation likewise separates source support, appropriate requests for more evidence and agreement with hidden synthetic labels. It does not turn a synthetic result into field accuracy or an automatic safety decision.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
               <a id="subsea-architecture-title" href="subsea-lens-architecture.html">Architecture &amp; evaluation</a>
@@ -686,8 +686,8 @@
                   <div class="real-result-metrics">
                     <div><strong>700–900 m</strong><span>saved inspection priority</span></div>
                     <div><strong>98.56%</strong><span>observations usable</span></div>
-                    <div><strong>38 / 66</strong><span>test alerts recommended inspection</span></div>
-                    <div><strong>28 / 66</strong><span>explicitly asked for more evidence</span></div>
+                    <div><strong>112</strong><span>pressure instruments in the S7 network</span></div>
+                    <div><strong>7</strong><span>connected pipeline sections reviewed</span></div>
                   </div>
                 </div>
                 <div class="evidence-toast"><span>✓</span> Saved result — inspect P5 at 700–900 m</div>
@@ -699,7 +699,7 @@
           </div>
           <figcaption><strong>Real system output from synthetic scenario S7. The unexplained pressure pattern is strongest near P5, leading to a first inspection area of 700–900 m while the remaining uncertainty stays visible.</strong></figcaption>
         </figure>
-        <figure class="workflow-demo workflow-subsea" data-workflow data-interval="24000" aria-label="Animated Subsea Lens integrity-engineer decision workflow">
+        <figure class="workflow-demo workflow-subsea" data-workflow data-interval="30000" aria-label="Animated Subsea Lens integrity-engineer decision workflow">
           <div class="workflow-window">
             <header class="workflow-window-bar">
               <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -711,86 +711,135 @@
             </header>
             <div class="workflow-app">
               <nav class="workflow-nav" aria-label="Subsea Lens workflow steps">
-                <button type="button" data-workflow-step data-label="Start with the unresolved alert"><span>01</span><strong>Start</strong><small>Identify the question without assuming a cause.</small></button>
-                <button type="button" data-workflow-step data-label="Gather the evidence for the same event"><span>02</span><strong>Gather</strong><small>Bring readings, sensor context and records together.</small></button>
-                <button type="button" data-workflow-step data-label="Check whether the evidence is usable"><span>03</span><strong>Check</strong><small>Keep gaps and shared measurement paths visible.</small></button>
-                <button type="button" data-workflow-step data-label="Compare the supported explanations"><span>04</span><strong>Compare</strong><small>Explain why similar alerts need different responses.</small></button>
-                <button type="button" data-workflow-step data-label="Write a bounded inspection proposal"><span>05</span><strong>Write</strong><small>Turn checked findings into a reviewable next step.</small></button>
-                <button type="button" data-workflow-step data-label="Review every important claim"><span>06</span><strong>Review</strong><small>Check the report against the original evidence.</small></button>
-                <button type="button" data-workflow-step data-label="Return the next engineering action"><span>07</span><strong>Decide</strong><small>Recommend where to look first and preserve uncertainty.</small></button>
+                <button type="button" data-workflow-step data-label="Hold one evidence window steady"><span>01</span><strong>Hold</strong><small>Bind the alert to one measurement and record cutoff.</small></button>
+                <button type="button" data-workflow-step data-label="Normalize the incoming readings"><span>02</span><strong>Normalize</strong><small>Keep units, timestamps and rejected rows visible.</small></button>
+                <button type="button" data-workflow-step data-label="Score each sensor against its own reference"><span>03</span><strong>Score</strong><small>Measure departure without comparing raw depths.</small></button>
+                <button type="button" data-workflow-step data-label="Check coverage and sensor relationships"><span>04</span><strong>Check</strong><small>Separate missing data, physical neighbors and shared gateways.</small></button>
+                <button type="button" data-workflow-step data-label="Review measurement quality first"><span>05</span><strong>Qualify</strong><small>Carry usable findings and limitations forward.</small></button>
+                <button type="button" data-workflow-step data-label="Open the incident-time operating records"><span>06</span><strong>Read</strong><small>Use original approved records, not search snippets.</small></button>
+                <button type="button" data-workflow-step data-label="Compare the supported explanations"><span>07</span><strong>Compare</strong><small>Explain why P2, P7 and P5 need different actions.</small></button>
+                <button type="button" data-workflow-step data-label="Write a source-linked inspection proposal"><span>08</span><strong>Write</strong><small>Turn checked findings into a candidate report and map.</small></button>
+                <button type="button" data-workflow-step data-label="Validate the report contract"><span>09</span><strong>Validate</strong><small>Check scope, structure, references and coverage.</small></button>
+                <button type="button" data-workflow-step data-label="Review the meaning of every claim"><span>10</span><strong>Review</strong><small>Compare the prose and map with original evidence.</small></button>
+                <button type="button" data-workflow-step data-label="Correct rejected claims"><span>11</span><strong>Revise</strong><small>Repair the report without hiding the rejected draft.</small></button>
+                <button type="button" data-workflow-step data-label="Publish the bounded next action"><span>12</span><strong>Decide</strong><small>Recommend where to look first and preserve uncertainty.</small></button>
               </nav>
               <div class="workflow-canvas">
-                <section class="workflow-frame" data-workflow-frame aria-label="Start with the unresolved alert">
+                <section class="workflow-frame" data-workflow-frame aria-label="Hold one evidence window steady">
                   <div class="workflow-frame-heading">
-                    <span>Start with the unresolved alert</span>
-                    <h4>The pressure alert shows where measurements changed, but it does not explain why.</h4>
-                    <p>This walkthrough follows the saved S7 case across seven connected sections, 112 pressure instruments and 11.2 km of simulated pipeline. Several areas turn red during the same event window, but those alerts can come from an operating adjustment, a shared measurement problem or a physical change.</p>
-                    <p>Subsea Lens therefore begins with one practical question: where should the integrity engineer inspect first? It does not begin by assuming that every abnormal reading is a leak or that the area with the most alarms deserves the first vessel visit.</p>
-                    <p>The system receives only the measurements and records that were available for this event. The hidden scenario answer is reserved for later evaluation, so the recommendation must be built from evidence the engineer could actually review.</p>
+                    <span>Hold one evidence window steady</span>
+                    <h4>The investigation must use the same measurements and record cutoff from its first check to its final review.</h4>
+                    <p>This walkthrough follows the saved S7 alert across seven connected sections, 112 pressure instruments and 11.2 km of simulated pipeline. The selected measurement window is <code>[60,120)</code>, and only records available by source time <code>125</code> may contribute to the explanation.</p>
+                    <p>Subsea Lens binds the observations, separate normal references, sensor geometry and comparison rules into one evidence snapshot. A later arrival can create a new snapshot, but it cannot silently change the evidence already used by this investigation.</p>
+                    <p>The hidden synthetic answer remains outside the investigation. The system starts with the engineer's real question—where should we look first?—and must reach either a supported next step or a clear request for more evidence.</p>
                   </div>
                   <div class="subsea-alert-stage">
                     <img src="subsea-lens-product.png" alt="Subsea Lens unresolved warning with pressure alerts across the S7 pipeline network" loading="lazy">
                     <aside aria-label="Why the subsea alert remains unresolved">
-                      <span>Unresolved warning</span>
-                      <strong>An anomaly is not yet an integrity decision.</strong>
-                      <p>The engineer still has to establish which observations are trustworthy, which instruments share a failure path and whether operations already explain part of the pattern.</p>
+                      <span>S7 evidence snapshot</span>
+                      <strong>Window [60,120) · records available by time 125</strong>
+                      <p>The alert is fixed to one reviewable evidence state before the measurement checks and specialist work begin.</p>
                       <div><b>112</b><small>instruments across seven connected sections</small></div>
-                      <div><b>3</b><small>competing explanation classes</small></div>
+                      <div><b>3</b><small>physical, instrument and operating explanations</small></div>
                     </aside>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Gather the evidence for the same event">
+                <section class="workflow-frame" data-workflow-frame aria-label="Normalize the incoming readings">
                   <div class="workflow-frame-heading">
-                    <span>Gather the evidence for the same event</span>
-                    <h4>The readings become meaningful only when they remain beside the sensor map and the records available at that time.</h4>
-                    <p>Pressure measurements show what changed. Sensor metadata shows where each instrument sits and whether several readings share the same gateway. Operating and maintenance records show whether an observed change already has a documented explanation.</p>
-                    <p>The S7 event uses the measurement window [60,120) and the records available by source time 125. Its observation coverage is <code>usable / expected = 6,623 / 6,720 = 98.56%</code>. This is a measure of reading availability, not sensor health and not confidence that the final interpretation is correct.</p>
-                    <p>Each instrument is compared with its own normal reference because depth and pressure reference differ across the pipeline. A matching record must also be opened and checked in its original state. The approved P2 operating change and P7 calibration test can explain measurements; an unapproved P5 proposal cannot establish that an action actually occurred.</p>
+                    <span>Normalize the incoming readings</span>
+                    <h4>A pressure value is usable only when its unit, time and sensor identity are explicit.</h4>
+                    <p>Subsea Lens preserves the original message and converts documented units into bar. For example, <code>pressure<sub>bar</sub> = pressure<sub>kPa</sub> &times; 0.01</code>. Named time zones become UTC, while the observation time and arrival time remain separate.</p>
+                    <p>Missing values stay missing. Malformed payloads, impossible values and conflicting copies are rejected or quarantined rather than becoming zero or a convenient normal reading. An accepted value may still be anomalous; validity and anomaly are different questions.</p>
+                    <p>Arrival time also matters. A reading belongs to a window by when it was observed, but it can contribute only after it has arrived within the allowed lateness. This prevents future data from leaking into an earlier decision.</p>
+                  </div>
+                  <div class="claim-audit-stage">
+                    <div class="claim-audit-row is-mechanical"><span>01</span><div><strong>Convert documented units</strong><p>bar, kPa, MPa and Pa are normalized without discarding the original payload.</p></div><b>UNITS</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>02</span><div><strong>Preserve event and arrival time</strong><p>The window follows the observation time; availability follows the arrival time.</p></div><b>TIME</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>03</span><div><strong>Keep rejected rows visible</strong><p>Missing, malformed, impossible and conflicting values do not become evidence.</p></div><b>VALIDITY</b></div>
+                    <div class="audit-conclusion"><span>Normalization boundary</span><strong>Only traceable, usable readings continue to numerical scoring.</strong></div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Score each sensor against its own reference">
+                  <div class="workflow-frame-heading">
+                    <span>Score each sensor against its own reference</span>
+                    <h4>The detector measures departure from each instrument's normal level, not raw pressure differences across the pipeline.</h4>
+                    <p>For one instrument, Subsea Lens calculates <code>center = median(baseline)</code> and <code>MAD = median(|value - center|)</code>. Its robust scale is <code>max(1.4826 &times; MAD, 0.04 bar)</code>, where the floor prevents an almost constant baseline from creating an unrealistically small tolerance.</p>
+                    <p>The signed anomaly score is <code>score = (current pressure - center) / scale</code>. The screening rule marks a sample when <code>|score| &ge; 5</code>. A negative score means pressure is below its reference; it is not a probability that a leak exists.</p>
+                    <p>Because every instrument keeps its own baseline, a sensor at one depth is not judged by the raw pressure measured at another. The thresholds are synthetic-demo policies and would require calibration for field use.</p>
+                  </div>
+                  <div class="integrity-workbench">
+                    <article><span>Normal reference</span><strong>Median of the separate baseline</strong><p>Each instrument is compared with its own earlier normal observations.</p><b>center = median(baseline)</b></article>
+                    <article><span>Robust scale</span><strong>MAD with a 0.04 bar floor</strong><p>The scale follows baseline variability without collapsing around a nearly constant signal.</p><b>max(1.4826 × MAD, 0.04)</b></article>
+                    <article><span>Signed departure</span><strong>Flag when |score| ≥ 5</strong><p>The score shows direction and magnitude relative to the reference, not physical cause.</p><b>(pressure - center) / scale</b></article>
+                    <div class="workbench-consequence"><span>What scoring establishes</span><strong>Which readings are unusual enough to investigate—not whether the pipeline has leaked.</strong></div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Check coverage and sensor relationships">
+                  <div class="workflow-frame-heading">
+                    <span>Check coverage and sensor relationships</span>
+                    <h4>The number of available readings and the way instruments are connected change what agreement can mean.</h4>
+                    <p>S7 contains 6,623 usable observations out of 6,720 expected, so <code>coverage = 6,623 / 6,720 = 98.56%</code>. This measures reading availability across the event window. It does not mean that 98.56% of the instruments are healthy or that the interpretation is 98.56% certain.</p>
+                    <p>Physical location and measurement topology remain separate. Nearby stations can provide spatial context, while instruments on one gateway can share a conversion or communication problem. Eight agreeing alarms therefore do not necessarily provide eight independent observations.</p>
+                    <p>The quality review also keeps absent neighbors, rejected rows and partial instrument coverage visible. Missing evidence cannot prove that an area is healthy, and a shared path cannot rule out a simultaneous physical event.</p>
                   </div>
                   <div class="integrity-workbench">
                     <article>
-                      <span>Measurement window</span>
+                      <span>Observation coverage</span>
                       <strong>6,623 usable of 6,720 expected observations</strong>
-                      <p>Missing values stay visible. Each instrument is compared with its own normal level rather than with a sensor at another depth.</p>
-                      <b>Window [60,120) · records available by time 125</b>
+                      <p>Missing and rejected values remain absent from the usable count.</p>
+                      <b>98.56% reading availability</b>
                     </article>
                     <article>
-                      <span>Sensor and network context</span>
+                      <span>Physical context</span>
+                      <strong>Stations preserve section and chainage</strong>
+                      <p>Neighboring measurements are compared without assuming that raw pressures should be equal across depths.</p>
+                      <b>Seven sections · eight stations each</b>
+                    </article>
+                    <article>
+                      <span>Measurement topology</span>
                       <strong>Physical neighbors are not the same as shared gateways</strong>
                       <p>Several readings can agree because they share one communication or conversion path. That agreement cannot be treated as independent corroboration.</p>
                       <b>112 instruments · paired A/B channels</b>
                     </article>
-                    <article>
-                      <span>Operating history</span>
-                      <strong>Approved actions, drafts and missing records carry different weight</strong>
-                      <p>P2 has a recorded pressure-setting change. P7 has an approved gateway test. P5 has only an unapproved proposal, which does not establish that an action occurred.</p>
-                      <b>Original records remain open for review</b>
-                    </article>
-                    <div class="workbench-consequence"><span>Why this takes expertise</span><strong>The same pressure shape can support a different decision when sensor depth, missing readings, shared gateways or operating history changes.</strong></div>
+                    <div class="workbench-consequence"><span>Coverage rule</span><strong>Availability supports a comparison; it does not certify sensor health or case confidence.</strong></div>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Check whether the evidence is usable">
+                <section class="workflow-frame" data-workflow-frame aria-label="Review measurement quality first">
                   <div class="workflow-frame-heading">
-                    <span>Check whether the evidence is usable</span>
-                    <h4>Missing readings and shared measurement paths change what an alert can support.</h4>
-                    <p>Subsea Lens checks data quality before it compares possible causes. It keeps missing values visible, preserves excluded rows and confirms that units, timestamps and sensor references are compatible. A gap is not filled with a convenient normal value.</p>
-                    <p>The 98.56% coverage tells the engineer how much of the expected event window is present. It does not mean that 98.56% of the instruments are healthy. Several instruments can also move together because they share one gateway, so agreement is not automatically independent evidence.</p>
-                    <p>The checked result carries both usable findings and limitations into the next step. If the relevant neighbors are missing or the measurements conflict, asking for more evidence is a valid outcome; the workflow does not convert an incomplete comparison into reassurance.</p>
+                    <span>Review measurement quality first</span>
+                    <h4>Sensor Quality decides which observations and comparisons the diagnosis may rely on.</h4>
+                    <p>The first specialist receives the normalized readings, coverage results, anomaly summaries and sensor relationships for the fixed S7 snapshot. It identifies missing, rejected and unusual measurements while keeping the distinction between an instrument concern and a possible physical pattern.</p>
+                    <p>This role does not decide where a leak is located. Its job is to establish what is usable, which agreements may share one failure path and which limitations must remain attached to later reasoning.</p>
+                    <p>The handoff contains both findings and gaps. If relevant neighbors are missing or measurements conflict, the next role receives that uncertainty instead of a green default or a silently repaired dataset.</p>
                   </div>
                   <div class="evidence-packet-stage">
                     <img src="subsea-investigation-running.png" alt="Subsea Lens investigation workspace showing an unresolved warning, pipeline map, sensor trend and evidence review" loading="lazy">
                     <div class="packet-checks">
                       <div><i>01</i><p><strong>Quality before diagnosis</strong><span>Gaps and conflicting readings remain visible instead of becoming zero or a healthy default.</span></p></div>
                       <div><i>02</i><p><strong>Comparable pressure evidence</strong><span>Units, reference, depth and per-sensor baselines are checked before changes are compared.</span></p></div>
-                      <div><i>03</i><p><strong>Keep the event boundary</strong><span>Every conclusion retains its measurement rows, record version and time available.</span></p></div>
+                      <div><i>03</i><p><strong>Keep the event boundary</strong><span>Every conclusion retains its measurement rows, record state and time available.</span></p></div>
                       <div class="packet-stop"><i>!</i><p><strong>Ask for more evidence when needed</strong><span>If relevant neighbors are missing or conflicting, the system does not dismiss the alert.</span></p></div>
                     </div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Open the incident-time operating records">
+                  <div class="workflow-frame-heading">
+                    <span>Open the incident-time operating records</span>
+                    <h4>A search result can locate a record, but only the original record can support the explanation.</h4>
+                    <p>Event Diagnosis uses the Sensor Quality handoff and searches the fictional operating history available by source time 125. Later records remain excluded, and a draft or superseded entry does not carry the same authority as an approved current record.</p>
+                    <p>The P2 record describes a pressure-setting change of about +0.4 bar during this window. The approved P7 record describes a calibration test on the shared gateway with an offset of about -0.75 bar. The P5 record is only an unapproved proposal, so it cannot establish that the proposed valve exercise occurred.</p>
+                    <p>Search provides discovery; opening the original body provides citable evidence. The report must retain the record identity and approval state rather than paraphrasing a search snippet as fact.</p>
+                  </div>
+                  <div class="retrieved-passages">
+                    <article><span>P2 · APPROVED OPERATING RECORD</span><p>A pressure-setting transition begins during the event and predicts an increase of about 0.4 bar.</p><b>Available before the source cutoff</b></article>
+                    <article><span>P7 · APPROVED CALIBRATION TEST</span><p>The affected instruments share the tested gateway and move by about -0.75 bar.</p><b>Approved current record</b></article>
+                    <article><span>P5 · UNAPPROVED PROPOSAL</span><p>A proposed valve exercise does not prove that the action occurred or explain the measurements.</p><b>Not accepted as an operating explanation</b></article>
                   </div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Compare the supported explanations">
                   <div class="workflow-frame-heading">
                     <span>Compare the supported explanations</span>
-                    <h4>P2, P7 and P5 all look abnormal, but the evidence points to different next actions.</h4>
+                    <h4>Event Diagnosis tests P2, P7 and P5 against the quality findings, topology and original records.</h4>
                     <p>At P2, paired instruments rise by about 0.4 bar when a recorded pressure-setting change occurs. The timing gives the engineer a supported operating explanation, although a separate sensor spike still deserves instrumentation review.</p>
                     <p>At P7, eight readings fall by about 0.75 bar, but they share one gateway and align with an approved calibration test. The number of alarms therefore overstates the amount of independent evidence and makes the shared measurement path the first follow-up.</p>
                     <p>At P5, paired instruments on separate gateways fall together by about 1.30–1.35 bar, nearby stations also move and no approved record explains the change. These facts make P5 the strongest inspection priority. This is an evidence-based comparison, not a formula that proves a leak or calculates its location.</p>
@@ -798,14 +847,14 @@
                   <div class="explanation-board explanation-board-engineer">
                     <article><span>P2 · OPERATING CONTEXT</span><strong>About +0.4 bar on paired instruments</strong><p>The timing and magnitude agree with a recorded pressure-setting change. An isolated spike still remains an instrumentation concern.</p><b>Review the sensor issue; do not prioritize a pipeline inspection here.</b></article>
                     <article><span>P7 · SHARED PATH</span><strong>About −0.75 bar across eight readings</strong><p>The affected instruments share one gateway and align with an approved calibration test. The count exaggerates the amount of independent evidence.</p><b>Check the shared measurement path and retain physical uncertainty.</b></article>
-                    <article class="unexplained"><span>P5 · LOCAL PHYSICAL PATTERN</span><strong>About −1.30 to −1.35 bar at the strongest stations</strong><p>Paired instruments on separate gateways fall together, neighboring stations also move, and no approved operating record explains the change.</p><b>Prioritize a bounded field inspection.</b></article>
+                    <article class="unexplained"><span>P5 · UNEXPLAINED LOCAL PATTERN</span><strong>About −1.30 to −1.35 bar at the strongest stations</strong><p>Paired instruments on separate gateways fall together, neighboring stations also move, and no approved operating record explains the change.</p><b>Prioritize a bounded field inspection.</b></article>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Write a bounded inspection proposal">
+                <section class="workflow-frame" data-workflow-frame aria-label="Write a source-linked inspection proposal">
                   <div class="workflow-frame-heading">
-                    <span>Write a bounded inspection proposal</span>
-                    <h4>The draft explains why P5 should be checked before P2 or P7.</h4>
-                    <p>The report brings the checked quality result and the three area comparisons into one proposal. It keeps the operating explanation for P2, the shared-gateway concern at P7 and the unexplained local pattern at P5, rather than flattening them into one generic anomaly list.</p>
+                    <span>Write a source-linked inspection proposal</span>
+                    <h4>The Response Coordinator explains why P5 should be checked before P2 or P7.</h4>
+                    <p>The coordinator receives the checked Sensor Quality and Event Diagnosis results for the same evidence snapshot. It keeps the operating explanation for P2, the shared-gateway concern at P7 and the unexplained local pattern at P5, rather than flattening them into one generic anomaly list.</p>
                     <p>For S7, the draft proposes 700–900 m as the first inspection area around the strongest P5 stations and keeps 500–1,100 m visible as comparison context. These intervals guide the next field check. They are not measured leak boundaries and were not produced by a universal localization formula.</p>
                     <p>The map findings remain tied to the same measurements and records cited in the prose. The result is still a candidate report: clear formatting and plausible language are not enough to publish it without checking the claims.</p>
                   </div>
@@ -816,28 +865,57 @@
                     <div class="workbench-consequence"><span>Next step</span><strong>Check the candidate report and map against their original evidence before publishing the inspection priority.</strong></div>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Review every important claim">
+                <section class="workflow-frame" data-workflow-frame aria-label="Validate the report contract">
                   <div class="workflow-frame-heading">
-                    <span>Review every important claim</span>
-                    <h4>The report must pass both a fixed structure check and a separate evidence review.</h4>
-                    <p>The first check follows fixed rules. It confirms that the report uses the correct event, contains the required sections and points to sources that exist. This catches broken structure and references, but it cannot decide whether the interpretation of P5 is supported.</p>
-                    <p>A separate reviewer then compares the explanation and map findings with the original measurements and records. In the saved S7 trace, the first draft claimed that archived comparison material was unavailable even though the evidence did not support that statement. The reviewer requested a correction, the claim was removed and the revised report was accepted.</p>
-                    <p>The prose and map are revised together, with at most three interpretation revisions. The workflow stops as soon as the evidence review accepts the report. If the remaining claims still cannot be supported, the draft is withheld; a reviewed request for more evidence is safer than an unchecked recommendation.</p>
+                    <span>Validate the report contract</span>
+                    <h4>Fixed checks establish that the candidate report is complete and points to the right evidence.</h4>
+                    <p>Application code confirms that the report uses the correct S7 snapshot, consumes the required quality and diagnosis handoffs and contains the expected decision, limitations and source references.</p>
+                    <p>Every referenced source must exist within the permitted event scope. Required evidence coverage must be present, and each map finding must retain the report quotation and source references that produced it.</p>
+                    <p>These checks catch broken structure, mismatched snapshots and invented references. They do not decide whether the interpretation of P5 or the proposed 700–900 m priority is semantically supported; that requires a separate review.</p>
                   </div>
                   <div class="claim-audit-stage">
-                    <div class="claim-audit-row is-mechanical"><span>01</span><div><strong>Check the report structure</strong><p>Confirm the event, required sections and source references before reviewing the explanation.</p></div><b>VALIDATE</b></div>
-                    <div class="claim-audit-row"><span>02</span><div><strong>Check each claim against evidence</strong><p>Compare the explanation and map with the original measurements and records.</p></div><b>REVIEW</b></div>
-                    <div class="claim-audit-row"><span>03</span><div><strong>Correct the report and map together</strong><p>Remove or repair unsupported claims without restoring the rejected draft.</p></div><b>REVISE</b></div>
-                    <div class="audit-conclusion"><span>Publication boundary</span><strong>Publish a supported recommendation or a reviewed request for more evidence; withhold unresolved drafts.</strong></div>
+                    <div class="claim-audit-row is-mechanical"><span>01</span><div><strong>Keep the same event scope</strong><p>The report, handoffs and sources all belong to the pinned S7 snapshot.</p></div><b>SCOPE</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>02</span><div><strong>Resolve every source reference</strong><p>Measurements and records must exist and remain available at the incident cutoff.</p></div><b>SOURCES</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>03</span><div><strong>Keep the map tied to the report</strong><p>Each overlay retains the exact report text and evidence references behind it.</p></div><b>MAP</b></div>
+                    <div class="audit-conclusion"><span>Validation result</span><strong>The candidate is structurally ready for evidence review; it is not yet accepted.</strong></div>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Return the next engineering action">
+                <section class="workflow-frame" data-workflow-frame aria-label="Review the meaning of every claim">
                   <div class="workflow-frame-heading">
-                    <span>Return the next engineering action</span>
+                    <span>Review the meaning of every claim</span>
+                    <h4>A separate reviewer checks whether the prose and map actually follow from the original evidence.</h4>
+                    <p>The reviewer receives the candidate report together with the measurements, specialist findings and operating records it cites. It checks each explanation unit and each map finding rather than treating valid formatting as proof of support.</p>
+                    <p>For S7, the P2 operating explanation, P7 shared-gateway concern and P5 inspection priority can be traced to their respective measurements and records. The review still preserves the difference between “inspect here first” and “a leak exists here.”</p>
+                    <p>The first saved draft also claimed that some archived comparison material was unavailable. No source established that statement, so review returned a revision request instead of accepting an otherwise fluent report.</p>
+                  </div>
+                  <div class="retrieved-passages">
+                    <article><span>SUPPORTED EXPLANATION</span><p>P2 and P7 retain the records and measurement patterns that justify their separate follow-ups.</p><b>Meaning follows the sources</b></article>
+                    <article><span>SUPPORTED PRIORITY</span><p>P5 has the strongest unexplained local loss, supporting a first inspection priority without confirming cause.</p><b>Recommendation remains bounded</b></article>
+                    <article><span>REJECTED STATEMENT</span><p>The sources do not establish that archived comparison material was unavailable.</p><b>Revision required</b></article>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Correct rejected claims">
+                  <div class="workflow-frame-heading">
+                    <span>Correct rejected claims</span>
+                    <h4>The author repairs the report and map together, then sends the new candidate through the checks again.</h4>
+                    <p>The saved S7 correction removes the unsupported archive statement while preserving the supported P2, P7 and P5 findings. The revised prose and map are validated against the same snapshot and reviewed against the same original sources.</p>
+                    <p>Current policy permits at most three interpretation revisions and stops immediately when review accepts the candidate. A correction does not open a new evidence window or erase the rejected attempt.</p>
+                    <p>If support is still insufficient when the revision allowance is exhausted, the report is withheld. A source-supported request for more evidence is a valid reviewed outcome; an unchecked draft is not.</p>
+                  </div>
+                  <div class="claim-audit-stage">
+                    <div class="claim-audit-row"><span>01</span><div><strong>Return actionable feedback</strong><p>Name the unsupported statement and the source boundary it violated.</p></div><b>REJECT</b></div>
+                    <div class="claim-audit-row"><span>02</span><div><strong>Repair prose and map together</strong><p>Remove the unsupported claim without changing the pinned evidence.</p></div><b>REVISE</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>03</span><div><strong>Run validation and review again</strong><p>Accept only when the corrected candidate passes both layers.</p></div><b>ACCEPT</b></div>
+                    <div class="audit-conclusion"><span>Stopping rule</span><strong>Accept, return a reviewed request for more evidence, or withhold the unresolved draft.</strong></div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Publish the bounded next action">
+                  <div class="workflow-frame-heading">
+                    <span>Publish the bounded next action</span>
                     <h4>The accepted report tells the engineer where to look first and what remains unknown.</h4>
                     <p>For S7, the reviewed next step is to inspect P5 at 700–900 m first. The wider 500–1,100 m area stays visible for comparison, while the P7 gateway and the P2 instrumentation concern remain separate follow-ups.</p>
-                    <p>The engineer can reopen the measurements, operating records and review history behind that recommendation. Subsea Lens does not issue a safety certificate or claim that a leak has been confirmed inside the proposed interval; the physical decision remains with the integrity team.</p>
-                    <p>Across 66 saved evaluation checkpoints, the workflow produced 38 supported inspection reports and 28 reviewed requests for more evidence. Those results test whether the system can recommend or stop with support. They are not 66 field incidents and they do not represent 100% leak-detection accuracy.</p>
+                    <p>The accepted map is rendered directly from the reviewed findings and their report quotations; it does not require another model to infer the overlay. The engineer can reopen the measurements, operating records and review history behind every displayed area.</p>
+                    <p>Subsea Lens does not issue a safety certificate or claim that a leak has been confirmed inside the proposed interval. The result is a reviewable inspection priority, and the physical decision remains with the integrity team.</p>
                   </div>
                   <div class="subsea-result-stage">
                     <img src="subsea-report.png" alt="Subsea Lens reviewed report highlighting P5 as the first inspection priority" loading="lazy">
@@ -855,7 +933,7 @@
             </div>
             <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
           </div>
-          <figcaption><strong>Subsea Lens follows one S7 alert from unresolved pressure changes to a reviewed first inspection area.</strong> <span>Each step keeps the measurements, alternative explanations and remaining uncertainty visible. Select a step to pause and read its full explanation.</span></figcaption>
+          <figcaption><strong>Subsea Lens follows one S7 alert from a fixed evidence window through measurement scoring, specialist investigation, source review and a bounded first inspection area.</strong> <span>The twelve steps keep the calculations, competing explanations and correction path visible. Select a step to pause and read its full explanation.</span></figcaption>
         </figure>
         </div>
       </article>
