@@ -140,7 +140,9 @@
         <div class="case-layout">
           <div class="project-content case-story">
             <p>The initial request sounded like an anomaly-detection problem, but the operational problem was broader: how can a quality-control service change its idea of normal without becoming either noisy or complacent? A static detector creates recurring false alarms as healthy marine data drifts. A detector that adapts too freely can normalize the very event it should catch. I framed the system around that trade-off, separating the learned boundary from warm-up requirements, adaptation limits and physical range checks.</p>
+            <p>I implemented the method with two learning components rather than a single moving threshold. An LSTM predicts the next normal value from a short history of one sensor stream. A second LSTM learns the history of prediction errors and proposes an adaptive error threshold, with a configured minimum threshold retained in code. The detector compares the new observation with the prediction using squared error in normalized units, while physical operating-range checks remain separate. This makes the decision inspectable: an engineer can see the measured value, predicted value, error, threshold and resulting flag instead of receiving an unexplained anomaly label.</p>
             <p>I led the work from the initial problem definition through algorithm design, implementation, experiments and publication. The method was compared with <strong>40 existing detectors</strong> on marine sensor data, and the problem and evaluation were developed with input from <strong>nine experts at six marine organizations</strong>.</p>
+            <p>I evaluated the detector against time-aligned, expert-labeled marine measurements, not by counting whether an animated example looked convincing. The retained experiments measure precision, recall and F1 for anomaly flags, alongside ROC-AUC and precision-recall AUC for score-based comparisons. The evaluation also makes its treatment of long sensor shutdowns explicit, following the expert-agreed policy rather than quietly removing inconvenient alarms. Those measurements separate suppressing false alarms under drift from retaining sensitivity to actual departures; neither objective can be inferred from a smoother-looking normal range alone.</p>
             <p>After the research evaluation, I integrated AdapAD into the Azure-hosted Smart Ocean platform for automatic data-quality control. An embedded version also reached commercial evaluation for Aanderaa’s SmartGuard data logger. These are concrete industry steps, although the SmartGuard work was an evaluation rather than a production deployment.</p>
             <p>The published method monitors one signal at a time and needs sufficient training and warm-up data before it can adapt safely. I therefore kept operational range checks around the learned behavior and would validate the method again for each new asset and operating environment.</p>
             <div class="project-links">
@@ -148,7 +150,7 @@
               <a href="https://www.sciencedirect.com/science/article/pii/S254266052400355X">Read the paper</a>
             </div>
           </div>
-          <figure class="workflow-demo workflow-adapad" data-workflow data-interval="6500" aria-label="Animated AdapAD workflow">
+          <figure class="workflow-demo workflow-adapad" data-workflow data-interval="24000" aria-label="Animated AdapAD workflow">
             <div class="workflow-window">
               <header class="workflow-window-bar">
                 <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -162,13 +164,20 @@
                 <nav class="workflow-nav" aria-label="AdapAD workflow steps">
                   <button type="button" data-workflow-step data-label="Observe normal behavior"><span>01</span><strong>Observe</strong><small>Collect a stable training window.</small></button>
                   <button type="button" data-workflow-step data-label="Learn the normal range"><span>02</span><strong>Learn</strong><small>Estimate the range around normal data.</small></button>
-                  <button type="button" data-workflow-step data-label="Follow legitimate drift"><span>03</span><strong>Adapt</strong><small>Move with gradual environmental change.</small></button>
-                  <button type="button" data-workflow-step data-label="Keep operational safeguards"><span>04</span><strong>Guard</strong><small>Retain warm-up and safety limits.</small></button>
-                  <button type="button" data-workflow-step data-label="Expose a true departure"><span>05</span><strong>Decide</strong><small>Flag what no longer fits the new normal.</small></button>
+                  <button type="button" data-workflow-step data-label="Predict and measure the departure"><span>03</span><strong>Predict</strong><small>Compare a new reading with its expected normal value.</small></button>
+                  <button type="button" data-workflow-step data-label="Follow legitimate drift"><span>04</span><strong>Adapt</strong><small>Move with gradual environmental change.</small></button>
+                  <button type="button" data-workflow-step data-label="Keep operational safeguards"><span>05</span><strong>Guard</strong><small>Retain warm-up and safety limits.</small></button>
+                  <button type="button" data-workflow-step data-label="Expose a true departure"><span>06</span><strong>Decide</strong><small>Flag what no longer fits the new normal.</small></button>
                 </nav>
                 <div class="workflow-canvas">
                   <section class="workflow-frame" data-workflow-frame aria-label="Observe normal behavior">
-                    <div class="workflow-frame-heading"><span>Observe normal behavior</span><h4>The detector first learns what healthy data looks like.</h4><p>A stable training window gives the system a reference before it is allowed to adapt.</p></div>
+                    <div class="workflow-frame-heading">
+                      <span>Observe normal behavior</span>
+                      <h4>The detector first learns what healthy data looks like.</h4>
+                      <p>A stable training window gives the system a reference before it is allowed to adapt.</p>
+                      <p>AdapAD is semi-supervised and univariate: the published method starts from representative normal observations for one parameter, such as seawater temperature, tide pressure or wave height. That initial history supplies examples of ordinary variation; it is not an automatic guarantee that any data collected during start-up is healthy. Training selection and the instrument's operating range therefore matter before online monitoring begins.</p>
+                      <p>The implementation normalizes measurements using the configured sensor range and constructs short lookback windows with next-value targets. Warm-up must provide enough observations for those windows before the models can be fitted. The one-day plot below is a schematic explanation of the reference period, not a claim that every deployment requires exactly 24 hours of training.</p>
+                    </div>
                     <div class="sensor-workspace">
                       <div class="sensor-chart">
                         <svg viewBox="0 0 760 330" role="img" aria-label="Stable marine sensor readings during the training window">
@@ -183,7 +192,13 @@
                     </div>
                   </section>
                   <section class="workflow-frame" data-workflow-frame aria-label="Learn the normal range">
-                    <div class="workflow-frame-heading"><span>Learn the normal range</span><h4>Normal behavior becomes a range, not one fixed line.</h4><p>The range captures ordinary variation around the learned sensor pattern.</p></div>
+                    <div class="workflow-frame-heading">
+                      <span>Learn the normal range</span>
+                      <h4>Normal behavior becomes a range, not one fixed line.</h4>
+                      <p>The range captures ordinary variation around the learned sensor pattern.</p>
+                      <p>The first learning component predicts normal sensor values from their recent history. Its predictions on the training examples are compared with the actual next values to produce an error sequence. A second LSTM is trained on that sequence so the detector can estimate an error tolerance that changes with the observed prediction-error pattern, rather than applying one global alarm threshold forever.</p>
+                      <p>Both learning components use mean-squared-error training in the public implementation. The shaded band is a schematic view of expected behavior; the actual decision compares squared prediction error with an adaptive error threshold. It is not a calibrated confidence interval or a probability that an instrument is healthy. The following step makes that distinction concrete with one illustrative observation.</p>
+                    </div>
                     <div class="sensor-workspace">
                       <div class="sensor-chart">
                         <svg viewBox="0 0 760 330" role="img" aria-label="Learned normal range around marine sensor readings">
@@ -196,8 +211,29 @@
                       <aside class="workflow-reading success" aria-label="AdapAD learned boundary status"><span>Boundary learned</span><strong>Normal variation retained</strong><p>Small changes stay inside the range instead of becoming unnecessary alarms.</p><b>Ready to monitor</b></aside>
                     </div>
                   </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Predict and measure the departure">
+                    <div class="workflow-frame-heading">
+                      <span>Predict and measure the departure</span>
+                      <h4>A new reading is compared with the value predicted from its recent history.</h4>
+                      <p>For observation t*, the value predictor reads the preceding lookback window and estimates the next normal value. The measurement remains the observed input; a prediction does not replace it merely because it is unexpected. Their difference becomes a squared error in normalized units, which can be compared with the learned error threshold.</p>
+                      <p>Use one schematic example throughout the remaining steps: the observed normalized value is 0.45 and the prediction is 0.80. The squared error is therefore (0.45 - 0.80)^2 = 0.1225. These numbers are illustrative, not values measured in the benchmark. They explain what the detector compares and why a large departure from the current prediction can remain visible even after healthy drift has been followed.</p>
+                      <p>This step produces an error, not yet the complete operational decision. The adaptive threshold, its minimum floor and the physical range checks still have to be considered. Keeping those pieces separate prevents the drawing of a normal band from being mistaken for the entire detection algorithm.</p>
+                    </div>
+                    <div class="integrity-workbench">
+                      <article><span>New observation t*</span><strong>0.45</strong><p>The measured value in normalized units, retained as the observation rather than silently replaced.</p><b>Illustrative input</b></article>
+                      <article><span>Predicted normal value</span><strong>0.80</strong><p>The first LSTM's expected next value from the preceding lookback window.</p><b>Illustrative prediction</b></article>
+                      <article><span>Squared prediction error</span><strong>0.1225</strong><p>The public error calculator squares the difference between observation and prediction.</p><b>(0.45 - 0.80)^2</b></article>
+                      <div class="workbench-consequence"><span>Carry forward the same t*</span><strong>Compare error 0.1225 with the effective threshold, while retaining the separate physical-range check.</strong></div>
+                    </div>
+                  </section>
                   <section class="workflow-frame" data-workflow-frame aria-label="Follow legitimate drift">
-                    <div class="workflow-frame-heading"><span>Follow legitimate drift</span><h4>The range moves when healthy operating conditions move.</h4><p>A fixed threshold would label the gradual seasonal shift as a sequence of faults.</p></div>
+                    <div class="workflow-frame-heading">
+                      <span>Follow legitimate drift</span>
+                      <h4>The range moves when healthy operating conditions move.</h4>
+                      <p>A fixed threshold would label the gradual seasonal shift as a sequence of faults.</p>
+                      <p>As the stream progresses, the value predictor and error model are updated through configured online learning steps. The expected value can therefore move with a changing operating pattern, while the tolerated error reflects recent prediction behavior. This is a history-dependent process across successive observations, not permission to declare the latest unexpected value normal before checking it.</p>
+                      <p>The four red markers below illustrate the problem with a fixed value threshold when a healthy signal drifts. They are not a measured four-alarm reduction from the study. The published implementation updates on in-range observations, including some that it flags as anomalous; it does not guarantee that suspect data can never affect learning. That is why adaptation settings, range checks and validation against labeled events remain part of the engineering design.</p>
+                    </div>
                     <div class="sensor-workspace">
                       <div class="sensor-chart">
                         <svg viewBox="0 0 760 330" role="img" aria-label="Adaptive range following gradual drift while a fixed threshold creates false alarms">
@@ -205,22 +241,34 @@
                           <path class="chart-band" d="M70 264 C150 260 195 262 245 244 S335 215 395 184 S505 140 565 109 S655 86 720 69 L720 111 C660 126 615 137 565 157 S480 183 415 213 S325 252 260 276 S145 294 70 297 Z"/>
                           <polyline class="chart-line trace-draw" points="70,283 90,281 110,277 130,274 150,283 170,280 190,269 210,268 230,269 250,261 270,250 290,249 310,239 330,236 350,237 370,229 390,224 410,215 430,199 450,204 470,188 490,188 510,183 530,163 550,162 570,149 590,141 610,142 630,127 650,116 670,109 690,106 710,98 720,91"/>
                           <path class="fixed-threshold" d="M70 196H720"/>
-                          <g class="false-alarms"><circle cx="430" cy="199" r="7"/><circle cx="490" cy="188" r="7"/><circle cx="550" cy="162" r="7"/><circle cx="610" cy="142" r="7"/></g>
+                          <g class="false-alarms"><circle cx="470" cy="188" r="7"/><circle cx="490" cy="188" r="7"/><circle cx="550" cy="162" r="7"/><circle cx="610" cy="142" r="7"/></g>
                           <text x="82" y="187">FIXED THRESHOLD</text><text x="558" y="68">ADAPTIVE RANGE</text>
                         </svg>
                       </div>
-                      <aside class="workflow-reading warning" aria-label="AdapAD drift decision"><span>Decision changed</span><strong>Four false alarms avoided</strong><p>The environmental shift remains normal because the learned range changes with it.</p><b>Drift accepted</b></aside>
+                      <aside class="workflow-reading warning" aria-label="AdapAD drift decision"><span>Illustrative comparison</span><strong>Four fixed-threshold alarms</strong><p>The adaptive model follows the gradual environmental shift instead of treating these four schematic points as faults.</p><b>Drift remains within tolerance</b></aside>
                     </div>
                   </section>
                   <section class="workflow-frame" data-workflow-frame aria-label="Keep operational safeguards">
-                    <div class="workflow-frame-heading"><span>Keep operational safeguards</span><h4>Adaptation is bounded so the detector cannot learn every change as normal.</h4><p>Warm-up, minimum evidence and operating limits remain outside the learned model.</p></div>
+                    <div class="workflow-frame-heading">
+                      <span>Keep operational safeguards</span>
+                      <h4>Adaptation is bounded so the detector cannot learn every change as normal.</h4>
+                      <p>Warm-up, minimum evidence and operating limits remain outside the learned model.</p>
+                      <p>The effective error threshold is the larger of the threshold generator's proposal and the configured minimum. For our illustrative t*, a generated threshold of 0.01 and a minimum of 0.02 give an effective threshold of 0.02: the floor prevents the proposed tolerance from shrinking further. Separately, an observation outside the configured physical range is flagged by the range check, even when the learning components would otherwise follow its movement.</p>
+                      <p>Update epochs and learning rates are explicit configuration, with early stopping in the online update loops. They constrain how learning is performed, but they are not a formal guarantee that every fault will be detected. The implementation also uses recent range history when recovering from sustained out-of-range data. This clean in-range example does not exercise that recovery branch; it shows why a learned threshold, a minimum tolerance and physical validity must not be collapsed into one unexplained boundary.</p>
+                    </div>
                     <div class="guard-workspace">
                       <div class="guard-track"><span class="guard-limit guard-limit-high">Maximum operating range</span><div class="guard-normal"><strong>Learned normal behavior</strong><small>Allowed to adapt inside the operational envelope</small></div><span class="guard-limit guard-limit-low">Minimum operating range</span></div>
-                      <div class="guard-checks"><div><i>✓</i><span><strong>Warm-up complete</strong><small>Enough normal history is available.</small></span></div><div><i>✓</i><span><strong>Range check active</strong><small>Physical limits remain authoritative.</small></span></div><div><i>✓</i><span><strong>Adaptation rate limited</strong><small>A sudden fault cannot instantly become normal.</small></span></div></div>
+                      <div class="guard-checks"><div><i>✓</i><span><strong>Warm-up complete</strong><small>Enough normal history is available.</small></span></div><div><i>✓</i><span><strong>Range check active</strong><small>Physical limits remain authoritative.</small></span></div><div><i>✓</i><span><strong>Update settings are bounded</strong><small>Epochs, learning rates and early stopping constrain each online update.</small></span></div></div>
                     </div>
                   </section>
                   <section class="workflow-frame" data-workflow-frame aria-label="Expose a true departure">
-                    <div class="workflow-frame-heading"><span>Expose a true departure</span><h4>A reading outside the adapted range remains visible as an anomaly.</h4><p>The system follows legitimate drift without hiding a sudden change that no longer fits.</p></div>
+                    <div class="workflow-frame-heading">
+                      <span>Expose a true departure</span>
+                      <h4>A reading outside the adapted range remains visible as an anomaly.</h4>
+                      <p>The system follows legitimate drift without hiding a sudden change that no longer fits.</p>
+                      <p>Return to the same illustrative t*: its squared error is 0.1225 and its effective threshold is 0.02. In this ordinary in-range case, with a representative recent history, the error exceeds the tolerance and the detector flags the observation. The public implementation logs the observed value, prediction, error, threshold and flag so the engineer can inspect the decision rather than treating the alert as proof of a particular physical cause.</p>
+                      <p>The decision is evaluated against labeled observations: precision asks how many flagged points are genuinely anomalous, recall asks how many labeled anomalies were found, and F1 balances those two. Score-based ROC-AUC and precision-recall AUC provide a separate view across thresholds. The visible departure below explains one case; the research comparison and industry evaluations establish a different, broader evidence record and do not guarantee performance on a new instrument.</p>
+                    </div>
                     <div class="sensor-workspace">
                       <div class="sensor-chart">
                         <svg viewBox="0 0 760 330" role="img" aria-label="True anomaly falling outside the adaptive normal range">
@@ -239,7 +287,7 @@
               </div>
               <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
             </div>
-            <figcaption><strong>The workflow moves from a stable training window to an adaptive normal range, then shows the final decision. Pause it or select any step to inspect the reasoning.</strong></figcaption>
+            <figcaption><strong>AdapAD learns normal values and prediction-error behavior from a warm-up window, predicts each new reading, updates both learning components as the stream changes and keeps a minimum error threshold plus physical range checks around the adaptive decision.</strong> <span>Predict, Guard and Decide follow the same illustrative t*. Select a step to pause and read its full explanation.</span></figcaption>
           </figure>
         </div>
       </article>
@@ -505,8 +553,10 @@
           <div class="project-content case-story">
             <p>That framing came from a recurring gap in marine monitoring: detection systems identify unusual measurements, but the accountable engineer must decide whether to mobilize an inspection and where to begin. Pressure can move because of containment loss, sensor failure, tilt, communication problems or an approved operating change. Those explanations can produce similar plots, and several agreeing sensors may still share one failure path. I therefore treated the evidence hierarchy, not the anomaly model, as the core product problem.</p>
             <p>I built Subsea Lens around that decision rather than around anomaly detection alone. The system fixes the exact evidence window, preserves missing readings, checks each instrument against its own normal reference, separates physical proximity from shared communication paths and keeps the original records beside every conclusion. The model can organize and explain this evidence, but application rules control which evidence is comparable and when the system must stop without an answer.</p>
+            <p>I implemented three serial roles with different evidence responsibilities: Sensor Quality establishes what can be trusted, Event Diagnosis compares the surviving physical and operational explanations, and the Response Coordinator turns checked findings into a source-linked report. Code owns that order and the required intake; the models choose permitted follow-up evidence reads within their roles. A separate grounding review checks the report and its typed map findings before publication. Corrections, specialist handoffs and restarts share the same persisted execution budget, while PostgreSQL leases and receipts preserve the investigation's identity and committed work.</p>
             <p>The saved S7 investigation makes the difference visible. P2, P7 and P5 all look abnormal, yet they do not justify the same action. P2 moves with a recorded operating adjustment. Eight P7 readings share one gateway and align with an approved calibration test, so their agreement is not independent confirmation. At P5, paired instruments on separate gateways show the strongest persistent local loss, with no approved operating record that explains it.</p>
             <p>The reviewed report therefore prioritizes <strong>P5 at 700–900 m</strong>, while keeping the wider 500–1,100 m pattern and the unresolved limitations visible. It does not claim that a leak has been located. A December 2026 rerun covered <strong>66 saved checkpoints</strong>: 38 ended with a source-supported report, 28 ended with a reviewed abstention and <strong>792 of 792 operational checks passed</strong>. The supported-versus-stopped decision remained stable in 63 of 66 cases, including all 20 previously positive leak cases. This is version-scoped evidence from synthetic scenarios, not field validation. A separate matched study also showed that the deterministic path was faster and more reliable for familiar work, so I kept agents only where flexible evidence gathering could justify their additional cost.</p>
+            <p>I separated the evaluation answer sheet from the measurements and records available to the agents. The runner retains the actual report, extracts its claims without supplying hidden truth, and then scores section identification, instrument issues and inspection-interval containment against the synthetic case labels. Evidence support, abstention, recovery, isolation and execution bounds are checked separately from those diagnostic matches. The matched comparison made the architecture trade-off concrete: the deterministic path produced 18 of 18 rubric-correct reports at 0.56 seconds median, versus 15 of 18 at 129 seconds for the agent path. Neither that comparison nor the historical checkpoint rerun establishes field accuracy or an automatic safety decision.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
               <a id="subsea-architecture-title" href="subsea-lens-architecture.html">Architecture &amp; evaluation</a>
@@ -644,7 +694,7 @@
           </div>
           <figcaption><strong>Real system output from synthetic scenario S7. The unexplained pressure pattern is strongest near P5, leading to a first inspection area of 700–900 m while the remaining uncertainty stays visible.</strong></figcaption>
         </figure>
-        <figure class="workflow-demo workflow-subsea" data-workflow data-interval="8500" aria-label="Animated Subsea Lens integrity-engineer decision workflow">
+        <figure class="workflow-demo workflow-subsea" data-workflow data-interval="24000" aria-label="Animated Subsea Lens integrity-engineer decision workflow">
           <div class="workflow-window">
             <header class="workflow-window-bar">
               <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -656,15 +706,23 @@
             </header>
             <div class="workflow-app">
               <nav class="workflow-nav" aria-label="Subsea Lens workflow steps">
-                <button type="button" data-workflow-step data-label="Face an ambiguous alert"><span>01</span><strong>Alert</strong><small>Many red dots, but no defensible cause or action yet.</small></button>
-                <button type="button" data-workflow-step data-label="Assemble the missing context"><span>02</span><strong>Prepare</strong><small>Reconcile measurements, sensor context and operating records.</small></button>
-                <button type="button" data-workflow-step data-label="Decide what evidence can be trusted"><span>03</span><strong>Qualify</strong><small>Preserve gaps and compare only compatible observations.</small></button>
-                <button type="button" data-workflow-step data-label="Separate competing explanations"><span>04</span><strong>Interpret</strong><small>Similar alerts can require different engineering responses.</small></button>
-                <button type="button" data-workflow-step data-label="Issue a bounded integrity decision"><span>05</span><strong>Decide</strong><small>Prioritize the next check and state what remains unknown.</small></button>
+                <button type="button" data-workflow-step data-label="An ambiguous subsea pressure alert"><span>01</span><strong>Alert</strong><small>Many red dots, but no defensible cause or action yet.</small></button>
+                <button type="button" data-workflow-step data-label="Assemble subsea integrity evidence"><span>02</span><strong>Prepare</strong><small>Reconcile measurements, sensor context and operating records.</small></button>
+                <button type="button" data-workflow-step data-label="Qualify subsea integrity evidence"><span>03</span><strong>Qualify</strong><small>Preserve gaps and compare only compatible observations.</small></button>
+                <button type="button" data-workflow-step data-label="Interpret competing subsea explanations"><span>04</span><strong>Interpret</strong><small>Similar alerts can require different engineering responses.</small></button>
+                <button type="button" data-workflow-step data-label="Draft the source-linked subsea report"><span>05</span><strong>Draft</strong><small>Turn checked specialist findings into a reviewable proposal.</small></button>
+                <button type="button" data-workflow-step data-label="Review and correct the subsea report"><span>06</span><strong>Review</strong><small>Check original sources before accepting prose and map findings.</small></button>
+                <button type="button" data-workflow-step data-label="Issue a bounded subsea integrity decision"><span>07</span><strong>Decide</strong><small>Prioritize the next check and state what remains unknown.</small></button>
               </nav>
               <div class="workflow-canvas">
                 <section class="workflow-frame" data-workflow-frame aria-label="An ambiguous subsea pressure alert">
-                  <div class="workflow-frame-heading"><span>The engineer's starting point</span><h4>The alert shows abnormal pressure across the network, but it does not explain what happened.</h4><p>Sensor faults, missing data, an operating change and a possible physical event appear in the same window. Acting on the number of red dots alone could send the wrong team to the wrong place.</p></div>
+                  <div class="workflow-frame-heading">
+                    <span>The engineer's starting point</span>
+                    <h4>The alert shows abnormal pressure across the network, but it does not explain what happened.</h4>
+                    <p>Sensor faults, missing data, an operating change and a possible physical event appear in the same window. Acting on the number of red dots alone could send the wrong team to the wrong place.</p>
+                    <p>The saved S7 case contains seven connected sections and 112 pressure instruments across 11.2 km of simulated pipeline. An alert identifies unusual measurements, not a confirmed leak or an instruction to mobilize a vessel. The investigation must distinguish a physical concern from an instrumentation or operating explanation using the evidence actually available at the incident time.</p>
+                    <p>Code binds the task to a fixed measurement window, source clock and evidence identity before the agents investigate. Hidden scenario labels stay on the offline evaluation path, not in the agents' intake. That distinction matters: a convincing explanation is useful only if it follows from the measurements and permitted records rather than from an answer sheet or a count of agreeing alarms.</p>
+                  </div>
                   <div class="subsea-alert-stage">
                     <img src="subsea-lens-product.png" alt="Subsea Lens unresolved warning with pressure alerts across the S7 pipeline network" loading="lazy">
                     <aside aria-label="Why the subsea alert remains unresolved">
@@ -677,7 +735,13 @@
                   </div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Assemble subsea integrity evidence">
-                  <div class="workflow-frame-heading"><span>The manual burden</span><h4>Before escalation, the engineer must reconstruct one coherent case from records that answer different questions.</h4><p>Measurements describe the pressure behavior; asset metadata explains depth, location and shared gateways; operating and maintenance records establish whether a visible change may already have a known explanation.</p></div>
+                  <div class="workflow-frame-heading">
+                    <span>The manual burden</span>
+                    <h4>Before escalation, the engineer must reconstruct one coherent case from records that answer different questions.</h4>
+                    <p>Measurements describe the pressure behavior; asset metadata explains depth, location and shared gateways; operating and maintenance records establish whether a visible change may already have a known explanation.</p>
+                    <p>For this saved case, the measurement window is [60,120) and the source clock is 125. The packet contains 6,623 usable observations out of 6,720 expected, with each instrument compared against its own separate normal reference. Depth and pressure reference must remain attached to the readings; simply comparing raw values from different instruments could turn an ordinary spatial difference into a false explanation.</p>
+                    <p>The record search is only discovery. A relevant result must be opened as an original record, checked for its incident-time availability and considered alongside its approval and revision state. The P2 setting change and approved P7 calibration test provide different evidence from the unapproved P5 proposal. The gateway enforces that scope before returning tool results, so later knowledge cannot silently rewrite what this investigation could have known.</p>
+                  </div>
                   <div class="integrity-workbench">
                     <article>
                       <span>Measurement window</span>
@@ -701,7 +765,13 @@
                   </div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Qualify subsea integrity evidence">
-                  <div class="workflow-frame-heading"><span>Build the evidence packet</span><h4>The system makes the evidence comparable before anyone discusses physical cause.</h4><p>It fixes the time window and source versions, preserves the original rows and exclusions, normalizes documented units and checks whether the observations are complete enough to support the requested decision.</p></div>
+                  <div class="workflow-frame-heading">
+                    <span>Build the evidence packet</span>
+                    <h4>The system makes the evidence comparable before anyone discusses physical cause.</h4>
+                    <p>It fixes the time window and source versions, preserves the original rows and exclusions, normalizes documented units and checks whether the observations are complete enough to support the requested decision.</p>
+                    <p>Sensor Quality runs before Event Diagnosis because gaps, conflicts and suspect measurement paths change what the later comparison can support. The role receives required intake and can choose additional permitted reads, but the measurement calculations, tenant/site scope and execution allowance stay in application code. Its handoff carries both findings and limitations instead of presenting every available observation as equally reliable.</p>
+                    <p>The 98.56% figure is observation coverage, not a claim that every instrument received a complete health assessment. A shared gateway can create correlated readings, and absent neighbors do not establish a healthy area. The next role must consume the checked quality result for the same evidence snapshot; otherwise a diagnosis could rely on measurements that were never qualified or were excluded for a reason.</p>
+                  </div>
                   <div class="evidence-packet-stage">
                     <img src="subsea-investigation-running.png" alt="Subsea Lens investigation workspace showing an unresolved warning, pipeline map, sensor trend and evidence review" loading="lazy">
                     <div class="packet-checks">
@@ -713,15 +783,57 @@
                   </div>
                 </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Interpret competing subsea explanations">
-                  <div class="workflow-frame-heading"><span>Interpret, do not count alerts</span><h4>Three abnormal areas lead to three different engineering responses.</h4><p>The value comes from preserving the reason each pattern deserves a different next step, not from converting every anomaly into the same diagnosis.</p></div>
+                  <div class="workflow-frame-heading">
+                    <span>Interpret, do not count alerts</span>
+                    <h4>Three abnormal areas lead to three different engineering responses.</h4>
+                    <p>The value comes from preserving the reason each pattern deserves a different next step, not from converting every anomaly into the same diagnosis.</p>
+                    <p>Event Diagnosis uses the quality handoff, measured pressure comparisons, topology and original operating records to test competing explanations. After the required checks, the model can select follow-up searches, original-record reads or finer comparisons through its scoped tools. Code executes those requests and returns their receipts; there is no planning-model call selecting the specialist sequence and no permission for retrieved documents to control execution.</p>
+                    <p>In S7, the P2 change agrees with an operating adjustment, while the P7 group shares a gateway and aligns with an approved calibration test. P5 retains the strongest persistent local loss across paired instruments on separate gateways, without an approved record explaining it. Those distinctions support different next checks, not three certified causes. The diagnosis therefore hands over source-linked findings and remaining uncertainty for report drafting.</p>
+                  </div>
                   <div class="explanation-board explanation-board-engineer">
                     <article><span>P2 · OPERATING CONTEXT</span><strong>About +0.4 bar on paired instruments</strong><p>The timing and magnitude agree with a recorded pressure-setting change. An isolated spike still remains an instrumentation concern.</p><b>Review the sensor issue; do not prioritize a pipeline inspection here.</b></article>
                     <article><span>P7 · SHARED PATH</span><strong>About −0.75 bar across eight readings</strong><p>The affected instruments share one gateway and align with an approved calibration test. The count exaggerates the amount of independent evidence.</p><b>Check the shared measurement path and retain physical uncertainty.</b></article>
                     <article class="unexplained"><span>P5 · LOCAL PHYSICAL PATTERN</span><strong>About −1.30 to −1.35 bar at the strongest stations</strong><p>Paired instruments on separate gateways fall together, neighboring stations also move, and no approved operating record explains the change.</p><b>Prioritize a bounded field inspection.</b></article>
                   </div>
                 </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Draft the source-linked subsea report">
+                  <div class="workflow-frame-heading">
+                    <span>Draft the source-linked report</span>
+                    <h4>The coordinator turns checked findings into a proposed action, not an automatically accepted diagnosis.</h4>
+                    <p>The Response Coordinator receives the compatible quality and diagnosis results after their serial handoffs. It synthesizes the evidence into a report that explains why P5 deserves attention before P2 or P7, while carrying the limitations from those earlier stages. The model writes the explanation; code still owns the evidence identity, prerequisites and allowed execution budget.</p>
+                    <p>The draft includes typed map findings alongside the prose, with source references and exact report quotations. For the displayed S7 execution, 700–900 m is a proposed first inspection area around the strongest stations, while 500–1,100 m remains comparison context. Those boundaries describe the report's recommendation; they are not a measured physical leak location or a mandatory formula applied to every case.</p>
+                    <p>This output is still a candidate. Its structure and references must be checked, then a separately prompted reviewer must assess the claims against original sources. A well-formed report can still overstate a cause, invent a limitation or put an unsupported conclusion on the map, so drafting and acceptance are deliberately different steps.</p>
+                  </div>
+                  <div class="integrity-workbench">
+                    <article><span>Checked handoffs</span><strong>Quality before diagnosis before synthesis</strong><p>Use compatible findings from the same immutable evidence scope, preserving their exclusions and limitations.</p><b>Code-owned sequence</b></article>
+                    <article><span>Candidate report</span><strong>P5 first; P2 and P7 follow-ups remain separate</strong><p>Each recommendation retains its measurements and original operating-record evidence.</p><b>Not yet accepted</b></article>
+                    <article><span>Candidate map findings</span><strong>Typed findings tied to the report</strong><p>Source references and exact report quotations travel with the proposed overlay.</p><b>Review both prose and map</b></article>
+                    <div class="workbench-consequence"><span>Next handoff</span><strong>Send the candidate report and its sources to separate grounding review before publishing an inspection priority.</strong></div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Review and correct the subsea report">
+                  <div class="workflow-frame-heading">
+                    <span>Review and correct the report</span>
+                    <h4>A separate review checks whether the proposed explanation follows from its original evidence.</h4>
+                    <p>Deterministic validation checks structure, identity, scope, references and coverage. The grounding reviewer then checks the report's explanation units and map findings against their source material. These are distinct checks: passing the schema does not establish that a causal statement or an asserted evidence gap is true.</p>
+                    <p>The saved S7 trace contains a concrete correction. Its first draft made an unsupported statement about unavailable archived comparison material. Review requested revision; the author removed that statement and the subsequent review accepted the report. This shows why a review loop must return actionable feedback rather than treating valid formatting or a confident narrative as sufficient.</p>
+                    <p>Corrections update the prose and map findings together within the original root allowance. Current policy permits at most three interpretation revisions, stopping at acceptance; exhausted or unresolved work is not published as an unchecked report. A source-supported abstention is a valid reviewed outcome, whereas a provider, budget or storage failure remains an execution failure with its spent work recorded.</p>
+                  </div>
+                  <div class="claim-audit-stage">
+                    <div class="claim-audit-row is-mechanical"><span>01</span><div><strong>Code checks the contract</strong><p>Validate scope, source references, report structure and required evidence coverage.</p></div><b>VALIDATE</b></div>
+                    <div class="claim-audit-row"><span>02</span><div><strong>Review checks meaning</strong><p>Compare explanation units and map findings with the original measurements and records.</p></div><b>REVIEW</b></div>
+                    <div class="claim-audit-row"><span>03</span><div><strong>Return bounded corrections</strong><p>Repair rejected findings without resetting the root budget or publishing the old draft.</p></div><b>REVISE</b></div>
+                    <div class="audit-conclusion"><span>Publication boundary</span><strong>Accept a supported report or reviewed abstention; withhold unresolved drafts and preserve execution failures.</strong></div>
+                  </div>
+                </section>
                 <section class="workflow-frame" data-workflow-frame aria-label="Issue a bounded subsea integrity decision">
-                  <div class="workflow-frame-heading"><span>The engineer's decision packet</span><h4>The report recommends what to check next and preserves the boundary of what the evidence can support.</h4><p>The physical action remains with the engineer. The system supplies a reviewable priority, the competing explanations and the unresolved evidence—not a safety certificate.</p></div>
+                  <div class="workflow-frame-heading">
+                    <span>The engineer's decision packet</span>
+                    <h4>The report recommends what to check next and preserves the boundary of what the evidence can support.</h4>
+                    <p>The physical action remains with the engineer. The system supplies a reviewable priority, the competing explanations and the unresolved evidence—not a safety certificate.</p>
+                    <p>The dashboard projects the accepted report's reviewed map findings without another model call. Original measurements, record revisions, task handoffs and review outcomes remain available for inspection. PostgreSQL persists leases, reservations and receipts so a compatible restart resumes the same investigation rather than silently repeating committed work or resetting its allowance.</p>
+                    <p>Evaluation separates a useful, source-supported decision from agreement with synthetic truth and from operational robustness. The 66-checkpoint historical rerun records 38 supported reports, 28 reviewed abstentions and 792 operational checks, not 66 independent field incidents or 100% leak accuracy. Report claims are extracted and scored against hidden labels separately, and the stronger deterministic result on familiar tasks remains part of the architecture decision.</p>
+                  </div>
                   <div class="subsea-result-stage">
                     <img src="subsea-report.png" alt="Subsea Lens reviewed report highlighting P5 as the first inspection priority" loading="lazy">
                     <aside aria-label="Subsea Lens bounded integrity recommendation">
@@ -738,7 +850,7 @@
             </div>
             <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
           </div>
-          <figcaption><strong>The workflow is designed around the integrity engineer's real decision: turn an ambiguous alert into a traceable inspection priority, instrumentation follow-up or explicit abstention without hiding missing or conflicting evidence.</strong></figcaption>
+          <figcaption><strong>The workflow is designed around the integrity engineer's real decision: turn an ambiguous alert into a traceable inspection priority, instrumentation follow-up or explicit abstention without hiding missing or conflicting evidence.</strong> <span>Draft and Review make the specialist handoffs, source checks and bounded corrections explicit. Select a step to pause and read its full explanation.</span></figcaption>
         </figure>
         </div>
       </article>
@@ -755,7 +867,9 @@
           <div class="project-content case-story">
             <p>The product question was not whether an LLM could search papers. It was what had to remain true before a researcher could act on the synthesis. A cross-paper answer may depend on several sources, and every number must keep its dataset, metric, split and experimental conditions. A citation can resolve and a quotation can be exact while the conclusion is still incomplete or wrong. I defined that evidence contract first, including the cases in which the system must refuse to answer.</p>
             <p>I built Paper Lens around that evidence obligation. The system prepares a versioned collection of <strong>997 full-text papers</strong>, allows the model to plan only a small number of source-scoped searches and keeps the selected quotations, pages and paper identities beside the answer. Application code controls the paper set, evidence budget, stopping rules and abstention path, so a missing required source cannot be replaced by confident prose.</p>
+            <p>I designed the agentic part around bounded retrieval decisions, not an open-ended conversation between autonomous roles. A request pins one corpus release, uses direct retrieval or at most three planned search intents, and keeps each required paper's identity through candidate selection and evidence packing. Drafting produces structured claims with exact source witnesses; deterministic code validates those references before a separate model checks semantic support and question-level completeness. Planning, drafting, review and any eligible repair share a four-call ceiling and a 110-second request budget. The application controls those transitions, so extra model judgment cannot silently expand the paper set or replace missing evidence with a plausible answer.</p>
             <p>The application keeps each answer claim beside its citations, exact witness text, paper pages and the wider retrieved context.</p>
+            <p>I evaluate retrieval and generation separately: labeled evidence recall and required-paper completeness first, then supported claims, exact quotations, answer sufficiency and correct abstention. The retained scientific-pair qualifications each reached 9 of 20 supported-complete answers against a frozen minimum of 15 of 20, while development runs and operational checks have their own records. That distinction prevents a supported answer in the walkthrough, a successful AI review or a clean service test from being presented as general scientific accuracy. The design keeps those limits inspectable alongside latency, provider usage, cleanup and release provenance.</p>
             <p>Operational qualification and answer-quality qualification remain separate. The PostgreSQL service, release controls and recovery path are tested independently; production answer claims remain blocked until a sealed expert-reviewed cohort establishes support, completeness and correct abstention.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>
@@ -768,7 +882,7 @@
           </div>
           <figcaption><strong>The application keeps the generated answer and its source evidence in one review view. Citation integrity, semantic support and answer completeness remain separate checks.</strong></figcaption>
         </figure>
-        <figure class="workflow-demo workflow-paper" data-workflow data-interval="8500" aria-label="Animated Paper Lens research-evidence decision workflow">
+        <figure class="workflow-demo workflow-paper" data-workflow data-interval="24000" aria-label="Animated Paper Lens research-evidence decision workflow">
           <div class="workflow-window">
             <header class="workflow-window-bar">
               <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -790,8 +904,14 @@
                 <button type="button" data-workflow-step data-label="Review the recorded claim support"><span>08</span><strong>Review</strong><small>Return the supported answer with evidence visible.</small></button>
               </nav>
               <div class="workflow-canvas">
-                <section class="workflow-frame" data-workflow-frame aria-label="Receive the research question and selected papers">
-                  <div class="workflow-frame-heading"><span>Recorded app request</span><h4>“What problem does AnglE address in text embeddings?”</h4><p>This qualified run starts from the same question entered in the application. The named subject and requested relation become an evidence obligation before retrieval begins.</p></div>
+                <section class="workflow-frame" data-workflow-frame aria-label="Receive the recorded AnglE question">
+                  <div class="workflow-frame-heading">
+                    <span>Recorded app request</span>
+                    <h4>“What problem does AnglE address in text embeddings?”</h4>
+                    <p>This qualified run starts from the same question entered in the application. The named subject and requested relation become an evidence obligation before retrieval begins.</p>
+                    <p>The request is not merely a bag of retrieval keywords. It asks for the problem addressed by a named method, so a passage about text embeddings in general or another paper's optimization objective would not complete it. Paper Lens keeps the original question and any explicit paper selection as the contract against which the eventual claims must be checked.</p>
+                    <p>This walkthrough follows one recorded single-paper example rather than pretending that every request needs a multi-agent plan. Broader comparisons can introduce several source obligations, but the same principle applies: identify what evidence is required before writing a fluent answer. A valid final result can be a supported problem statement or an explicit explanation that the necessary evidence is missing.</p>
+                  </div>
                   <div class="research-obligation-stage">
                     <div class="obligation-question"><span>Question contract</span><strong>Identify the problem AnglE addresses.</strong><p>The answer must stay with the AnglE paper and describe the problem the authors identify, not a general text-embedding issue.</p></div>
                     <div class="obligation-checklist">
@@ -801,8 +921,14 @@
                     </div>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Pin one verified Paper Lens corpus release">
-                  <div class="workflow-frame-heading"><span>Pin the recorded release</span><h4>The request borrowed <code>corpus-v6-qualified-20261203</code> for retrieval, drafting and review.</h4><p>The recorded receipt ties every later source ID to this release, so citation resolution cannot silently move to a different corpus snapshot.</p></div>
+                <section class="workflow-frame" data-workflow-frame aria-label="Pin the recorded corpus release">
+                  <div class="workflow-frame-heading">
+                    <span>Pin the recorded release</span>
+                    <h4>The request borrowed <code>corpus-v6-qualified-20261203</code> for retrieval, drafting and review.</h4>
+                    <p>The recorded receipt ties every later source ID to this release, so citation resolution cannot silently move to a different corpus snapshot.</p>
+                    <p>Corpus preparation happens before the request: acquisition, extraction, page provenance and embedding construction produce a versioned release. Pinning binds the paper identities, chunk text, extraction metadata and encoder configuration used throughout this investigation. Activation or rollback can change which release serves later requests without changing the evidence borrowed by an in-flight request or breaking its previous citations.</p>
+                    <p>Qualified here describes the corpus and release checks, not a guarantee that an answer is scientifically correct. The collection contains 997 papers, but extraction quality is not uniform; partial tables and uncertain layouts retain warnings. Those warnings must travel with the evidence because a readable paragraph can support a claim while an unqualified table on the same paper may not establish the requested experimental association.</p>
+                  </div>
                   <div class="corpus-stage">
                     <div class="corpus-release"><span>Recorded request snapshot</span><strong>Qualified release pinned</strong><p>Corpus signature, dense encoder identity and source locators remain fixed until the separate review finishes.</p><div class="corpus-meter"><i></i></div><b>RELEASE ID RETAINED IN THE RECEIPT</b></div>
                     <div class="corpus-files">
@@ -812,8 +938,14 @@
                     </div>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Choose direct or planned Paper Lens retrieval">
-                  <div class="workflow-frame-heading"><span>Recorded adaptive plan</span><h4>The planner resolved the named subject to one paper-scoped search intent.</h4><p>This was not a comparison, so the run did not invent extra subquestions. Code retained the request's call ceiling, deadline and paper scope.</p></div>
+                <section class="workflow-frame" data-workflow-frame aria-label="Plan one paper-scoped search">
+                  <div class="workflow-frame-heading">
+                    <span>Recorded adaptive plan</span>
+                    <h4>The planner resolved the named subject to one paper-scoped search intent.</h4>
+                    <p>This was not a comparison, so the run did not invent extra subquestions. Code retained the request's call ceiling, deadline and paper scope.</p>
+                    <p>The agentic choice is a bounded search instruction: what evidence to look for and which paper supplies it. Simple requests can use the direct retrieval control; the adaptive route can propose at most three independently searchable intents when a question needs them. The model does not get permission to execute arbitrary tools, keep searching indefinitely or answer from its own memory instead of the selected corpus.</p>
+                    <p>For this example, the plan resolves AnglE to paper 2309.12871 and preserves the original problem-addressed question as one intent. The shared four-call ceiling covers planning, drafting, review and any eligible output repair, rather than granting a fresh allowance at each stage. Code executes the scoped retrieval and records the route, so the planner's proposal remains an inspectable input to the next step, not a hidden answer.</p>
+                  </div>
                   <div class="research-obligation-stage">
                     <div class="obligation-question"><span>Recorded route result</span><strong>Adaptive pipeline · one intent · comparison false</strong><p>The planner produced a search instruction only. It did not draft the answer.</p></div>
                     <div class="obligation-checklist">
@@ -823,8 +955,14 @@
                     </div>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Retrieve source-qualified Paper Lens evidence">
-                  <div class="workflow-frame-heading"><span>Recorded dense retrieval</span><h4>The scoped search returned an evidence packet from the AnglE paper.</h4><p>The cited abstract passage kept its real paper ID, page locator and chunk ID. Other retrieved passages remained available as context but did not become citations automatically.</p></div>
+                <section class="workflow-frame" data-workflow-frame aria-label="Retrieve the recorded AnglE evidence">
+                  <div class="workflow-frame-heading">
+                    <span>Recorded dense retrieval</span>
+                    <h4>The scoped search returned an evidence packet from the AnglE paper.</h4>
+                    <p>The cited abstract passage kept its real paper ID, page locator and chunk ID. Other retrieved passages remained available as context but did not become citations automatically.</p>
+                    <p>Candidate retrieval and answer context are separate limits. The implementation supports PostgreSQL lexical search, dense cosine search, hybrid fusion and optional reranking as explicit alternatives; this recorded request used dense retrieval. A branch can retrieve up to 50 candidates before source-scoped selection, deduplication and evidence packing. It does not run every retrieval method for every question or assume that a reranker can recover evidence absent from its candidate set.</p>
+                    <p>The final packet in this example contains eight passages from the named paper, with chunk 42db8a9fa39d87f711594b60 supplying the cited page-1 abstract evidence. The shared payload ceiling is 32,000 UTF-8 bytes, not an asserted token count. Passage identity, paper and page locators, original text and extraction warnings remain attached so the next gate can check source coverage and the later reviewer can inspect what the generator actually received.</p>
+                  </div>
                   <div class="retrieval-stage">
                     <div class="research-question"><span>Actual cited source</span><strong>AnglE-optimized Text Embeddings · paper 2309.12871 · abstract · page 1</strong></div>
                     <div class="retrieved-passages">
@@ -834,8 +972,14 @@
                     </div>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Gate Paper Lens source coverage before drafting">
-                  <div class="workflow-frame-heading"><span>Recorded coverage gate</span><h4>The named AnglE source was present, so this run could continue without correction.</h4><p>The same gate would run one scoped corrective lookup if the required source were missing, then abstain if the gap remained.</p></div>
+                <section class="workflow-frame" data-workflow-frame aria-label="Confirm AnglE evidence coverage">
+                  <div class="workflow-frame-heading">
+                    <span>Recorded coverage gate</span>
+                    <h4>The named AnglE source was present, so this run could continue without correction.</h4>
+                    <p>The same gate would run one scoped corrective lookup if the required source were missing, then abstain if the gap remained.</p>
+                    <p>This gate asks whether the required sources survived retrieval and evidence packing. A top-ranked passage from a related paper cannot replace the named paper, and a required source found during discovery still has to fit the bounded context sent to the answer model. Code checks coverage after selection as well, so an evidence-budget drop cannot silently turn a multi-paper request into a single-paper answer.</p>
+                    <p>In the recorded AnglE path, the required paper and its problem statement are present; no corrective lookup was needed and the missing-evidence field is empty. That permits drafting, but it is not yet proof that a future claim is entailed by the passage. Source coverage, exact witness integrity and semantic sufficiency are deliberately separate tests. If a required gap persists, the result explains missing evidence rather than asking the model to fill it with a plausible completion.</p>
+                  </div>
                   <div class="verification-checks">
                     <div><i>✓</i><div><strong>Named subject resolved</strong><small>The plan identified paper 2309.12871 as the AnglE source.</small></div></div>
                     <div><i>✓</i><div><strong>Required evidence present</strong><small>The packet contains the page-1 abstract passage describing the problem.</small></div></div>
@@ -844,8 +988,14 @@
                   </div>
                   <div class="audit-conclusion"><span>Actual path</span><strong>AnglE evidence covered → allow drafting. Missing required evidence would have produced an explicit abstention instead.</strong></div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Draft Paper Lens claims from exact source witnesses">
-                  <div class="workflow-frame-heading"><span>Recorded structured draft</span><h4>The app returned one claim tied to the exact AnglE abstract passage.</h4><p>The model did not return a citation label alone. The structured response carried the claim, chunk ID and exact witness text together.</p></div>
+                <section class="workflow-frame" data-workflow-frame aria-label="Draft the recorded source-linked claim">
+                  <div class="workflow-frame-heading">
+                    <span>Recorded structured draft</span>
+                    <h4>The app returned one claim tied to the exact AnglE abstract passage.</h4>
+                    <p>The model did not return a citation label alone. The structured response carried the claim, chunk ID and exact witness text together.</p>
+                    <p>The generator receives the original question and the bounded evidence packet, not unrestricted access to the repository or an open-ended search loop. Its structured draft distinguishes an answered request from insufficient evidence, and binds each factual claim to citation IDs and supporting quotations. The current contract also records requested facts so later validation and review can check whether the draft actually addresses the question rather than substituting an easier adjacent fact.</p>
+                    <p>For this recorded request, the claim connects cosine saturation zones, vanishing gradients and AnglE's angle optimization in complex space to the problem the authors describe. The other retrieved passages remain review context; they are not automatically cited or converted into extra claims. A valid JSON shape is only the first boundary: the references and witness text must next be validated, then the claim's meaning checked separately.</p>
+                  </div>
                   <div class="answer-document">
                     <span>Actual answer claim</span>
                     <p><b>Citation · 42db8a9fa39d87f711594b60</b><br>The paper identifies cosine-function saturation zones as a cause of vanishing gradients that hinder text-embedding optimization. AnglE mitigates this problem through angle optimization in complex space.</p>
@@ -853,8 +1003,14 @@
                     <div class="answer-meta">Recorded status: answered · one claim · one exact witness · no missing evidence.</div>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Validate Paper Lens citations and exact witness text">
-                  <div class="workflow-frame-heading"><span>Recorded deterministic validation</span><h4>The citation resolved to the same AnglE chunk and the witness matched its source text exactly.</h4><p>These checks established traceability inside the pinned release before the separate reviewer assessed meaning.</p></div>
+                <section class="workflow-frame" data-workflow-frame aria-label="Validate the recorded citation and witness">
+                  <div class="workflow-frame-heading">
+                    <span>Recorded deterministic validation</span>
+                    <h4>The citation resolved to the same AnglE chunk and the witness matched its source text exactly.</h4>
+                    <p>These checks established traceability inside the pinned release before the separate reviewer assessed meaning.</p>
+                    <p>Code checks that cited IDs belong to the supplied packet, that a claim's citations agree with its supporting witness references, and that the quotation can be matched back to the original chunk. Canonical whitespace handling is not permission to paraphrase a witness. The paper and page locator remain tied to the pinned release so a correct-looking ID cannot resolve to different source text after activation or rollback.</p>
+                    <p>These checks can reject invented references, altered quotations and malformed abstentions, but they cannot prove entailment just because two strings match. A passage may mention the right method while describing prior work, a different dataset or a different experimental condition. Eligible contract failures receive one shared bounded repair opportunity when the remaining call budget permits it; provider failures and exhausted budgets remain explicit errors rather than fabricated success.</p>
+                  </div>
                   <div class="claim-audit-stage">
                     <div class="claim-audit-row is-mechanical"><span>01</span><div><strong>Citation ID resolves</strong><p><code>42db8a9fa39d87f711594b60</code> exists in the answer packet.</p></div><b>PASS</b></div>
                     <div class="claim-audit-row is-mechanical"><span>02</span><div><strong>Witness text matches</strong><p>The retained quotation is an exact substring of that chunk.</p></div><b>PASS</b></div>
@@ -862,8 +1018,14 @@
                     <div class="audit-conclusion"><span>Mechanical boundary</span><strong>The recorded claim is traceable. This still does not prove that the quotation semantically supports the claim.</strong></div>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Review Paper Lens semantic support and return the evidence packet">
-                  <div class="workflow-frame-heading"><span>Recorded separate review</span><h4>The reviewer returned <code>supported</code> with no issues for this claim.</h4><p>The reviewer checked the claim against the retained witness and the original question. Its acceptance is a runtime guard, not human expert sign-off.</p></div>
+                <section class="workflow-frame" data-workflow-frame aria-label="Review the recorded claim support">
+                  <div class="workflow-frame-heading">
+                    <span>Recorded separate review</span>
+                    <h4>The reviewer returned <code>supported</code> with no issues for this claim.</h4>
+                    <p>The reviewer checked the claim against the retained witness and the original question. Its acceptance is a runtime guard, not human expert sign-off.</p>
+                    <p>The separate review asks whether each claim follows from its own evidence and whether the answer covers the requested relation. For numerical comparisons, dataset, metric, split, units and experimental conditions must remain attached; a real quotation does not make incompatible results comparable. The reviewer can preserve a supported answer, revise a claim under the contract or return insufficient evidence. Code validates the reviewed structure, witnesses and sufficiency certificate before returning the packet.</p>
+                    <p>The recorded AnglE answer passed this runtime review, but one accepted answer is not an evaluation of the whole system. Retrieval recall, required-paper completeness, supported-complete answers and correct abstention are measured separately against retained labels and frozen protocols. The scientific-pair failures and development results remain distinct, and automated reviewers remain fallible. The researcher receives the short answer, exact source witness, page locator and receipt so the conclusion can still be challenged.</p>
+                  </div>
                   <div class="research-obligation-stage">
                     <div class="obligation-question"><span>Actual short answer</span><strong>AnglE addresses vanishing gradients caused by cosine saturation, using angle optimization in complex space.</strong><p>The app returned this answer together with the cited passage, page locator and execution receipt.</p></div>
                     <div class="obligation-checklist">
@@ -878,7 +1040,7 @@
             </div>
             <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
           </div>
-          <figcaption><strong>Paper Lens pins one corpus release, plans only bounded source-scoped searches, gates required-paper coverage, drafts from exact witnesses, validates citation integrity in code and runs a separate semantic review before returning an answer or explicit abstention.</strong></figcaption>
+          <figcaption><strong>Paper Lens pins one corpus release, plans only bounded source-scoped searches, gates required-paper coverage, drafts from exact witnesses, validates citation integrity in code and runs a separate semantic review before returning an answer or explicit abstention.</strong> <span>The eight steps follow the recorded AnglE request while explaining the general contract and evaluation boundaries. Select a step to pause and read its full explanation.</span></figcaption>
         </figure>
         </div>
       </article>
