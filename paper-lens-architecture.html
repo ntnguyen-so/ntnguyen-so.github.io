@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Paper Lens | Scientific RAG, Corpus Engineering &amp; Evaluation | Ngoc Thanh Nguyen</title>
-  <meta name="description" content="How Paper Lens builds a licensed, provenance-backed research corpus, performs bounded adaptive retrieval, preserves exact evidence and remains a production candidate after its archived v10 semantic release gate failed.">
+  <title>Paper Lens | Evidence-grounded research review | Ngoc Thanh Nguyen</title>
+  <meta name="description" content="Paper Lens helps research reviewers ask questions across selected papers and inspect the exact passages and pages behind each answer, or receive a clear refusal when evidence is insufficient.">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/paper-lens-architecture.html">
   <link rel="stylesheet" href="styles.css?v=20261206-7">
@@ -21,10 +21,10 @@
   <main class="container case-study" id="main">
     <article>
       <header class="case-study-heading">
-        <p class="eyebrow">SCIENTIFIC RAG AS AN EVIDENCE SYSTEM</p>
+        <p class="eyebrow">EVIDENCE-GROUNDED RESEARCH REVIEW</p>
         <h1>Paper Lens</h1>
-        <p class="case-study-lead">A research answer is useful only when the required papers, exact supporting passages and remaining evidence gaps survive the complete path from source acquisition to review.</p>
-        <p>I built Paper Lens as a corpus, retrieval, answering and operations system rather than a prompt around a folder of PDFs. It can shorten evidence review by keeping each claim beside its source paper, page and exact quotation. It is also deliberately honest about its current boundary: the service is operationally release-engineered, but the archived v10 semantic release gate failed.</p>
+        <p class="case-study-lead">A reviewer asks a question across selected papers and receives either a supported answer with exact passages and page locations, or a clear refusal when the evidence is incomplete.</p>
+        <p>Paper Lens keeps the answer, supporting quotations and source pages in one review view. The researcher can inspect each claim, open the original context and decide whether the synthesis is strong enough to use without reconstructing the evidence trail across dozens of PDFs.</p>
       </header>
 
       <nav class="case-study-nav" aria-label="Architecture sections">
@@ -41,18 +41,11 @@
         <figcaption><span>Application output</span><strong>The answer, exact witness, page locator and wider source context remain reviewable together</strong></figcaption>
       </figure>
 
-      <div class="case-study-at-glance">
-        <article><span>Research outcome</span><p>Return a supportable synthesis or explain which selected source or evidence obligation is still missing.</p></article>
-        <article><span>Corpus boundary</span><p>The verified release contains 997 papers and 57,860 passages, with partial extraction retained as an explicit status.</p></article>
-        <article><span>Operational status</span><p>Immutable releases, service controls, restart-safe quotas and recovery drills form a production-candidate operations boundary.</p></article>
-        <article><span>Semantic status</span><p>The sealed v10 run completed cleanly but reached 12 supported-complete cases out of 20; the release gate failed.</p></article>
-      </div>
-
       <section id="research-decision" aria-labelledby="research-decision-title">
         <p class="section-kicker">01 / RESEARCH DECISION</p>
-        <h2 id="research-decision-title">Define what must be supported before generating the synthesis.</h2>
-        <p>A researcher may ask for one fact, a comparison across selected papers or a numerical result whose meaning depends on its dataset, metric, split, unit and experimental conditions. In each case, a valid citation identifier is necessary but insufficient. The cited text may discuss an adjacent method, omit one required source or report a number under conditions that cannot be compared with the others.</p>
-        <p>Paper Lens turns the question and selected-paper scope into an evidence contract. Each answer claim carries exact witness text, paper and page identity; extraction limitations remain attached; and missing required evidence produces an explicit abstention rather than a plausible completion. The researcher receives material that can be challenged against the original source instead of an opaque summary that asks to be trusted.</p>
+        <h2 id="research-decision-title">Help the reviewer check the answer without repeating the search.</h2>
+        <p>A cross-paper question can depend on several sources, and a real citation does not guarantee a complete synthesis. One required paper may be missing, a quotation may support only part of a claim, or two reported results may use different datasets, metrics or experimental conditions.</p>
+        <p>The reviewer selects the papers and asks the question. Paper Lens returns a short answer whose claims are linked to exact quotations, pages and source papers, together with the surrounding retrieved context. If the required evidence is absent, it explains the gap instead of filling it with a plausible answer. The researcher remains responsible for the final interpretation, but the work needed to verify or challenge the synthesis is kept in one place.</p>
       </section>
 
       <section id="corpus-pipeline" aria-labelledby="corpus-pipeline-title">
