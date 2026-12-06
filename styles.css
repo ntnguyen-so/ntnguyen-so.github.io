@@ -59,6 +59,7 @@ h1 span { color: var(--accent); }
 .core-stack-groups strong { color: #b8cec2; }
 .cv-link { display: inline-block; color: var(--accent); margin-top: 1.4rem; font-size: .85rem; font-weight: 600; }
 .hero-cv-links { display: flex; flex-wrap: wrap; gap: .7rem 1.2rem; margin-top: 1.2rem; }
+[data-outside-asia][hidden] { display: none; }
 .hero-cv-links .cv-link { margin-top: 0; }
 .note-tags { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.5rem; }
 .note-tags span { border: 1px solid #547367; border-radius: 30px; padding: .2rem .6rem; font-size: .68rem; color: #dae3d8; }
