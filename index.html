@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://ngocthanhnguyen.me/">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/">
-  <link rel="stylesheet" href="styles.css?v=20261206-3">
+  <link rel="stylesheet" href="styles.css?v=20261206-4">
   <script src="workflow.js?v=20261205-1" defer></script>
 </head>
 <body>
@@ -871,11 +871,12 @@
     <section class="approach-section" id="approach" aria-labelledby="approach-title">
       <div class="container">
         <p class="eyebrow">HOW I WORK</p>
-        <h2 id="approach-title">Building the model is only part of the job.</h2>
+        <h2 id="approach-title">A consistent engineering method across four systems.</h2>
         <div class="principles">
-          <article><span class="principle-number">01</span><h3>Make it useful to the people doing the work.</h3><p>For a cloud engineer, that can mean getting the information needed to answer a customer. For a pipeline engineer, it means understanding which readings support a finding and what to check next. I design the software around that task.</p></article>
-          <article><span class="principle-number">02</span><h3>Check the data as well as the answer.</h3><p>My sensor research and dashboard work have both involved unreliable data. In Subsea Lens, agents check measurement quality before assessing causes, and reports are reviewed against their sources. A convincing explanation is not enough on its own.</p></article>
-          <article><span class="principle-number">03</span><h3>Take responsibility beyond the prototype.</h3><p>My experience includes integrating ML into a cloud platform, maintaining financial software on call, and leading an embedded-software team. I work on the APIs, data processing, testing, and operational problems around the AI, not just the model.</p></article>
+          <article><span class="principle-number">01</span><h3>Start with the decision.</h3><p>AdapAD decides whether a new reading still fits an evolving normal range. MuMSAD selects one detector for a complete multivariate day. Subsea Lens prioritizes an inspection or stops, while Paper Lens determines whether the evidence is complete enough to answer.</p></article>
+          <article><span class="principle-number">02</span><h3>Keep evidence inspectable.</h3><p>Time windows, detector choices, parameter contributions, sensor records and paper quotations remain attached to the result. Missing or incompatible evidence stays visible instead of being hidden behind a confident prediction.</p></article>
+          <article><span class="principle-number">03</span><h3>Make complexity earn its place.</h3><p>I compare detector candidates, retrieval strategies and deterministic, single-agent and specialist workflows before keeping an extra stage. Accuracy, evidence coverage, latency and failure behavior decide whether the added complexity remains.</p></article>
+          <article><span class="principle-number">04</span><h3>Own the system around the model.</h3><p>I build the data preparation, APIs, PostgreSQL state, release controls, checkpoints, observability and tests needed to operate the workflow. The model is one component of a system that must recover, explain itself and fail safely.</p></article>
         </div>
       </div>
     </section>

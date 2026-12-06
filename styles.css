@@ -132,7 +132,7 @@ figcaption { display: flex; flex-wrap: wrap; gap: .4rem 1rem; justify-content: s
 figcaption span { color: var(--muted); }
 .boundary { font-size: .76rem; color: #59665e; border-left: 2px solid #baa25e; padding-left: .8rem; margin-top: 1.2rem; }
 .approach-section { background: #e9ede2; padding-block: 4.5rem; }
-.principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-top: 2.5rem; }
+.principles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.5rem; margin-top: 2.5rem; }
 .principle-number { font-size: .8rem; color: var(--green); font-weight: 700; }
 .principles h3 { font-size: 1.25rem; margin-top: .75rem; letter-spacing: -.02em; }
 .principles p { color: var(--muted); font-size: .92rem; margin-top: .9rem; }
