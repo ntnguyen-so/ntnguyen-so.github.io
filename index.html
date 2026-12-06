@@ -700,8 +700,8 @@
           <div class="project-content case-story">
             <p>The product question was not whether an LLM could search papers. It was what had to remain true before a researcher could act on the synthesis. A cross-paper answer may depend on several sources, and every number must keep its dataset, metric, split and experimental conditions. A citation can resolve and a quotation can be exact while the conclusion is still incomplete or wrong. I defined that evidence contract first, including the cases in which the system must refuse to answer.</p>
             <p>I built Paper Lens around that evidence obligation. The system prepares a versioned collection of <strong>997 full-text papers</strong>, allows the model to plan only a small number of source-scoped searches and keeps the selected quotations, pages and paper identities beside the answer. Application code controls the paper set, evidence budget, stopping rules and abstention path, so a missing required source cannot be replaced by confident prose.</p>
-            <p>One AnglE run shows the intended review experience. Paper Lens returned two concise claims with citation [1], kept <strong>eight retrieved passages</strong> open below the answer and linked the evidence back to the original paper pages. The run completed in <strong>16.42 seconds</strong>. This is a product example, not the quality claim: checking a citation identifier still does not prove that the passage supports the conclusion.</p>
-            <p>The December 2026 sealed rehearsal used the shipped configuration against the verified corpus. It completed all six cases without an execution error, answered all four answerable questions and correctly refused both unanswerable questions. A separate AI judge marked all four answers supported and complete, while retrieval captured every required evidence item in three of the four answerable cases. I still blocked a production claim because the entire rehearsal was annotated and judged by AI. The release gate rejects that protocol before scoring the answers; production qualification still requires the full 120-case cohort with two independent human annotations and a distinct human adjudicator.</p>
+            <p>The application keeps each answer claim beside its citations, exact witness text, paper pages and the wider retrieved context. This makes the synthesis inspectable without pretending that a valid citation identifier proves semantic support.</p>
+            <p>Operational qualification and answer-quality qualification remain separate. The PostgreSQL service, release controls and recovery path are tested independently; production answer claims remain blocked until a sealed expert-reviewed cohort establishes support, completeness and correct abstention.</p>
             <div class="project-links">
               <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>
               <a href="paper-lens-architecture.html">Architecture &amp; evaluation</a>
@@ -835,9 +835,9 @@
             </div>
           </template>
           <div class="case-output case-output-paper">
-            <img src="paper-lens-product.png" alt="Paper Lens answer shown beside eight retrieved source passages" loading="eager">
+            <img src="paper-lens-product.png" alt="Paper Lens answer shown beside its retrieved source evidence" loading="eager">
           </div>
-          <figcaption><strong>The real application keeps the generated answer and eight retrieved passages in the same view. It also states the important boundary: checking a citation identifier does not prove that the passage supports the claim.</strong></figcaption>
+          <figcaption><strong>The application keeps the generated answer and its source evidence in one review view. Citation integrity, semantic support and answer completeness remain separate checks.</strong></figcaption>
         </figure>
         <figure class="workflow-demo workflow-paper" data-workflow data-interval="8500" aria-label="Animated Paper Lens research-evidence decision workflow">
           <div class="workflow-window">
@@ -851,76 +851,105 @@
             </header>
             <div class="workflow-app">
               <nav class="workflow-nav" aria-label="Paper Lens workflow steps">
-                <button type="button" data-workflow-step data-label="Recognize a plausible but unproven answer"><span>01</span><strong>Risk</strong><small>A polished answer can still misuse or omit evidence.</small></button>
-                <button type="button" data-workflow-step data-label="Define the evidence obligation"><span>02</span><strong>Scope</strong><small>List the papers, claims and conditions the answer must cover.</small></button>
-                <button type="button" data-workflow-step data-label="Retrieve exact source evidence"><span>03</span><strong>Evidence</strong><small>Keep quotations, pages and paper identity attached.</small></button>
-                <button type="button" data-workflow-step data-label="Audit each claim separately"><span>04</span><strong>Review</strong><small>Do not confuse a valid citation with supported meaning.</small></button>
-                <button type="button" data-workflow-step data-label="Decide whether the product can ship"><span>05</span><strong>Release</strong><small>Operational stability cannot override weak answers.</small></button>
+                <button type="button" data-workflow-step data-label="Receive the question and selected papers"><span>01</span><strong>Request</strong><small>Fix the question and the papers the answer must cover.</small></button>
+                <button type="button" data-workflow-step data-label="Pin one verified corpus release"><span>02</span><strong>Pin</strong><small>Use one immutable corpus, index and extraction state.</small></button>
+                <button type="button" data-workflow-step data-label="Choose direct or planned retrieval"><span>03</span><strong>Plan</strong><small>Create bounded paper-scoped searches only when needed.</small></button>
+                <button type="button" data-workflow-step data-label="Retrieve a source-qualified evidence packet"><span>04</span><strong>Retrieve</strong><small>Preserve paper, page and passage identity.</small></button>
+                <button type="button" data-workflow-step data-label="Check required source coverage"><span>05</span><strong>Gate</strong><small>Correct one missing-source gap or abstain.</small></button>
+                <button type="button" data-workflow-step data-label="Draft claims from exact witnesses"><span>06</span><strong>Draft</strong><small>Attach each claim to citations and exact quotations.</small></button>
+                <button type="button" data-workflow-step data-label="Validate citations and witness text"><span>07</span><strong>Validate</strong><small>Reject invented citations or altered quotations in code.</small></button>
+                <button type="button" data-workflow-step data-label="Review semantic support and return the packet"><span>08</span><strong>Review</strong><small>Return the answer or withhold it, with evidence visible.</small></button>
               </nav>
               <div class="workflow-canvas">
-                <section class="workflow-frame" data-workflow-frame aria-label="Recognize a plausible but unproven research answer">
-                  <div class="workflow-frame-heading"><span>The researcher's risk</span><h4>The recorded answer looks complete: two claims, a real citation and eight source passages.</h4><p>That presentation is useful, but it does not yet establish that every claim is supported, that every required paper is present or that the reported results are comparable.</p></div>
-                  <div class="paper-pain-stage">
-                    <img src="paper-lens-product.png" alt="Recorded Paper Lens example with two cited claims and the source-evidence panel below" loading="lazy">
-                    <aside aria-label="Why a cited research answer still needs review">
-                      <span>Recorded AnglE output</span>
-                      <strong>A citation is a trail, not a verdict.</strong>
-                      <p>The system can prove that citation [1] exists and that the displayed quotation came from the indexed paper. The researcher still needs to know whether the quotation supports the precise claim and whether anything essential is missing.</p>
-                      <div><b>2</b><small>claims in the answer</small></div>
-                      <div><b>8</b><small>passages open for review</small></div>
-                    </aside>
-                  </div>
-                </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Define the research evidence obligation">
-                  <div class="workflow-frame-heading"><span>Define what a complete answer requires</span><h4>A comparison question is an evidence checklist, not one search query.</h4><p>Before drafting, the workflow identifies the papers, claims and experimental conditions that must be present. If one required source is missing, fluent text cannot make the comparison complete.</p></div>
+                <section class="workflow-frame" data-workflow-frame aria-label="Receive the research question and selected papers">
+                  <div class="workflow-frame-heading"><span>Receive the request</span><h4>The workflow starts with a question and an explicit source obligation.</h4><p>The selected papers are not suggestions. If the user asks for a comparison across them, the final answer must cover each one or state that the evidence is incomplete.</p></div>
                   <div class="research-obligation-stage">
-                    <div class="obligation-question"><span>Example research task</span><strong>What trade-offs do the selected papers report for bi-encoders and late interaction?</strong><p>The answer must preserve attribution and the conditions under which each result was reported.</p></div>
+                    <div class="obligation-question"><span>Example request</span><strong>Compare the retrieval trade-offs reported by the selected papers.</strong><p>The request carries both the research question and the permitted paper IDs into the workflow.</p></div>
                     <div class="obligation-checklist">
-                      <div><i>01</i><p><strong>Cover every selected paper</strong><span>Finding one relevant paper is not enough for a requested comparison.</span></p></div>
-                      <div><i>02</i><p><strong>Retain dataset, metric and split</strong><span>Numbers from different conditions cannot be collapsed into one leaderboard.</span></p></div>
-                      <div><i>03</i><p><strong>Attribute each finding</strong><span>The reader must know which paper supports each statement.</span></p></div>
-                      <div class="obligation-stop"><i>!</i><p><strong>Stop when evidence is incomplete</strong><span>The correct output may be “not enough evidence,” not a best-effort comparison.</span></p></div>
+                      <div><i>A</i><p><strong>Selected paper A</strong><span>Required source; its findings must remain attributed to this paper.</span></p></div>
+                      <div><i>B</i><p><strong>Selected paper B</strong><span>Required source; a neighboring paper cannot substitute for it.</span></p></div>
+                      <div><i>✓</i><p><strong>Completion rule</strong><span>Both selected papers must be represented by usable evidence before drafting.</span></p></div>
                     </div>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Retrieve exact research evidence">
-                  <div class="workflow-frame-heading"><span>Retrieve evidence before drafting</span><h4>The recorded AnglE run keeps the witness text and page location attached to each answer claim.</h4><p>The model may plan a few focused searches, but code preserves the selected paper scope, limits the evidence budget and refuses to substitute a neighboring source when a required paper is absent.</p></div>
-                  <div class="paper-evidence-stage">
-                    <div class="research-question"><span>Example question</span><strong>What problem does AnglE address, and what approach does it propose?</strong></div>
-                    <div class="paper-source-grid">
-                      <article><span>CLAIM 1 · CITATION [1] · PAGE 1</span><strong>Problem identified</strong><p>Cosine-based objectives can enter saturation zones that impede gradients and hinder learning for semantic textual similarity.</p><b>Cited source retained</b></article>
-                      <article><span>CLAIM 2 · CITATION [1] · PAGE 1</span><strong>Method proposed</strong><p>Angle optimization in complex space is proposed to mitigate cosine saturation and improve text embeddings.</p><b>Same cited source retained</b></article>
-                      <article class="source-context"><span>CONTEXT</span><strong>Seven additional passages remain open</strong><p>The researcher can inspect the rest of the retrieved material instead of seeing only the passage cited by the answer.</p><b>8 passages total · 16.42 seconds</b></article>
+                <section class="workflow-frame" data-workflow-frame aria-label="Pin one verified Paper Lens corpus release">
+                  <div class="workflow-frame-heading"><span>Pin the evidence base</span><h4>One request uses one immutable corpus release from retrieval through review.</h4><p>This prevents the answer from retrieving against one index and resolving citations against another. Extraction warnings and source locators travel with the release.</p></div>
+                  <div class="corpus-stage">
+                    <div class="corpus-release"><span>Request snapshot</span><strong>Verified PostgreSQL release pinned</strong><p>The corpus schema, vector artifacts and encoder identity are fixed for the lifetime of the request.</p><div class="corpus-meter"><i></i></div><b>RELEASE BORROWED UNTIL REVIEW COMPLETES</b></div>
+                    <div class="corpus-files">
+                      <div><span>01</span><strong>Paper and passage identities</strong><b>PINNED</b></div>
+                      <div><span>02</span><strong>Lexical and dense index state</strong><b>PINNED</b></div>
+                      <div><span>03</span><strong>Pages, OCR and extraction warnings</strong><b>RETAINED</b></div>
                     </div>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Audit each research claim">
-                  <div class="workflow-frame-heading"><span>Audit each claim separately</span><h4>Four checks that look similar answer four different questions.</h4><p>Paper Lens keeps source checks, meaning review and completeness separate so a green citation badge cannot be mistaken for a correct research conclusion.</p></div>
+                <section class="workflow-frame" data-workflow-frame aria-label="Choose direct or planned Paper Lens retrieval">
+                  <div class="workflow-frame-heading"><span>Route the question</span><h4>Simple questions retrieve directly; dependent or multi-paper questions receive a bounded plan.</h4><p>The model may interpret the question and propose searches, but code owns the selected paper scope, call ceiling, deadline and stopping rules.</p></div>
+                  <div class="research-obligation-stage">
+                    <div class="obligation-question"><span>Route result</span><strong>Multi-paper comparison → planned retrieval</strong><p>The planner sees source previews and creates independently searchable intents. It does not answer the question.</p></div>
+                    <div class="obligation-checklist">
+                      <div><i>01</i><p><strong>Intent A · paper A</strong><span>Find the reported retrieval design and its stated trade-offs.</span></p></div>
+                      <div><i>02</i><p><strong>Intent B · paper B</strong><span>Find the corresponding design and evaluation conditions.</span></p></div>
+                      <div><i>≤3</i><p><strong>Bounded plan</strong><span>At most three standalone intents within the request's four-call ceiling.</span></p></div>
+                    </div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Retrieve source-qualified Paper Lens evidence">
+                  <div class="workflow-frame-heading"><span>Retrieve and pack evidence</span><h4>Each intent searches inside its permitted paper scope, then code builds one bounded evidence packet.</h4><p>Retrieval preserves the original paper ID, page locator and passage ID. Duplicate or near-identical passages are removed before the drafting context is assembled.</p></div>
+                  <div class="retrieval-stage">
+                    <div class="research-question"><span>Scoped searches</span><strong>Intent A searches paper A · Intent B searches paper B</strong></div>
+                    <div class="retrieved-passages">
+                      <article><span>PAPER A · PAGE LOCATOR</span><p>Qualified passage retained with its source identity and extraction status.</p><b>Supports intent A</b></article>
+                      <article><span>PAPER B · PAGE LOCATOR</span><p>Qualified passage retained independently; fusion cannot erase the source requirement.</p><b>Supports intent B</b></article>
+                      <article><span>EVIDENCE PACKET</span><p>De-duplicated passages are packed under one shared passage and byte budget.</p><b>Ready for coverage gate</b></article>
+                    </div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Gate Paper Lens source coverage before drafting">
+                  <div class="workflow-frame-heading"><span>Gate required coverage</span><h4>Paper Lens checks whether every selected paper is represented before asking for prose.</h4><p>A missing selected source triggers one deterministic corrective lookup. If the gap remains, the workflow abstains here instead of drafting an incomplete comparison.</p></div>
+                  <div class="verification-checks">
+                    <div><i>✓</i><div><strong>Selected paper A is covered</strong><small>The evidence packet contains a qualified passage for the requested topic.</small></div></div>
+                    <div class="review-needed"><i>!</i><div><strong>Selected paper B is missing after the first pass</strong><small>This is a coverage gap, not permission to replace it with a similar paper.</small></div></div>
+                    <div><i>↻</i><div><strong>Run one paper-B corrective lookup</strong><small>The correction stays inside the original source scope and remaining evidence budget.</small></div></div>
+                    <div><i>✓</i><div><strong>Continue only if paper B becomes covered</strong><small>Otherwise return explicit missing evidence with no answer claims.</small></div></div>
+                  </div>
+                  <div class="audit-conclusion"><span>Fail-closed branch</span><strong>Required paper still missing → stop and explain the evidence gap. Required papers covered → allow drafting.</strong></div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Draft Paper Lens claims from exact source witnesses">
+                  <div class="workflow-frame-heading"><span>Draft from the packet</span><h4>The answer model receives source-qualified evidence and must return structured claims with citations and exact witness text.</h4><p>Each material claim keeps its own support. Evidence attached to another claim cannot repair a local citation gap.</p></div>
+                  <div class="answer-document">
+                    <span>Structured draft</span>
+                    <p><b>Claim A · [A-1]</b><br>A concise finding attributed to paper A.<br><em>Witness retained: exact quotation from the cited passage and page.</em></p>
+                    <p><b>Claim B · [B-1]</b><br>A concise finding attributed to paper B under its reported conditions.<br><em>Witness retained: exact quotation from the cited passage and page.</em></p>
+                    <div class="answer-meta">Claims, citations, witnesses and missing-evidence fields are returned as typed data—not parsed from free-form prose.</div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Validate Paper Lens citations and exact witness text">
+                  <div class="workflow-frame-heading"><span>Run deterministic validation</span><h4>Code checks source identity and quotation integrity before semantic review.</h4><p>These checks can prove that the cited evidence exists and was copied exactly. They cannot prove that the evidence entails the claim.</p></div>
                   <div class="claim-audit-stage">
-                    <div class="claim-audit-row is-mechanical"><span>01</span><div><strong>Does citation [1] resolve?</strong><p>Yes. The identifier belongs to the pinned corpus release.</p></div><b>CODE CHECK</b></div>
-                    <div class="claim-audit-row is-mechanical"><span>02</span><div><strong>Is the quoted text present in the paper?</strong><p>Yes. The witness text matches the indexed source and page locator.</p></div><b>CODE CHECK</b></div>
-                    <div class="claim-audit-row is-semantic"><span>03</span><div><strong>Does that quotation support the precise claim?</strong><p>A separate reviewer checks whether the passage says what the claim says, rather than merely discussing the same topic. This judgment can still be wrong.</p></div><b>MEANING REVIEW</b></div>
-                    <div class="claim-audit-row is-human"><span>04</span><div><strong>Is the answer complete enough to use?</strong><p>The researcher checks missing papers, incompatible conditions and whether the answer should have abstained.</p></div><b>RESEARCH DECISION</b></div>
-                    <div class="audit-conclusion"><span>Important boundary</span><strong>Traceable evidence makes an answer reviewable. It does not automatically make the answer correct or complete.</strong></div>
+                    <div class="claim-audit-row is-mechanical"><span>01</span><div><strong>Does every citation resolve inside the pinned packet?</strong><p>Unknown or out-of-scope source IDs are rejected.</p></div><b>CODE CHECK</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>02</span><div><strong>Is each witness an exact substring of its cited passage?</strong><p>Invented or altered quotations are rejected.</p></div><b>CODE CHECK</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>03</span><div><strong>Do paper, page and passage identities still agree?</strong><p>The source locator must belong to the same pinned release.</p></div><b>CODE CHECK</b></div>
+                    <div class="audit-conclusion"><span>Mechanical boundary</span><strong>Any failed check prevents answer claims from being emitted. Passing proves traceability, not semantic support.</strong></div>
                   </div>
                 </section>
-                <section class="workflow-frame" data-workflow-frame aria-label="Review the current Paper Lens release status">
-                  <div class="workflow-frame-heading"><span>Review the release status</span><h4>The December 2026 rehearsal improved, but it still cannot support a production claim.</h4><p>All six sealed cases completed, yet the evidence was created and adjudicated by AI. The release gate treats provenance as part of quality and rejects the rehearsal before its answer scores can be used to qualify production.</p></div>
-                  <div class="paper-result-stage">
-                    <img src="paper-lens-product.png" alt="Paper Lens example answer displayed above its retrieved source evidence" loading="lazy">
-                    <aside aria-label="Current Paper Lens release status">
-                      <span>December 2026 evidence snapshot</span>
-                      <p>The independent AI judge accepted all four answers; complete required evidence was retrieved for three. These are useful engineering signals, not human expert sign-off.</p>
-                      <div class="release-gate"><i></i><b>6 / 6 complete</b><em>AI-only rehearsal</em></div>
-                      <div class="paper-release-facts"><div><b>4 / 4</b><small>answers supported and complete by the AI judge</small></div><div><b>2 / 2</b><small>unanswerable questions correctly refused</small></div></div>
-                    </aside>
+                <section class="workflow-frame" data-workflow-frame aria-label="Review Paper Lens semantic support and return the evidence packet">
+                  <div class="workflow-frame-heading"><span>Run separate support review</span><h4>A second model checks whether each witness supports the precise claim and whether the answer preserved the requested relation.</h4><p>The reviewer is a fallible guard, not an expert verdict. A rejection withholds the claims; an acceptance returns the answer with all evidence and limitations still visible.</p></div>
+                  <div class="research-obligation-stage">
+                    <div class="obligation-question"><span>Return to the researcher</span><strong>Answer + source panel + execution receipt</strong><p>The final view keeps claims beside exact witnesses, pages, paper identities, extraction warnings and the call ledger.</p></div>
+                    <div class="obligation-checklist">
+                      <div><i>01</i><p><strong>Claim support</strong><span>Does the cited witness say what the claim says, not merely discuss the same topic?</span></p></div>
+                      <div><i>02</i><p><strong>Question fidelity</strong><span>Did the answer preserve the requested relation, semantic type and comparison conditions?</span></p></div>
+                      <div class="obligation-stop"><i>!</i><p><strong>Answer or withhold</strong><span>Rejected support returns no success-shaped answer; accepted support remains open for human review.</span></p></div>
+                    </div>
                   </div>
+                  <div class="audit-conclusion"><span>Research decision</span><strong>Paper Lens makes the evidence inspectable. The researcher still decides whether it is complete and compatible enough to use.</strong></div>
                 </section>
               </div>
             </div>
             <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
           </div>
-          <figcaption><strong>Paper Lens is designed around the researcher's real decision: not whether an answer sounds plausible, but whether every material claim has enough compatible, complete and inspectable evidence to be used.</strong></figcaption>
+          <figcaption><strong>Paper Lens pins one corpus release, plans only bounded source-scoped searches, gates required-paper coverage, drafts from exact witnesses, validates citation integrity in code and runs a separate semantic review before returning an answer or explicit abstention.</strong></figcaption>
         </figure>
         </div>
       </article>
