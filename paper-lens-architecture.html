@@ -23,8 +23,8 @@
       <header class="case-study-heading">
         <p class="eyebrow">EVIDENCE-GROUNDED RESEARCH REVIEW</p>
         <h1>Paper Lens</h1>
-        <p class="case-study-lead">A cross-paper answer is useful only when the reviewer can see what each source actually supports and where the synthesis should stop.</p>
-        <p>I built Paper Lens to keep the answer, exact quotations and original pages in one review view. It returns a supported synthesis when the evidence is complete and a clear refusal when a required fact or source is missing.</p>
+        <p class="case-study-lead">A cross-paper summary is useful only when reviewers can verify what each paper actually says and see where the evidence stops.</p>
+        <p>I built Paper Lens to put the answer, exact quotations, and original pages in one view. It produces a supported synthesis when all required facts are covered and returns a clear refusal when a source or fact is missing.</p>
       </header>
 
       <nav class="case-study-nav" aria-label="Architecture sections">
@@ -38,117 +38,117 @@
 
       <figure class="project-visual case-study-preview">
         <div class="figure-image"><img src="paper-lens-product.png" alt="Paper Lens showing a source-linked answer and the cited paper evidence in one review view" loading="eager" decoding="async"></div>
-        <figcaption><span>Application output</span><strong>The answer, exact witness, page locator and wider source context remain reviewable together</strong></figcaption>
+        <figcaption><span>Application output</span><strong>Answer, exact quotation, page number, and surrounding context in one view</strong></figcaption>
       </figure>
 
       <section id="research-decision" aria-labelledby="research-decision-title">
         <p class="section-kicker">01 / RESEARCH DECISION</p>
-        <h2 id="research-decision-title">Make the synthesis inspectable before asking the reviewer to trust it.</h2>
-        <p>A real citation can still support only half a sentence, and a fluent comparison can quietly join results measured on different datasets or under different experimental conditions. The problem is therefore not simply to find relevant text. It is to decide whether the selected papers jointly contain enough evidence for the complete answer.</p>
-        <p>The reviewer chooses the papers and asks the question. Paper Lens returns a short synthesis with each claim linked to its exact quotation, page and source, while the surrounding passages remain available for inspection. When one paper or one requested fact is not covered, the application explains that gap instead of completing the answer from general model knowledge. The researcher keeps the final interpretive decision.</p>
+        <h2 id="research-decision-title">Let reviewers check every claim beside its source.</h2>
+        <p>Even a real citation can back only half a sentence, and a smooth summary can easily merge metrics taken from different datasets or experimental setups. Answering across papers requires deciding whether the selected documents jointly contain enough evidence for every part of the question.</p>
+        <p>The reviewer selects the papers and asks a question. Paper Lens responds with a concise synthesis linking each claim to its exact quotation, page, and paper while displaying surrounding passages alongside it. When a paper or requested fact is missing, the UI states the gap upfront so the researcher stays in charge of the final interpretation.</p>
       </section>
 
       <section id="corpus-pipeline" aria-labelledby="corpus-pipeline-title">
         <p class="section-kicker">02 / CORPUS &amp; DATA PIPELINE</p>
-        <h2 id="corpus-pipeline-title">Build the evidence trail before building the answer.</h2>
-        <p>I treated corpus preparation as the first stage of retrieval quality. Each paper enters through a recorded metadata and licence decision, and the downloaded PDF is checked before it can replace a cached source. Its URL and checksum remain attached to every later extraction and release, so a passage can be traced back to the exact source bytes that produced it.</p>
-        <p>Extraction preserves pages, text blocks and their locations. OCR is used only when a page needs it and remains visible in the extraction record; a weak parse is not hidden behind an abstract-only fallback. Repeated headers and reference lists are kept out of answer evidence, while uncertain reading order, equations and complex layouts remain explicit limitations rather than being presented as clean text.</p>
-        <p>Passages follow section boundaries instead of arbitrary character counts. The paper title and section travel with the text, and the complete embedding input remains bounded for the encoder. A source change, text change or locator change produces a new passage identity, which prevents an old citation from silently pointing to different content after a corpus rebuild.</p>
+        <h2 id="corpus-pipeline-title">Build provenance during ingestion, ahead of retrieval.</h2>
+        <p>Retrieval quality starts with how papers enter the corpus. Each document passes a recorded metadata and license check, and downloaded PDFs are verified before replacing any cached copy. Every extraction and release tracks the source URL and SHA checksum so any chunk maps back to the exact PDF bytes that produced it.</p>
+        <p>Extraction records page numbers, text blocks, and bounding boxes. OCR runs only on pages that need it and logs the method used, while weak parses stay flagged as partial with no silent fallback to abstracts. Running headers and reference sections are stripped from answer passages, and uncertain reading order, equations, or complex layouts carry explicit parser warnings.</p>
+        <p>Chunking follows section boundaries so paper titles and headings travel with the prose inside encoder token limits. Passage IDs hash the source file, text, and locator coordinates; any change to the document or parse generates a fresh ID so earlier citations never point to shifted text after a rebuild.</p>
 
         <figure class="architecture-diagram" aria-labelledby="corpus-caption">
-          <div class="diagram-label">Offline evidence construction / no generative model chooses or rewrites the corpus</div>
+          <div class="diagram-label">Offline evidence construction / deterministic pipeline with no LLM rewriting</div>
           <div class="flow-row">
             <div class="diagram-node code-node">
               <span class="node-kind">DISCOVER + ACQUIRE</span>
               <h3>Admit permitted source bytes</h3>
-              <p>Retain selection provenance, license, source URL and the checksum of the verified PDF.</p>
+              <p>Record selection rules, license, source URL, and SHA checksum of each verified PDF.</p>
             </div>
             <div class="flow-connector" aria-hidden="true"></div>
             <div class="diagram-node">
               <span class="node-kind">EXTRACT + QUALIFY</span>
-              <h3>Preserve pages and limitations</h3>
-              <p>Record native text, OCR method, tables, page blocks, bounding boxes, warnings and partial status.</p>
+              <h3>Preserve pages and parser flags</h3>
+              <p>Capture native text, OCR method, tables, page blocks, bounding boxes, warnings, and partial status.</p>
             </div>
             <div class="flow-connector" aria-hidden="true"></div>
             <div class="diagram-node coordinator-node">
               <span class="node-kind">CHUNK + IDENTIFY</span>
               <h3>Create stable evidence units</h3>
-              <p>Use section-aware prose, complete table rows, no fixed overlap and content-derived source IDs.</p>
+              <p>Build section-aware prose, whole table rows, zero fixed overlap, and content-derived IDs.</p>
             </div>
           </div>
           <div class="flow-connector" aria-hidden="true"></div>
           <div class="diagram-node review-node">
             <span class="node-kind">INDEX + IMMUTABLE RELEASE</span>
-            <h3>Verify PostgreSQL lexical rows, exact-cosine vectors and extraction reports together</h3>
-            <p>A release manifest binds the corpus schema, vector snapshot, parse and acquisition metadata and pinned encoder identity. Activation is atomic, and an in-flight request keeps the release it borrowed.</p>
+            <h3>Verify PostgreSQL lexical rows, exact-cosine vectors, and extraction reports together</h3>
+            <p>A release manifest binds the corpus schema, vector snapshot, parse metadata, and pinned encoder version. Activation swaps atomically while active requests finish on the release they started with.</p>
           </div>
-          <figcaption id="corpus-caption">The verified release contains 997 papers and 57,860 passages. The strict extraction path completed for 114 papers; 883 remain explicitly partial, mainly because complex table layouts could not be represented safely.</figcaption>
+          <figcaption id="corpus-caption">The verified release covers 997 papers and 57,860 passages. Strict extraction succeeded for 114 papers, while 883 carry partial flags mainly because complex table layouts could not be reconstructed reliably.</figcaption>
         </figure>
 
-        <p>Tables follow a stricter path because their meaning depends on row and column structure. The caption and header are repeated when a long table continues across passages, complete rows stay together and every continuation records which original rows it contains. Paper Lens reconstructs the full qualified grid before calculating a minimum or maximum, then cites the row that produced the result.</p>
-        <p>Figures have an equally explicit boundary. A caption is searchable text, but an axis, plotted mark or diagram is not treated as understood merely because the page was parsed. When the answer depends on visual content that the pipeline cannot qualify, the system stops and points the reviewer back to the source page.</p>
+        <p>Tables use a dedicated path because row and column alignment determines meaning. Long tables repeat their caption and header on every continuation, split only between whole rows, and record the original row range in each chunk. Minimum or maximum calculations run only after the full qualified grid is rebuilt and cite the winning row directly.</p>
+        <p>Figures follow the same strict boundary. Captions are indexed as searchable text, whereas unparsed axes, plotted points, and diagrams trigger a refusal that sends the reviewer straight to the source page.</p>
       </section>
 
       <section id="adaptive-retrieval" aria-labelledby="adaptive-retrieval-title">
         <p class="section-kicker">03 / ADAPTIVE RETRIEVAL &amp; ANSWERING</p>
-        <h2 id="adaptive-retrieval-title">Let the model help search without giving it control of the evidence boundary.</h2>
-        <p>Each request borrows one immutable corpus release and keeps the selected-paper scope from the first search through the final review. A straightforward question can search directly. A comparison or multi-part question may be divided into a few focused searches, but every search remains inside the papers the reviewer selected.</p>
-        <p>I kept lexical, dense, hybrid and reranked retrieval as measured alternatives rather than hiding them behind one label. They search a common candidate depth before the answer context is assembled. Evidence is reserved for the separate parts of the question and for the selected papers, which reduces the chance that one broadly relevant section will crowd out a quieter but necessary result.</p>
+        <h2 id="adaptive-retrieval-title">Use models to plan queries while code enforces the evidence boundary.</h2>
+        <p>Every request pins one immutable corpus release and locks its selected-paper scope from search through final review. Simple questions query directly; multi-part or comparative questions split into up to three focused searches within the same selected papers.</p>
+        <p>Lexical, dense, hybrid, and reranked retrieval are exposed as distinct, benchmarked modes over a shared 50-candidate pool. Context packing reserves slots across each part of the question and each selected paper so one long section cannot crowd out quieter supporting passages.</p>
 
         <figure class="architecture-diagram" aria-labelledby="retrieval-caption">
-          <div class="diagram-label">One request / selected sources, four inference calls and 110 seconds at most</div>
+          <div class="diagram-label">One request / selected sources, max four LLM calls, 110-second cap</div>
           <div class="flow-row">
             <div class="diagram-node code-node">
               <span class="node-kind">SCOPE + ROUTE</span>
-              <h3>Direct search or at most three intents</h3>
-              <p>Use the original question, selected papers and source previews without expanding the permitted corpus.</p>
+              <h3>Direct search or up to three intents</h3>
+              <p>Plan queries from the question, selected papers, and previews inside the locked paper set.</p>
             </div>
             <div class="flow-connector" aria-hidden="true"></div>
             <div class="diagram-node">
               <span class="node-kind">50-CANDIDATE RETRIEVAL</span>
-              <h3>Choose lexical, dense, hybrid or rerank</h3>
-              <p>Keep methods comparable, preserve branch evidence and record the mode actually used.</p>
+              <h3>Choose lexical, dense, hybrid, or rerank</h3>
+              <p>Compare modes side by side, retain per-branch rankings, and log the exact mode executed.</p>
             </div>
             <div class="flow-connector" aria-hidden="true"></div>
             <div class="diagram-node coordinator-node">
               <span class="node-kind">RESERVE + PACK</span>
-              <h3>Build bounded source-qualified context</h3>
-              <p>Start with eight passages, allow 16 per selected paper and stop at 32 passages or 32,000 bytes.</p>
+              <h3>Build source-qualified context</h3>
+              <p>Start with 8 passages, allow up to 16 per selected paper, and cap packets at 32 passages or 32,000 bytes.</p>
             </div>
           </div>
           <div class="flow-connector" aria-hidden="true"></div>
           <div class="diagram-node review-node">
             <span class="node-kind">CORRECT ONCE, ANSWER OR ABSTAIN</span>
-            <h3>Validate exact witnesses, then review meaning separately</h3>
-            <p>One scoped corrective lookup may repair missing coverage. Persistent gaps abstain. Code checks citation identity and quotation text before a separate reviewer assesses claim support and question completeness.</p>
+            <h3>Verify verbatim quotes, then review semantic support</h3>
+            <p>One scoped follow-up query can patch missing coverage; persistent gaps abstain. Deterministic code checks source IDs and exact quotations before a separate pass evaluates claim entailment and completeness.</p>
           </div>
-          <figcaption id="retrieval-caption">The four-call ceiling covers planning, drafting, separate review and any eligible structured-output repair. The 110-second deadline and evidence limits belong to the whole request, not to each stage independently.</figcaption>
+          <figcaption id="retrieval-caption">The four-call cap spans planning, drafting, semantic review, and any structured-output repair. Both the 110-second timeout and context limits apply across the entire request.</figcaption>
         </figure>
 
-        <p>The answer model receives the original question and the bounded evidence packet, not arbitrary tools or permission to search indefinitely. It returns claims with source identities and exact witness text. Code rejects citations that are absent from the packet or quotations that do not match the source, then a separate review asks whether the evidence supports the meaning of each claim and whether the response answers the complete question. Because that semantic review can still be wrong, the evidence remains visible to the researcher.</p>
+        <p>The drafting model sees only the question and the assembled evidence packet, returning claims paired with passage IDs and verbatim quotations. Deterministic code strips invalid IDs and mismatched quotes first; a separate review pass then checks whether each passage actually supports the claim and whether the full question was answered. Because automated semantic review is imperfect, every source passage stays one click away for the researcher.</p>
       </section>
 
       <section id="operations" aria-labelledby="operations-title">
         <p class="section-kicker">04 / SERVICE &amp; RELEASE OPERATIONS</p>
-        <h2 id="operations-title">Keep service reliability separate from scientific correctness.</h2>
-        <p>I built a loopback workstation profile and a separate authenticated single-instance service profile. The service enforces HTTPS, protects browser writes with origin and CSRF checks and bounds both active and queued work. Daily allowances are reserved in PostgreSQL before inference begins and survive restart; if that accounting store is unavailable, the request is rejected rather than being allowed through an invisible in-memory fallback.</p>
-        <p>Corpus releases can be verified, activated and rolled back without breaking citations from earlier answers. The load exercise deliberately exceeds the configured admission capacity and reconciles the resulting responses with the quota and request ledgers. A separate backup and restore drill checks that those operational records survive recovery. These tests establish controlled failure and recoverability, not answer correctness or capacity on an untested public host.</p>
-        <p>Request metrics and model-call receipts are stored through the project's PostgreSQL operations layer. They retain outcomes, latency, reported usage and explicit accounting gaps while avoiding raw user content. Paper Lens does not currently claim an OpenTelemetry, Langfuse or Prometheus integration; the important property is that unknown or dropped telemetry remains visible instead of being reported as successful zero usage.</p>
+        <h2 id="operations-title">Track service reliability apart from answer accuracy.</h2>
+        <p>The codebase ships with both a local loopback profile and an authenticated single-instance service profile. The service enforces HTTPS, protects browser mutations with origin and CSRF checks, and caps concurrent and queued requests. Daily quotas are reserved in PostgreSQL ahead of inference so limits survive restarts, failing closed whenever the accounting database is unreachable.</p>
+        <p>Corpus releases verify, activate, and roll back atomically while keeping earlier citations resolvable. Load tests intentionally push past admission caps and reconcile responses against the quota and request ledgers, and backup-restore drills confirm those records survive recovery. These checks validate failure handling and durability separately from answer correctness or public-internet scale.</p>
+        <p>Request metrics and model receipts persist in PostgreSQL, recording outcomes, latency, token usage, and missing-usage flags without storing raw user text. Paper Lens relies on its own ledger ahead of any OpenTelemetry, Langfuse, or Prometheus export so dropped usage events surface explicitly alongside completed calls.</p>
       </section>
 
       <section id="evaluation" aria-labelledby="evaluation-title">
         <p class="section-kicker">05 / EVALUATION</p>
-        <h2 id="evaluation-title">Measure evidence coverage separately from execution reliability.</h2>
-        <p>I evaluate whether requests complete, whether the cited passages support the claims, whether every required paper is represented and whether the answer covers the full question. These checks are kept separate because a fast response with valid citation identifiers can still omit a source or overstate what a passage proves.</p>
-        <p>Human annotations provide reference answers and evidence, while an independent model can help review claim support at scale. That model review remains a fallible proxy rather than expert verification, so the original sources stay visible and disagreements remain reviewable.</p>
-        <p>Evaluation results feed back into retrieval, evidence selection and abstention behavior. They do not appear in the product as a badge of correctness; the reviewer still decides whether the visible evidence is strong enough to use.</p>
+        <h2 id="evaluation-title">Score evidence coverage separately from request completion.</h2>
+        <p>Evaluation tracks four separate axes: request completion, claim support from cited passages, coverage across every requested paper, and completeness against the original question. Splitting these metrics catches fast, syntactically valid answers that omit a source or overstate a quote.</p>
+        <p>Human annotations supply reference answers and evidence spans, while an independent LLM judge helps scale entailment scoring. Because model judges are fallible proxies, original passages stay visible and disagreements are logged for inspection.</p>
+        <p>Evaluation scores guide iteration on retrieval, context packing, and abstention thresholds; they stay out of the UI as accuracy badges so reviewers judge the cited passages directly.</p>
       </section>
 
       <section id="release-boundary" aria-labelledby="release-boundary-title">
         <p class="section-kicker">06 / RELEASE BOUNDARY</p>
-        <h2 id="release-boundary-title">Treat the current system as a production candidate, not a finished scientific authority.</h2>
-        <p>Paper Lens now connects licensed acquisition, qualified extraction, table-aware evidence, immutable releases, bounded retrieval, exact witness checks, abstention and restart-safe service accounting into one inspectable system. That work demonstrates how I would engineer a scientific RAG product whose sources and failure boundaries remain visible.</p>
-        <p>It does not establish that every future answer will be scientifically correct. The service can execute reliably while a synthesis still lacks required evidence, which is why the product keeps source inspection and explicit abstention inside the normal review path.</p>
+        <h2 id="release-boundary-title">Scope and current production readiness.</h2>
+        <p>Paper Lens brings licensed acquisition, page-aware extraction, table reconstruction, immutable releases, scoped retrieval, verbatim quote checks, abstention, and restart-safe quotas together into one working system. It reflects how I engineer a research RAG tool where sources and failure boundaries are explicit.</p>
+        <p>Operational stability never guarantees every scientific summary is right, which is why direct source inspection and explicit abstention sit inside the standard user workflow.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">

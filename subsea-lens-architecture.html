@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Subsea Lens | Agent Design &amp; Orchestration | Ngoc Thanh Nguyen</title>
-  <meta name="description" content="How Subsea Lens supports inspection prioritization with bounded agents, source review, abstention and defensible workflow evaluation.">
+  <meta name="description" content="How Subsea Lens supports inspection prioritization with scoped agents, source review, explicit abstention, and baseline-tested workflow evaluation.">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/subsea-lens-architecture.html">
   <link rel="stylesheet" href="styles.css?v=20261205-9">
@@ -23,8 +23,8 @@
       <header class="case-study-heading">
         <p class="eyebrow">AGENT DESIGN &amp; ORCHESTRATION</p>
         <h1>Subsea Lens</h1>
-        <p class="case-study-lead">A pressure alert is not a diagnosis. The integrity engineer still has to decide whether the evidence supports a field inspection, an instrumentation check, an operating explanation or no conclusion yet.</p>
-        <p>I built the dashboard, backend and investigation workflow to assemble that decision packet from pressure behavior, measurement quality, sensor topology and operating records while preserving the original evidence and its limits.</p>
+        <p class="case-study-lead">A pressure alert only flags unusual readings. The integrity engineer still has to decide whether the evidence justifies a field inspection, an instrumentation check, an operating explanation, or waiting for more data.</p>
+        <p>I built the dashboard, backend, and investigation workflow to compile that decision packet from pressure behavior, data quality, sensor topology, and operating logs while keeping all raw evidence and caveats attached.</p>
       </header>
 
       <nav class="case-study-nav" aria-label="Architecture sections">
@@ -38,40 +38,40 @@
 
       <figure class="project-visual case-study-preview">
         <div class="figure-image"><img src="subsea-lens-product.png" alt="Subsea Lens showing an unresolved warning, pipeline map, pressure trend and active investigation status" loading="eager" decoding="async"></div>
-        <figcaption><span>Investigation workspace</span><strong>One alert, its pressure evidence and current investigation status</strong></figcaption>
+        <figcaption><span>Investigation workspace</span><strong>One alert, its pressure evidence, and current investigation status</strong></figcaption>
       </figure>
 
       <div class="case-study-at-glance">
-        <article><span>Business decision</span><p>Decide whether the available evidence supports a bounded inspection, an instrumentation or operations follow-up, or an explicit abstention.</p></article>
-        <article><span>System I owned</span><p>FastAPI/PostgreSQL backend, TypeScript dashboard, pinned source snapshots, scoped tools, budgets, recovery and tracing.</p></article>
-        <article><span>Evidence and review</span><p>Fixed checks validate scope and references; a separate review checks whether the report and map follow from their original sources.</p></article>
-        <article><span>Operational boundary</span><p>The public scenarios are synthetic and read-only. They demonstrate an inspectable decision workflow, not field qualification or automatic safety control.</p></article>
+        <article><span>Business decision</span><p>Decide whether available evidence justifies a targeted inspection, an instrumentation or operations follow-up, or explicit abstention.</p></article>
+        <article><span>System I owned</span><p>FastAPI/PostgreSQL backend, TypeScript dashboard, pinned source snapshots, scoped tools, budgets, recovery, and tracing.</p></article>
+        <article><span>Evidence and review</span><p>Deterministic checks validate scope and citations; an independent pass verifies that the prose and map match the raw records.</p></article>
+        <article><span>Operational boundary</span><p>Public scenarios are synthetic and read-only, built to test a transparent decision workflow ahead of field qualification or live control.</p></article>
       </div>
 
       <section id="business-decision" aria-labelledby="business-decision-title">
         <p class="section-kicker">01 / BUSINESS DECISION</p>
-        <h2 id="business-decision-title">Turn an ambiguous alert into a decision the engineer can defend.</h2>
-        <p>Marine measurements can be degraded by sensor behavior, environmental conditions, communication paths and human operation. A pressure change may therefore indicate a physical event, an instrumentation problem or a known operating action. Several sensors can also agree because they share one gateway, while missing neighboring readings can make an apparently quiet area impossible to clear.</p>
-        <p>The engineer's work is to reconcile these possibilities before escalation. Subsea Lens fixes the evidence window, preserves missing and conflicting observations, distinguishes physical neighbors from shared infrastructure and keeps the original operating records beside each conclusion. It returns a source-linked inspection priority, a separate instrumentation or operations follow-up, or an explicit abstention when the evidence is not sufficient. The engineer retains the physical decision.</p>
+        <h2 id="business-decision-title">Give the engineer clear evidence for the next field action.</h2>
+        <p>Subsea measurements can shift due to sensor wear, marine conditions, communication hardware, or planned operational changes. Several sensors can drop together on one shared gateway, and missing neighboring readings can leave part of a line blind, so raw alarm counts alone mislead triage.</p>
+        <p>Subsea Lens pins the evidence window, logs missing and conflicting samples explicitly, tracks physical layout separately from shared gateways, and links operating logs beside each claim. Depending on what the data supports, it outputs an inspection priority, a separate instrumentation or operations ticket, or an explicit abstention, leaving the physical action to the engineer.</p>
       </section>
 
       <section id="orchestration" aria-labelledby="orchestration-title">
         <p class="section-kicker">02 / COORDINATOR + SPECIALISTS</p>
         <h2 id="orchestration-title">Give each agent a clear job.</h2>
-        <p>Sensor quality, event diagnosis and response preparation have separate roles, tools and task identities. Application code runs them in order; the coordinator combines checked findings into the report.</p>
+        <p>Sensor quality, event diagnosis, and response preparation run with distinct roles, tool permissions, and task IDs. Backend code enforces execution order while the coordinator compiles checked specialist outputs into a candidate report.</p>
 
         <figure class="architecture-diagram" aria-labelledby="orchestration-caption">
           <div class="diagram-label">Default strategy / specialists-v1</div>
           <div class="diagram-node code-node">
             <span class="node-kind">CODE-OWNED INTAKE</span>
             <h3>Bind the question to a fixed evidence snapshot</h3>
-            <p>Tenant, site, source-time cutoff and policy versions travel with every task.</p>
+            <p>Tenant, site, source-time cutoff, and policy versions travel with every task.</p>
           </div>
           <div class="flow-connector" aria-hidden="true"></div>
           <div class="diagram-node code-node">
             <span class="node-kind">CODE-OWNED ROUTING</span>
             <h3>Use the required sequence</h3>
-            <p>Quality, diagnosis, then report. Code checks prerequisites and executes the handoffs; no planning-model call is needed.</p>
+            <p>Quality, diagnosis, then report. Code checks prerequisites and executes handoffs directly with no routing-LLM call.</p>
           </div>
           <div class="flow-connector" aria-hidden="true"></div>
           <div class="diagram-lane">
@@ -80,39 +80,39 @@
               <div class="diagram-node">
                 <span class="node-kind">SPECIALIST 1</span>
                 <h3>Sensor Quality</h3>
-                <p>Assess coverage, conflicting observations and suspect sensor patterns.</p>
+                <p>Assess coverage, conflicting observations, and suspect sensor patterns.</p>
               </div>
               <div class="flow-connector" aria-hidden="true"></div>
               <div class="diagram-node">
                 <span class="node-kind">SPECIALIST 2</span>
                 <h3>Event Diagnosis</h3>
-                <p>Use the quality findings, pressure comparisons and operating records to assess competing causes.</p>
+                <p>Use quality findings, pressure comparisons, and operating logs to weigh competing causes.</p>
               </div>
               <div class="flow-connector" aria-hidden="true"></div>
               <div class="diagram-node coordinator-node">
                 <span class="node-kind">RESPONSE COORDINATOR / ANSWER PHASE</span>
                 <h3>Synthesize a draft</h3>
-                <p>Read the checked specialist results; write the report and cited map findings with their sources and uncertainty.</p>
+                <p>Read checked specialist outputs and write the report and map citations with explicit uncertainty.</p>
               </div>
             </div>
           </div>
-          <div class="diagram-route"><strong>Reuse route:</strong> code may reuse a complete, checked specialist pair when the evidence snapshot, prompts and policy versions match, then prepare the report.</div>
+          <div class="diagram-route"><strong>Reuse route:</strong> code may reuse a completed, validated specialist pair when snapshot, prompts, and policy versions match, then move straight to report drafting.</div>
           <div class="flow-connector" aria-hidden="true"></div>
           <div class="diagram-node review-node">
             <span class="node-kind">SEPARATE REVIEW PHASE</span>
             <h3>Review the report and map findings against their sources</h3>
           </div>
-          <figcaption id="orchestration-caption">Diagram 1. Code controls the handoffs. The specialists investigate the evidence; the coordinator prepares their findings for review.</figcaption>
+          <figcaption id="orchestration-caption">Diagram 1. Backend code owns stage handoffs; specialists investigate the records and the coordinator prepares the draft for review.</figcaption>
         </figure>
 
-        <p>I run the specialists in sequence because diagnosis depends on measurement quality. Sensor Quality identifies gaps and suspect readings first; Event Diagnosis uses those findings when comparing possible causes. The coordinator waits for each specialist to finish before moving to the next step, while separate investigations can run concurrently.</p>
+        <p>Specialists run sequentially because diagnosis relies on measurement quality first. Sensor Quality flags gaps and suspect instruments upfront so Event Diagnosis weighs causes on reliable channels. While one investigation runs stages in sequence, independent alerts execute concurrently.</p>
         <p class="implementation-link">Code: <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/workflow.py"><code>AgentService._orchestrate</code></a> selects the stages; <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/store.py">durable task storage</a> queues each specialist and resumes the coordinator.</p>
       </section>
 
       <section id="agent-loop" aria-labelledby="agent-loop-title">
         <p class="section-kicker">03 / TOOL-USING AGENT LOOP</p>
-        <h2 id="agent-loop-title">Let the agents investigate through evidence tools.</h2>
-        <p>I gave the agents tools for reading measurements, checking sensor quality and investigating operating history. After the required initial checks, each role can choose additional reads, inspect the results and continue investigating. Event Diagnosis can search historical records, open the original documents and compare pressure profiles before explaining a possible cause.</p>
+        <h2 id="agent-loop-title">Let agents investigate through read-only evidence tools.</h2>
+        <p>Each role calls scoped tools for reading telemetry, inspecting data quality, and searching operating history. After mandatory baseline checks finish, an agent can pull additional records, inspect the results, and refine its hypothesis before finishing.</p>
 
         <figure class="architecture-diagram" aria-labelledby="agent-loop-caption">
           <div class="diagram-label">One checkpointed conversation per task phase</div>
@@ -120,88 +120,88 @@
             <div class="diagram-node">
               <span class="node-kind">ROLE CONTEXT</span>
               <h3>Prompt + state + allowed tools</h3>
-              <p>The same evidence pins apply throughout the conversation.</p>
+              <p>The same evidence snapshot applies across every turn.</p>
             </div>
             <div class="flow-connector" aria-hidden="true"></div>
             <div class="diagram-node">
               <span class="node-kind">MODEL DECISION</span>
               <h3>Request a read or finish</h3>
-              <p>Choose a tool and parameters, or return structured output.</p>
+              <p>Select a read tool and arguments, or return structured output.</p>
             </div>
             <div class="flow-connector" aria-hidden="true"></div>
             <div class="diagram-node code-node">
               <span class="node-kind">SERVICE + GATEWAY</span>
               <h3>Reserve, validate, execute</h3>
-              <p>Check lease, budget, role, scope and source availability.</p>
+              <p>Verify worker lease, budget, role permissions, scope, and cutoff.</p>
             </div>
           </div>
-          <div class="return-path"><span>Original tool result and receipt return to the same role for its next model call.</span></div>
-          <div class="diagram-route"><strong>Finish branch:</strong> validate the structured result. When its format needs correction, the agent receives specific feedback and a bounded opportunity to repair it.</div>
-          <figcaption id="agent-loop-caption">Diagram 2. The service runs one model/tool loop. Each result returns to the agent for its next decision; checkpoints only save conversation progress.</figcaption>
+          <div class="return-path"><span>Raw tool output and receipt return to the same role for its next model call.</span></div>
+          <div class="diagram-route"><strong>Finish branch:</strong> validate structured output. Schema errors return targeted feedback with capped retries to repair the payload.</div>
+          <figcaption id="agent-loop-caption">Diagram 2. The service manages one model/tool loop per phase, saving checkpoints solely for crash recovery.</figcaption>
         </figure>
 
         <div class="design-pair">
-          <div><h3>The agents choose follow-up reads</h3><p>Within their assigned roles, they select evidence searches and comparisons, assess possible explanations and prepare an answer with source references.</p></div>
-          <div><h3>The backend controls execution</h3><p>I keep measurement calculations, evidence scope, tool permissions, required checks and execution budgets in code. Every tool request passes through the same gateway.</p></div>
+          <div><h3>Agents choose follow-up reads</h3><p>Within their role boundaries, models pick additional queries and comparisons, evaluate competing causes, and cite raw records.</p></div>
+          <div><h3>Backend code controls execution</h3><p>Anomaly math, evidence cutoffs, tool permissions, mandatory checks, and call budgets live in deterministic code behind a single gateway.</p></div>
         </div>
-        <p>I record the tool arguments, original results and available selection summaries so an engineer can follow the investigation. The records distinguish initial checks required by the application from additional reads selected by the model.</p>
-        <p class="implementation-link">Code: <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/workflow.py"><code>AgentService._run_phase</code></a>, <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/registry.py">role policies</a> and <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/gateway.py">the read-only gateway</a>.</p>
+        <p>Tool inputs, raw outputs, and selection logs persist for every run, clearly marking which checks were enforced by code and which reads were initiated by the model.</p>
+        <p class="implementation-link">Code: <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/workflow.py"><code>AgentService._run_phase</code></a>, <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/registry.py">role policies</a>, and <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/gateway.py">the read-only gateway</a>.</p>
       </section>
 
       <section id="review-recovery" aria-labelledby="review-recovery-title">
         <p class="section-kicker">04 / EVALUATOR FEEDBACK + DURABLE EXECUTION</p>
         <h2 id="review-recovery-title">Check the report and preserve progress.</h2>
-        <p>I added a separate review step that compares the report and map findings with their cited evidence. The reviewer requests specific corrections where needed. The author updates the prose and map quotations together, then the revised draft goes through review within the original execution budget.</p>
+        <p>An independent review pass compares the draft report and map overlays against cited records, sending targeted revision notes whenever a claim outruns its evidence. The author updates prose and map citations together within the original execution budget before review runs again.</p>
 
         <figure class="architecture-diagram" aria-labelledby="review-caption">
           <div class="diagram-node coordinator-node"><span class="node-kind">AUTHOR</span><h3>Draft report + cited map findings</h3></div>
           <div class="flow-connector" aria-hidden="true"></div>
-          <div class="diagram-node review-node"><span class="node-kind">GROUNDING REVIEW + SEPARATE CODE CHECKS</span><h3>Check explanations and map findings against original evidence</h3><p>Schema validity, source identity and model review are distinct checks.</p></div>
+          <div class="diagram-node review-node"><span class="node-kind">GROUNDING REVIEW + SEPARATE CODE CHECKS</span><h3>Check explanations and map findings against original evidence</h3><p>Schema validation, source-ID resolution, and semantic review run as separate gates.</p></div>
           <div class="decision-branches">
-            <div class="diagram-node accepted-node"><span class="node-kind">ACCEPT + VALIDATE</span><h3>Publish for engineer review</h3><p>A supported answer or an explicit reviewed abstention.</p></div>
-            <div class="diagram-node revision-node"><span class="node-kind">REVISE / RETURN TO AUTHOR</span><h3>Correct rejected findings</h3><p>Keep supported units; update prose and map quotations together, then review again.</p><div class="return-path"><span>Corrections stay inside the original root budget. Exhaustion stops the loop.</span></div></div>
-            <div class="diagram-node withheld-node"><span class="node-kind">UNAVAILABLE / UNRESOLVED</span><h3>Withhold the report</h3><p>Keep the failure details and spent allowance available for inspection.</p></div>
+            <div class="diagram-node accepted-node"><span class="node-kind">ACCEPT + VALIDATE</span><h3>Publish for engineer review</h3><p>A grounded report or a reviewed abstention requesting more evidence.</p></div>
+            <div class="diagram-node revision-node"><span class="node-kind">REVISE / RETURN TO AUTHOR</span><h3>Correct rejected findings</h3><p>Keep verified sections; update prose and map citations together, then re-verify.</p><div class="return-path"><span>Revisions draw from the original root budget and stop once capped.</span></div></div>
+            <div class="diagram-node withheld-node"><span class="node-kind">UNAVAILABLE / UNRESOLVED</span><h3>Withhold the report</h3><p>Log failure details and spent budget for debugging.</p></div>
           </div>
-          <figcaption id="review-caption">Diagram 3. Review leads to an accepted report, a bounded correction or a withheld report. The records distinguish an evidence-based uncertainty outcome from an execution failure.</figcaption>
+          <figcaption id="review-caption">Diagram 3. Review ends in publication, a capped revision pass, or withholding, separating insufficient-evidence abstentions from runtime failures.</figcaption>
         </figure>
 
-        <p>The map reads the accepted report's reviewed findings without another model call. Invalid findings block publication instead of being replaced with detector-based labels.</p>
+        <p>Map overlays render directly from reviewed report citations with no extra model call, blocking publication whenever any finding fails validation.</p>
         <div class="design-pair recovery-pair">
-          <div><h3>Store schedules durable work</h3><p>PostgreSQL retains task identities, specialist handoffs, worker leases, evidence receipts and spent budgets. A worker needs a valid lease to save the final result.</p></div>
-          <div><h3>Checkpoints save the conversation</h3><p>Passive checkpoints retain messages, replies and validation progress. Store remains the only scheduler; saved replies and committed reads resume without repeating their work.</p></div>
+          <div><h3>PostgreSQL schedules durable work</h3><p>Task IDs, specialist handoffs, worker leases, evidence receipts, and spent budgets live in PostgreSQL; workers must hold an active lease to commit final state.</p></div>
+          <div><h3>Checkpoints save conversation state</h3><p>Passive checkpoints record messages, replies, and validation progress while PostgreSQL stays the sole scheduler, letting interrupted runs resume without repeating committed calls.</p></div>
         </div>
-        <p>I reserve the allowance before each external call and retain its receipt when the result arrives. This helps control recovery when a worker stops during an investigation, including the case where a remote call finishes before its result is saved. Calls, corrections and restarts all share the original budget.</p>
-        <p>Resume requires matching prompts, policy and checkpoint format. An incompatible conversation needs a fresh investigation.</p>
-        <p>I built the FastAPI service and TypeScript dashboard to make this workflow inspectable. The dashboard shows specialist handoffs, evidence reads and review decisions, with Langfuse/OpenTelemetry tracing for following execution and diagnosing failures.</p>
-        <p class="implementation-link">Code: <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/workflow.py"><code>_review_interpretation</code> and <code>run_once</code></a>, <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/store.py">durable task storage</a> and <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/grounding.py">grounding contracts</a>.
+        <p>Call allowances are reserved before each external request and paired with receipts on completion, preventing double-charging if a worker crashes right after a remote call succeeds. Calls, revisions, and restarts all draw from one shared root budget.</p>
+        <p>Resuming a checkpoint requires matching prompts, policy versions, and checkpoint schema; mismatched versions trigger a clean investigation.</p>
+        <p>The FastAPI backend and TypeScript dashboard expose specialist handoffs, tool calls, and review outcomes alongside Langfuse and OpenTelemetry traces for diagnosing runtime issues.</p>
+        <p class="implementation-link">Code: <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/workflow.py"><code>_review_interpretation</code> and <code>run_once</code></a>, <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/store.py">durable task storage</a>, and <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/grounding.py">grounding contracts</a>.
         </p>
       </section>
 
       <section id="design-choices" aria-labelledby="design-choices-title">
         <p class="section-kicker">05 / DESIGN CHOICES</p>
         <h2 id="design-choices-title">Design around the investigation.</h2>
-        <p>I chose the orchestration patterns around the information each role needs and the checks an engineer needs to trust the report.</p>
+        <p>Orchestration choices follow two practical needs: giving each role the right upstream context and letting engineers trace every conclusion back to source records.</p>
         <div class="pattern-list">
-          <article><h3>Keep the fixed order in code</h3><p>Quality findings feed diagnosis; checked specialist results feed the report. I keep those handoffs in code and let the models choose the evidence reads within each role.</p></article>
-          <article><h3>Combine tool use with report review</h3><p>The model/tool loop lets agents gather additional evidence. The evaluator-feedback loop gives the author specific corrections before a report reaches the engineer.</p></article>
-          <article><h3>Keep experiments separate</h3><p>The runtime uses lexical search followed by original-record reads. Strategy and retrieval experiments live under <code>subsea lab</code>, without changing normal operation.</p></article>
+          <article><h3>Enforce stage order in code</h3><p>Quality checks feed diagnosis, and validated specialist outputs feed reporting. Hardcoding stage order avoids unnecessary routing calls while models pick follow-up reads inside each role.</p></article>
+          <article><h3>Pair tool use with independent review</h3><p>The tool loop lets agents pull targeted logs and trends, while the review pass catches unsupported claims before publication.</p></article>
+          <article><h3>Isolate retrieval experiments</h3><p>Production runs use lexical search followed by full-record reads, while strategy and retrieval benchmarks live under <code>subsea lab</code>.</p></article>
         </div>
-        <p class="review-note">These choices let an engineer follow the evidence from the initial alert through specialist findings, report corrections and the final outcome.</p>
+        <p class="review-note">Together, these boundaries let an engineer walk backward from the recommended inspection zone to every telemetry check, log read, and revision note.</p>
       </section>
 
       <section id="agent-evaluation" aria-labelledby="agent-evaluation-title">
         <p class="section-kicker">06 / AGENT EVALUATION</p>
-        <h2 id="agent-evaluation-title">Compare the agent workflow with a credible fixed baseline.</h2>
-        <p>The evaluation separates three questions: whether the report uses permitted evidence, whether the system stops when that evidence is insufficient and whether the final synthetic diagnosis agrees with labels that were hidden from the agents. Operational failures remain separate from those quality checks.</p>
-        <p>A matched synthetic comparison showed that the fixed workflow was the stronger choice for familiar, repeatable investigations. The agent workflow therefore has to justify its additional latency and cost through question-specific evidence gathering, source selection or interpretation that the fixed path cannot provide.</p>
-        <p>This supports a conservative architecture decision: keep calculations and repeatable gates deterministic, and use agents only where flexible investigation adds value without weakening reviewability. Synthetic evaluation does not establish field accuracy or safety certification.</p>
+        <h2 id="agent-evaluation-title">Benchmark the agent workflow against a deterministic baseline.</h2>
+        <p>Evaluation measures three outcomes separately: citation grounding against allowed evidence, abstention when data is incomplete, and agreement with hidden synthetic ground truth. Runtime failures are scored apart from reasoning quality.</p>
+        <p>In matched synthetic trials, a deterministic pipeline beat the multi-agent workflow on familiar, repeatable fault patterns. That result sets a clear engineering bar: agents have to justify their extra latency and cost through open-ended evidence gathering or synthesis that fixed rules cannot cover.</p>
+        <p>Accordingly, calculations and repeatable validation gates stay deterministic, reserving agentic steps strictly for flexible investigation. All benchmark scores come from synthetic scenarios ahead of any field qualification.</p>
       </section>
 
       <section id="business-evaluation" aria-labelledby="business-evaluation-title">
         <p class="section-kicker">07 / BUSINESS EVALUATION</p>
-        <h2 id="business-evaluation-title">Use agents only where they earn their complexity.</h2>
-        <p>In the saved S7 synthetic scenario, the system narrows an 11.2 km network to a 200 m first inspection area and preserves the evidence and uncertainty behind that decision.</p>
-        <p>The baseline result changes the architecture decision: keep deterministic logic for known workflows, and use agents only when flexible evidence gathering adds value beyond that baseline. No field validation or safety claim is made.</p>
+        <h2 id="business-evaluation-title">Operational takeaway and scope limits.</h2>
+        <p>On the saved S7 synthetic alert, the workflow narrows an 11.2 km subsea line to a 200 m starting inspection zone while surfacing open data gaps and separate hardware follow-ups.</p>
+        <p>In practice, the baseline comparison is just as useful as the S7 walkthrough: teams get better reliability and lower operating cost by automating known diagnostic patterns deterministically and limiting agentic workflows to ambiguous cases that genuinely need adaptive log search.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">
