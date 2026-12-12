@@ -4,11 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Subsea Lens | Agent Design &amp; Orchestration | Ngoc Thanh Nguyen</title>
-  <meta name="description" content="How Subsea Lens supports inspection prioritization with scoped agents, source review, explicit abstention, and baseline-tested workflow evaluation.">
+  <meta name="description" content="How Subsea Lens turns subsea pressure alerts into source-linked inspection proposals with deterministic telemetry pipelines, staged specialists, independent grounding review, and baseline-tested evaluation.">
+  <meta property="og:title" content="Subsea Lens | Agent Design &amp; Orchestration | Ngoc Thanh Nguyen">
+  <meta property="og:description" content="How Subsea Lens turns subsea pressure alerts into source-linked inspection proposals with deterministic telemetry pipelines, staged specialists, independent grounding review, and baseline-tested evaluation.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://ngocthanhnguyen.me/subsea-lens-architecture.html">
+  <meta property="og:image" content="https://ngocthanhnguyen.me/subsea-lens-product.png">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/subsea-lens-architecture.html">
-  <link rel="stylesheet" href="styles.css?v=20261205-9">
-  <link rel="stylesheet" href="project-notes.css?v=20261204-5">
+  <link rel="stylesheet" href="styles.css?v=20261206-10">
+  <link rel="stylesheet" href="project-notes.css?v=20261206-6">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -42,17 +47,17 @@
       </figure>
 
       <div class="case-study-at-glance">
-        <article><span>Business decision</span><p>Decide whether available evidence justifies a targeted inspection, an instrumentation or operations follow-up, or explicit abstention.</p></article>
+        <article><span>Business decision</span><p>Decide whether available evidence justifies a targeted inspection, an instrumentation or operations follow-up, or a request for more data.</p></article>
         <article><span>System I owned</span><p>FastAPI/PostgreSQL backend, TypeScript dashboard, pinned source snapshots, scoped tools, budgets, recovery, and tracing.</p></article>
         <article><span>Evidence and review</span><p>Deterministic checks validate scope and citations; an independent pass verifies that the prose and map match the raw records.</p></article>
-        <article><span>Operational boundary</span><p>Public scenarios are synthetic and read-only, built to test a transparent decision workflow ahead of field qualification or live control.</p></article>
+        <article><span>Local quickstart &amp; scope</span><p>Starts locally with Docker PostgreSQL and <code>uv</code>. Saved synthetic scenarios replay offline with zero model calls, while live runs use Copilot when enabled.</p></article>
       </div>
 
       <section id="business-decision" aria-labelledby="business-decision-title">
         <p class="section-kicker">01 / BUSINESS DECISION</p>
         <h2 id="business-decision-title">Give the engineer clear evidence for the next field action.</h2>
         <p>Subsea measurements can shift due to sensor wear, marine conditions, communication hardware, or planned operational changes. Several sensors can drop together on one shared gateway, and missing neighboring readings can leave part of a line blind, so raw alarm counts alone mislead triage.</p>
-        <p>Subsea Lens pins the evidence window, logs missing and conflicting samples explicitly, tracks physical layout separately from shared gateways, and links operating logs beside each claim. Depending on what the data supports, it outputs an inspection priority, a separate instrumentation or operations ticket, or an explicit abstention, leaving the physical action to the engineer.</p>
+        <p>Subsea Lens pins the evidence window, logs missing and conflicting samples, tracks physical layout separately from shared gateways, and links operating logs beside each claim. Depending on what the data supports, it outputs a starting inspection area, a separate instrumentation or operations ticket, or an abstention requesting more data. The integrity engineer retains final authority over field dispatch because abstaining on incomplete evidence prevents costly false mobilizations.</p>
       </section>
 
       <section id="orchestration" aria-labelledby="orchestration-title">
@@ -92,7 +97,7 @@
               <div class="diagram-node coordinator-node">
                 <span class="node-kind">RESPONSE COORDINATOR / ANSWER PHASE</span>
                 <h3>Synthesize a draft</h3>
-                <p>Read checked specialist outputs and write the report and map citations with explicit uncertainty.</p>
+                <p>Read checked specialist outputs and write the report and map citations with open uncertainties attached.</p>
               </div>
             </div>
           </div>
@@ -137,21 +142,21 @@
           </div>
           <div class="return-path"><span>Raw tool output and receipt return to the same role for its next model call.</span></div>
           <div class="diagram-route"><strong>Finish branch:</strong> validate structured output. Schema errors return targeted feedback with capped retries to repair the payload.</div>
-          <figcaption id="agent-loop-caption">Diagram 2. The service manages one model/tool loop per phase, saving checkpoints solely for crash recovery.</figcaption>
+          <figcaption id="agent-loop-caption">Diagram 2. The service manages one model/tool loop per phase and writes checkpoints solely for crash recovery.</figcaption>
         </figure>
 
         <div class="design-pair">
           <div><h3>Agents choose follow-up reads</h3><p>Within their role boundaries, models pick additional queries and comparisons, evaluate competing causes, and cite raw records.</p></div>
           <div><h3>Backend code controls execution</h3><p>Anomaly math, evidence cutoffs, tool permissions, mandatory checks, and call budgets live in deterministic code behind a single gateway.</p></div>
         </div>
-        <p>Tool inputs, raw outputs, and selection logs persist for every run, clearly marking which checks were enforced by code and which reads were initiated by the model.</p>
+        <p>Tool inputs, raw outputs, and selection logs persist for every run. The audit log records which checks were enforced by code and which reads were initiated by the model.</p>
         <p class="implementation-link">Code: <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/workflow.py"><code>AgentService._run_phase</code></a>, <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/registry.py">role policies</a>, and <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/gateway.py">the read-only gateway</a>.</p>
       </section>
 
       <section id="review-recovery" aria-labelledby="review-recovery-title">
         <p class="section-kicker">04 / EVALUATOR FEEDBACK + DURABLE EXECUTION</p>
         <h2 id="review-recovery-title">Check the report and preserve progress.</h2>
-        <p>An independent review pass compares the draft report and map overlays against cited records, sending targeted revision notes whenever a claim outruns its evidence. The author updates prose and map citations together within the original execution budget before review runs again.</p>
+        <p>An independent review pass compares the draft report and map overlays against cited records and sends targeted revision notes whenever a claim outruns its evidence. The author updates prose and map citations together within the original execution budget before review runs again, capped at three revisions.</p>
 
         <figure class="architecture-diagram" aria-labelledby="review-caption">
           <div class="diagram-node coordinator-node"><span class="node-kind">AUTHOR</span><h3>Draft report + cited map findings</h3></div>
@@ -162,15 +167,15 @@
             <div class="diagram-node revision-node"><span class="node-kind">REVISE / RETURN TO AUTHOR</span><h3>Correct rejected findings</h3><p>Keep verified sections; update prose and map citations together, then re-verify.</p><div class="return-path"><span>Revisions draw from the original root budget and stop once capped.</span></div></div>
             <div class="diagram-node withheld-node"><span class="node-kind">UNAVAILABLE / UNRESOLVED</span><h3>Withhold the report</h3><p>Log failure details and spent budget for debugging.</p></div>
           </div>
-          <figcaption id="review-caption">Diagram 3. Review ends in publication, a capped revision pass, or withholding, separating insufficient-evidence abstentions from runtime failures.</figcaption>
+          <figcaption id="review-caption">Diagram 3. Review ends in publication, a capped revision pass, or withholding. Insufficient-evidence abstentions stay distinct from runtime failures.</figcaption>
         </figure>
 
-        <p>Map overlays render directly from reviewed report citations with no extra model call, blocking publication whenever any finding fails validation.</p>
+        <p>Map overlays render directly from reviewed report citations with no extra extraction model call. Publication stops whenever any finding fails validation.</p>
         <div class="design-pair recovery-pair">
           <div><h3>PostgreSQL schedules durable work</h3><p>Task IDs, specialist handoffs, worker leases, evidence receipts, and spent budgets live in PostgreSQL; workers must hold an active lease to commit final state.</p></div>
-          <div><h3>Checkpoints save conversation state</h3><p>Passive checkpoints record messages, replies, and validation progress while PostgreSQL stays the sole scheduler, letting interrupted runs resume without repeating committed calls.</p></div>
+          <div><h3>Checkpoints save conversation state</h3><p>Passive checkpoints record messages, replies, and validation progress while PostgreSQL stays the sole scheduler. Interrupted runs resume without repeating committed calls.</p></div>
         </div>
-        <p>Call allowances are reserved before each external request and paired with receipts on completion, preventing double-charging if a worker crashes right after a remote call succeeds. Calls, revisions, and restarts all draw from one shared root budget.</p>
+        <p>Call allowances are reserved in PostgreSQL before each external request and paired with receipts on completion. This reservation contract prevents double-charging if a worker crashes right after a remote call succeeds, and calls, revisions, and restarts all draw from one shared root budget.</p>
         <p>Resuming a checkpoint requires matching prompts, policy versions, and checkpoint schema; mismatched versions trigger a clean investigation.</p>
         <p>The FastAPI backend and TypeScript dashboard expose specialist handoffs, tool calls, and review outcomes alongside Langfuse and OpenTelemetry traces for diagnosing runtime issues.</p>
         <p class="implementation-link">Code: <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/workflow.py"><code>_review_interpretation</code> and <code>run_once</code></a>, <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/store.py">durable task storage</a>, and <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/grounding.py">grounding contracts</a>.
@@ -180,10 +185,10 @@
       <section id="design-choices" aria-labelledby="design-choices-title">
         <p class="section-kicker">05 / DESIGN CHOICES</p>
         <h2 id="design-choices-title">Design around the investigation.</h2>
-        <p>Orchestration choices follow two practical needs: giving each role the right upstream context and letting engineers trace every conclusion back to source records.</p>
+        <p>Orchestration choices follow two engineering goals: supply each role with verified upstream context and let engineers trace every conclusion back to source records. Putting scheduling, leases, and immutable evidence snapshots in PostgreSQL keeps operational state transactional and removes the need for a separate workflow engine.</p>
         <div class="pattern-list">
-          <article><h3>Enforce stage order in code</h3><p>Quality checks feed diagnosis, and validated specialist outputs feed reporting. Hardcoding stage order avoids unnecessary routing calls while models pick follow-up reads inside each role.</p></article>
-          <article><h3>Pair tool use with independent review</h3><p>The tool loop lets agents pull targeted logs and trends, while the review pass catches unsupported claims before publication.</p></article>
+          <article><h3>Enforce stage order in code</h3><p>Quality checks feed diagnosis, and validated specialist outputs feed reporting. Hardcoding stage order removes planning-model latency and routing drift while models choose follow-up reads inside each role.</p></article>
+          <article><h3>Pair tool use with independent review</h3><p>The tool loop lets agents pull targeted logs and trends, while a separate grounding pass catches unsupported claims before publication. Abstaining or withholding on unresolved drafts protects engineers from fabricated recommendations.</p></article>
           <article><h3>Isolate retrieval experiments</h3><p>Production runs use lexical search followed by full-record reads, while strategy and retrieval benchmarks live under <code>subsea lab</code>.</p></article>
         </div>
         <p class="review-note">Together, these boundaries let an engineer walk backward from the recommended inspection zone to every telemetry check, log read, and revision note.</p>
@@ -193,21 +198,22 @@
         <p class="section-kicker">06 / AGENT EVALUATION</p>
         <h2 id="agent-evaluation-title">Benchmark the agent workflow against a deterministic baseline.</h2>
         <p>Evaluation measures three outcomes separately: citation grounding against allowed evidence, abstention when data is incomplete, and agreement with hidden synthetic ground truth. Runtime failures are scored apart from reasoning quality.</p>
-        <p>In matched synthetic trials, a deterministic pipeline beat the multi-agent workflow on familiar, repeatable fault patterns. That result sets a clear engineering bar: agents have to justify their extra latency and cost through open-ended evidence gathering or synthesis that fixed rules cannot cover.</p>
-        <p>Accordingly, calculations and repeatable validation gates stay deterministic, reserving agentic steps strictly for flexible investigation. All benchmark scores come from synthetic scenarios ahead of any field qualification.</p>
+        <p>Two separate synthetic cohorts anchor the engineering trade-offs. On the historical 66-checkpoint rerun (recorded on an earlier runtime prior to runtime simplification), the specialist workflow produced <strong>38 source-supported inspection recommendations</strong> and <strong>28 reviewed abstentions</strong>, passed <strong>792/792</strong> operational checks across source support, resource bounds, recovery, data isolation, and traceability, matched the original 41/25 outcomes on 63/66 checkpoints, and kept the same pipeline and leak assertion on all 20/20 originally positive leak cases.</p>
+        <p>On the matched 18-case benchmark, a deterministic quality-aware fixed workflow delivered <strong>18/18</strong> rubric-correct reports at <strong>0.562s p50</strong> with zero LLM calls, whereas the hosted specialist workflow delivered <strong>15/18</strong> on first attempt at <strong>129.42s p50</strong> with all three failures withheld (all three passed on retry). On the separate 24-case family-separated regression, the specialist workflow supported 7/24 cases and abstained on 17/24. Because deterministic code outperformed agents on speed and reliability for familiar fault patterns, calculations and repeatable gates stay in code while agentic steps handle open-ended multi-source investigation under independent grounding review.</p>
       </section>
 
       <section id="business-evaluation" aria-labelledby="business-evaluation-title">
         <p class="section-kicker">07 / BUSINESS EVALUATION</p>
         <h2 id="business-evaluation-title">Operational takeaway and scope limits.</h2>
-        <p>On the saved S7 synthetic alert, the workflow narrows an 11.2 km subsea line to a 200 m starting inspection zone while surfacing open data gaps and separate hardware follow-ups.</p>
-        <p>In practice, the baseline comparison is just as useful as the S7 walkthrough: teams get better reliability and lower operating cost by automating known diagnostic patterns deterministically and limiting agentic workflows to ambiguous cases that genuinely need adaptive log search.</p>
+        <p>On the saved S7 synthetic alert, the workflow narrows an 11.2 km subsea line to a 200 m starting inspection zone at P5 (700&ndash;900 m) while flagging open data gaps and separate follow-ups for the P7 gateway calibration and P2 setpoint shift. Locally, the repository starts via Docker PostgreSQL and <code>uv</code>; the current simplified runtime replays saved reports and bundled measurement streams offline with zero model calls, while fresh investigations run on demand with a Copilot login.</p>
+        <p>The baseline comparison carries as much architectural weight as the S7 walkthrough. Teams achieve higher reliability and lower operating cost when known diagnostic checks execute deterministically and agentic workflows handle only ambiguous investigations that require adaptive log search. Because every public scenario is synthetic and read-only, live deployment would still require field qualification against production sensor streams.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">
         <h2 id="references-title">Read the implementation</h2>
         <div class="project-links">
           <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot#readme">Source code &amp; setup</a>
+          <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/docs/AGENT_ARCHITECTURE.md">Architecture guide</a>
           <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/docs/AGENT_EVALUATION.md">Evaluation record</a>
         </div>
       </aside>

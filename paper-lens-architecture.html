@@ -5,9 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Paper Lens | Evidence-grounded research review | Ngoc Thanh Nguyen</title>
   <meta name="description" content="Paper Lens helps research reviewers ask questions across selected papers and inspect the exact passages and pages behind each answer, or receive a clear refusal when evidence is insufficient.">
+  <meta property="og:title" content="Paper Lens | Evidence-grounded research review | Ngoc Thanh Nguyen">
+  <meta property="og:description" content="How Paper Lens pairs immutable PostgreSQL/vector corpus releases, scoped retrieval, verbatim quotation verification, and source-grounded abstention for scientific paper review.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://ngocthanhnguyen.me/paper-lens-architecture.html">
+  <meta property="og:image" content="https://ngocthanhnguyen.me/paper-lens-product.png">
   <meta name="theme-color" content="#132b2b">
   <link rel="canonical" href="https://ngocthanhnguyen.me/paper-lens-architecture.html">
-  <link rel="stylesheet" href="styles.css?v=20261206-8">
+  <link rel="stylesheet" href="styles.css?v=20261206-10">
   <link rel="stylesheet" href="project-notes.css?v=20261206-6">
 </head>
 <body>
@@ -52,7 +57,7 @@
         <p class="section-kicker">02 / CORPUS &amp; DATA PIPELINE</p>
         <h2 id="corpus-pipeline-title">Build provenance during ingestion, ahead of retrieval.</h2>
         <p>Retrieval quality starts with how papers enter the corpus. Each document passes a recorded metadata and license check, and downloaded PDFs are verified before replacing any cached copy. Every extraction and release tracks the source URL and SHA checksum so any chunk maps back to the exact PDF bytes that produced it.</p>
-        <p>Extraction records page numbers, text blocks, and bounding boxes. OCR runs only on pages that need it and logs the method used, while weak parses stay flagged as partial with no silent fallback to abstracts. Running headers and reference sections are stripped from answer passages, and uncertain reading order, equations, or complex layouts carry explicit parser warnings.</p>
+        <p>Extraction records page numbers, text blocks, and bounding boxes. OCR runs only on pages that need it and logs the method used, while weak parses stay flagged as partial with no silent fallback to abstracts. Running headers and reference sections are stripped from answer passages, and uncertain reading order, equations, or complex layouts carry parser warnings.</p>
         <p>Chunking follows section boundaries so paper titles and headings travel with the prose inside encoder token limits. Passage IDs hash the source file, text, and locator coordinates; any change to the document or parse generates a fresh ID so earlier citations never point to shifted text after a rebuild.</p>
 
         <figure class="architecture-diagram" aria-labelledby="corpus-caption">
@@ -86,7 +91,7 @@
         </figure>
 
         <p>Tables use a dedicated path because row and column alignment determines meaning. Long tables repeat their caption and header on every continuation, split only between whole rows, and record the original row range in each chunk. Minimum or maximum calculations run only after the full qualified grid is rebuilt and cite the winning row directly.</p>
-        <p>Figures follow the same strict boundary. Captions are indexed as searchable text, whereas unparsed axes, plotted points, and diagrams trigger a refusal that sends the reviewer straight to the source page.</p>
+        <p>Figures follow the same provenance rule. Captions are indexed as searchable text, whereas unparsed axes, plotted points, and diagrams trigger a refusal that sends the reviewer straight to the source page.</p>
       </section>
 
       <section id="adaptive-retrieval" aria-labelledby="adaptive-retrieval-title">
@@ -125,30 +130,30 @@
           <figcaption id="retrieval-caption">The four-call cap spans planning, drafting, semantic review, and any structured-output repair. Both the 110-second timeout and context limits apply across the entire request.</figcaption>
         </figure>
 
-        <p>The drafting model sees only the question and the assembled evidence packet, returning claims paired with passage IDs and verbatim quotations. Deterministic code strips invalid IDs and mismatched quotes first; a separate review pass then checks whether each passage actually supports the claim and whether the full question was answered. Because automated semantic review is imperfect, every source passage stays one click away for the researcher.</p>
+        <p>The drafting model sees only the question and the assembled evidence packet. It returns claims paired with passage IDs and verbatim quotations. Deterministic code strips invalid IDs and mismatched quotes first, and a separate review pass then checks whether each passage supports the claim and whether the full question was answered. Because automated semantic review remains fallible, every source passage stays one click away for the researcher, and returning <code>insufficient_evidence</code> always beats fabricating a smooth cross-paper guess.</p>
       </section>
 
       <section id="operations" aria-labelledby="operations-title">
         <p class="section-kicker">04 / SERVICE &amp; RELEASE OPERATIONS</p>
         <h2 id="operations-title">Track service reliability apart from answer accuracy.</h2>
-        <p>The codebase ships with both a local loopback profile and an authenticated single-instance service profile. The service enforces HTTPS, protects browser mutations with origin and CSRF checks, and caps concurrent and queued requests. Daily quotas are reserved in PostgreSQL ahead of inference so limits survive restarts, failing closed whenever the accounting database is unreachable.</p>
-        <p>Corpus releases verify, activate, and roll back atomically while keeping earlier citations resolvable. Load tests intentionally push past admission caps and reconcile responses against the quota and request ledgers, and backup-restore drills confirm those records survive recovery. These checks validate failure handling and durability separately from answer correctness or public-internet scale.</p>
-        <p>Request metrics and model receipts persist in PostgreSQL, recording outcomes, latency, token usage, and missing-usage flags without storing raw user text. Paper Lens relies on its own ledger ahead of any OpenTelemetry, Langfuse, or Prometheus export so dropped usage events surface explicitly alongside completed calls.</p>
+        <p>The codebase runs in two portable profiles: a turnkey local workstation mode backed by Docker PostgreSQL and <code>uv</code> (where a small starter corpus indexes in minutes and search works without live inference credentials), and an authenticated single-instance service mode. The modular inference adapter supports both GitHub Copilot CLI for local sessions and OpenAI-compatible endpoints with service-owned credentials for hosted deployments. Service mode enforces HTTPS, protects browser mutations with origin and CSRF checks, limits concurrent and queued requests, and reserves daily quotas in PostgreSQL ahead of inference so accounting survives restarts and rejects generation if the ledger is unavailable.</p>
+        <p>Immutable corpus releases bind the PostgreSQL schema, exact-cosine vector snapshot, extraction reports, and pinned encoder identity. Releases verify, activate, and roll back atomically while keeping earlier citations resolvable for in-flight and historical requests. Load tests push past admission limits and reconcile responses against the quota and request ledgers, and backup-restore drills confirm those records survive recovery.</p>
+        <p>Request metrics and model receipts persist in PostgreSQL to record outcomes, latency, token usage, and missing-usage flags without storing raw user text. Paper Lens writes to its own ledger ahead of any OpenTelemetry, Langfuse, or Prometheus export so dropped usage events remain visible alongside completed calls.</p>
       </section>
 
       <section id="evaluation" aria-labelledby="evaluation-title">
         <p class="section-kicker">05 / EVALUATION</p>
         <h2 id="evaluation-title">Score evidence coverage separately from request completion.</h2>
         <p>Evaluation tracks four separate axes: request completion, claim support from cited passages, coverage across every requested paper, and completeness against the original question. Splitting these metrics catches fast, syntactically valid answers that omit a source or overstate a quote.</p>
-        <p>Human annotations supply reference answers and evidence spans, while an independent LLM judge helps scale entailment scoring. Because model judges are fallible proxies, original passages stay visible and disagreements are logged for inspection.</p>
-        <p>Evaluation scores guide iteration on retrieval, context packing, and abstention thresholds; they stay out of the UI as accuracy badges so reviewers judge the cited passages directly.</p>
+        <p>On the 50-case original-human development split (QASPER and HotpotQA), dense retrieval reached <strong>83.46% recall@8</strong> (20/20 HotpotQA sources) against <strong>75.62%</strong> for PostgreSQL lexical search, which selected dense as the default mode while avoiding the higher CPU latency of cross-encoder reranking. On the 70-case held-out test split, adaptive dense scored 0.3715 token F1 and 80.17% evidence recall versus 0.3497 F1 and 77.67% recall for flat dense, while both abstained on 5/10 unanswerable questions.</p>
+        <p>On the harder scientific multi-paper gate, two frozen 20-case family-disjoint cohorts (v6 and v8) both scored <strong>9/20 supported-complete</strong> against the <strong>15/20</strong> release target. After hardening, a 20-case public development run completed with zero runtime errors, <strong>17/18</strong> answerable cases supported-complete, <strong>2/2</strong> unanswerable questions refused, and p50/p95 latency of <strong>21.62s / 31.36s</strong>. On the service layer, <strong>61/61</strong> HTTPS container checks passed and <strong>367/367</strong> held-out inference calls completed disconnect-before-delete cleanup with zero errors.</p>
       </section>
 
       <section id="release-boundary" aria-labelledby="release-boundary-title">
         <p class="section-kicker">06 / RELEASE BOUNDARY</p>
-        <h2 id="release-boundary-title">Scope and current production readiness.</h2>
-        <p>Paper Lens brings licensed acquisition, page-aware extraction, table reconstruction, immutable releases, scoped retrieval, verbatim quote checks, abstention, and restart-safe quotas together into one working system. It reflects how I engineer a research RAG tool where sources and failure boundaries are explicit.</p>
-        <p>Operational stability never guarantees every scientific summary is right, which is why direct source inspection and explicit abstention sit inside the standard user workflow.</p>
+        <h2 id="release-boundary-title">Readiness boundary and next step.</h2>
+        <p>Paper Lens brings licensed acquisition, page-aware extraction, row-atomic table reconstruction, atomic PostgreSQL and vector releases, scoped retrieval, verbatim quotation verification, and restart-safe quotas together in one reproducible codebase.</p>
+        <p>The transport, release activation and rollback, and quota layers pass operational checks. Because multi-paper semantic synthesis missed its 15/20 frozen held-out target, the post-hardening development run is development evidence only; full release qualification still requires a fresh sealed expert-labelled cohort run once under a frozen protocol.</p>
       </section>
 
       <aside class="technical-references" aria-labelledby="references-title">
@@ -156,6 +161,7 @@
         <div class="project-links">
           <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>
           <a href="https://github.com/ntnguyen-so/paper-lens/blob/main/docs/03_CORPUS_PIPELINE.md">Corpus and data pipeline</a>
+          <a href="https://github.com/ntnguyen-so/paper-lens/blob/main/eval/RESULTS.md">Measured results</a>
           <a href="https://github.com/ntnguyen-so/paper-lens/blob/main/eval/README.md">Evaluation method</a>
         </div>
       </aside>

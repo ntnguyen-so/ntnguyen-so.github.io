@@ -4,6 +4,8 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 document.querySelectorAll("[data-workflow]").forEach((demo) => {
   const frames = [...demo.querySelectorAll("[data-workflow-frame]")];
+  if (!frames.length) return;
+
   const steps = [...demo.querySelectorAll("[data-workflow-step]")];
   const prevBtn = demo.querySelector("[data-workflow-prev]");
   const nextBtn = demo.querySelector("[data-workflow-next]");
@@ -35,7 +37,9 @@ document.querySelectorAll("[data-workflow]").forEach((demo) => {
 
   function resetProgress() {
     demo.classList.remove("is-progressing");
-    void progress.offsetWidth;
+    if (progress) {
+      void progress.offsetWidth;
+    }
     if (!paused && visible && !reducedMotion.matches) {
       demo.classList.add("is-progressing");
     }
@@ -82,8 +86,13 @@ document.querySelectorAll("[data-workflow]").forEach((demo) => {
     });
 
     const activeStep = steps[current];
-    status.textContent = `Step ${current + 1} of ${frames.length} · ${activeStep.dataset.label}`;
-    if (window.matchMedia("(max-width: 680px)").matches) {
+    if (status) {
+      const label = activeStep && activeStep.dataset ? activeStep.dataset.label : "";
+      status.textContent = label
+        ? `Step ${current + 1} of ${frames.length} · ${label}`
+        : `Step ${current + 1} of ${frames.length}`;
+    }
+    if (nav && activeStep && window.matchMedia("(max-width: 680px)").matches) {
       const left = activeStep.offsetLeft - (nav.clientWidth - activeStep.offsetWidth) / 2;
       nav.scrollTo({
         left: Math.max(0, left),
@@ -95,6 +104,10 @@ document.querySelectorAll("[data-workflow]").forEach((demo) => {
   }
 
   function updateToggle() {
+    if (!toggle) {
+      syncPauseClass();
+      return;
+    }
     if (reducedMotion.matches) {
       toggle.textContent = "Manual";
       toggle.disabled = true;
@@ -142,16 +155,20 @@ document.querySelectorAll("[data-workflow]").forEach((demo) => {
     });
   }
 
-  toggle.addEventListener("click", () => {
-    setPaused(!paused);
-  });
+  if (toggle) {
+    toggle.addEventListener("click", () => {
+      setPaused(!paused);
+    });
+  }
 
-  replay.addEventListener("click", () => {
-    paused = reducedMotion.matches;
-    hovered = false;
-    updateToggle();
-    show(0);
-  });
+  if (replay) {
+    replay.addEventListener("click", () => {
+      paused = reducedMotion.matches;
+      hovered = false;
+      updateToggle();
+      show(0);
+    });
+  }
 
   if (canvas) {
     canvas.addEventListener("mouseenter", () => {
@@ -182,22 +199,26 @@ document.querySelectorAll("[data-workflow]").forEach((demo) => {
     }
   });
 
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) {
-        remaining = interval;
-        resetProgress();
-        schedule();
-      } else {
-        clearTimer(false);
-        demo.classList.remove("is-progressing");
-      }
-    },
-    { threshold: 0.35 }
-  );
+  if (typeof IntersectionObserver !== "undefined") {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) {
+          remaining = interval;
+          resetProgress();
+          schedule();
+        } else {
+          clearTimer(false);
+          demo.classList.remove("is-progressing");
+        }
+      },
+      { threshold: 0.35 }
+    );
+    observer.observe(demo);
+  } else {
+    visible = true;
+  }
 
-  observer.observe(demo);
   updateToggle();
   show(current);
 });
