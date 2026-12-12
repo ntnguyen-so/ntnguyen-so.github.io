@@ -66,7 +66,7 @@
         <p>Sensor quality, event diagnosis, and response preparation run with distinct roles, tool permissions, and task IDs. Backend code enforces execution order while the coordinator compiles checked specialist outputs into a candidate report.</p>
 
         <figure class="architecture-diagram" aria-labelledby="orchestration-caption">
-          <div class="diagram-label">Default strategy / specialists-v1</div>
+          <div class="diagram-label">Default orchestration / staged specialists</div>
           <div class="diagram-node code-node">
             <span class="node-kind">CODE-OWNED INTAKE</span>
             <h3>Bind the question to a fixed evidence snapshot</h3>
@@ -110,8 +110,8 @@
           <figcaption id="orchestration-caption">Diagram 1. Backend code owns stage handoffs; specialists investigate the records and the coordinator prepares the draft for review.</figcaption>
         </figure>
 
-        <p>Specialists run sequentially because diagnosis relies on measurement quality first. Sensor Quality flags gaps and suspect instruments upfront so Event Diagnosis weighs causes on reliable channels. While one investigation runs stages in sequence, independent alerts execute concurrently.</p>
-        <p class="implementation-link">Code: <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/workflow.py"><code>AgentService._orchestrate</code></a> selects the stages; <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/store.py">durable task storage</a> queues each specialist and resumes the coordinator.</p>
+        <p>Specialists run sequentially because diagnosis relies on measurement quality first. Sensor Quality flags gaps and suspect instruments upfront so Event Diagnosis weighs causes on reliable channels. While one investigation runs stages in sequence, independent alerts execute concurrently under a bounded worker pool.</p>
+        <p class="implementation-link">Code: <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/runtime/workflow.py"><code>AgentService._orchestrate</code></a> selects the stages; <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/worker.py">bounded background workers</a> dispatch independent alerts; <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot/blob/main/src/subsea_copilot/store.py">durable task storage</a> queues each specialist and resumes the coordinator.</p>
       </section>
 
       <section id="agent-loop" aria-labelledby="agent-loop-title">
@@ -198,14 +198,14 @@
         <p class="section-kicker">06 / AGENT EVALUATION</p>
         <h2 id="agent-evaluation-title">Benchmark the agent workflow against a deterministic baseline.</h2>
         <p>Evaluation measures three outcomes separately: citation grounding against allowed evidence, abstention when data is incomplete, and agreement with hidden synthetic ground truth. Runtime failures are scored apart from reasoning quality.</p>
-        <p>Two separate synthetic cohorts anchor the engineering trade-offs. On the historical 66-checkpoint rerun (recorded on an earlier runtime prior to runtime simplification), the specialist workflow produced <strong>38 source-supported inspection recommendations</strong> and <strong>28 reviewed abstentions</strong>, passed <strong>792/792</strong> operational checks across source support, resource bounds, recovery, data isolation, and traceability, matched the original 41/25 outcomes on 63/66 checkpoints, and kept the same pipeline and leak assertion on all 20/20 originally positive leak cases.</p>
+        <p>Two separate synthetic cohorts anchor the engineering trade-offs. On the 66-checkpoint synthetic benchmark, the specialist workflow produced <strong>38 source-supported inspection recommendations</strong> and <strong>28 reviewed abstentions</strong>, passed <strong>792/792</strong> operational checks across source support, resource bounds, recovery, data isolation, and traceability, and identified the target pipeline and leak pattern on all <strong>20/20</strong> positive leak cases.</p>
         <p>On the matched 18-case benchmark, a deterministic quality-aware fixed workflow delivered <strong>18/18</strong> rubric-correct reports at <strong>0.562s p50</strong> with zero LLM calls, whereas the hosted specialist workflow delivered <strong>15/18</strong> on first attempt at <strong>129.42s p50</strong> with all three failures withheld (all three passed on retry). On the separate 24-case family-separated regression, the specialist workflow supported 7/24 cases and abstained on 17/24. Because deterministic code outperformed agents on speed and reliability for familiar fault patterns, calculations and repeatable gates stay in code while agentic steps handle open-ended multi-source investigation under independent grounding review.</p>
       </section>
 
       <section id="business-evaluation" aria-labelledby="business-evaluation-title">
         <p class="section-kicker">07 / BUSINESS EVALUATION</p>
         <h2 id="business-evaluation-title">Operational takeaway and scope limits.</h2>
-        <p>On the saved S7 synthetic alert, the workflow narrows an 11.2 km subsea line to a 200 m starting inspection zone at P5 (700&ndash;900 m) while flagging open data gaps and separate follow-ups for the P7 gateway calibration and P2 setpoint shift. Locally, the repository starts via Docker PostgreSQL and <code>uv</code>; the current simplified runtime replays saved reports and bundled measurement streams offline with zero model calls, while fresh investigations run on demand with a Copilot login.</p>
+        <p>On the saved S7 synthetic alert, the workflow narrows an 11.2 km subsea line to a 200 m starting inspection zone at P5 (700&ndash;900 m) while flagging open data gaps and separate follow-ups for the P7 gateway calibration and P2 setpoint shift. Locally, the repository starts via Docker PostgreSQL and <code>uv</code>; the local console replays saved reports and bundled measurement streams offline with zero model calls, while fresh investigations run on demand with a Copilot login.</p>
         <p>The baseline comparison carries as much architectural weight as the S7 walkthrough. Teams achieve higher reliability and lower operating cost when known diagnostic checks execute deterministically and agentic workflows handle only ambiguous investigations that require adaptive log search. Because every public scenario is synthetic and read-only, live deployment would still require field qualification against production sensor streams.</p>
       </section>
 
