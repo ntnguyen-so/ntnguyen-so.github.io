@@ -14,7 +14,7 @@
   <link rel="canonical" href="https://ngocthanhnguyen.me/">
   <link rel="stylesheet" href="styles.css?v=20261206-10">
   <script src="geo-visibility.js?v=20261212-1" defer></script>
-  <script src="legacy-links.js?v=20261217-2" defer></script>
+  <script src="workflow.js?v=20261212-1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -22,7 +22,7 @@
     <nav class="container navigation" aria-label="Main navigation">
       <a class="brand" href="#home" aria-label="Ngoc Thanh Nguyen, home"><span class="monogram">NT</span> Ngoc Thanh Nguyen<span class="brand-degree">, PhD</span></a>
       <div class="nav-links">
-        <a href="projects.html">Projects</a>
+        <a href="#projects">Projects</a>
         <a href="#experience">Experience</a>
         <a href="#contact">Contact</a>
         <a href="https://github.com/ntnguyen-so">GitHub</a>
@@ -37,10 +37,10 @@
           <p class="eyebrow">BACKEND &amp; APPLIED AI ENGINEERING</p>
           <h1 id="hero-title">Ngoc Thanh<br><span>Nguyen.</span></h1>
           <p class="hero-role">Backend &amp; Applied AI Engineer &middot; Microsoft</p>
-          <p class="hero-description">Thanh is a backend and applied AI engineer with a PhD in Computer Science and over 10 years in software engineering and research. At Microsoft, work on cloud-cost monitoring across approximately 600 services helped save nearly $20 million. In Norway, collaboration with marine organizations brought AdapAD into the Smart Ocean platform for sensor data quality control.</p>
+          <p class="hero-description">Over 10 years of production engineering across Microsoft, CODIX, Renesas, and a PhD in Computer Science. At Microsoft, I lead multi-agent cloud-cost workflows and own Microsoft 365's FinOps platform across ~600 services, where proactive cost-regression detection helped save nearly $20M in realized cloud costs. Previously in Norway, I built and deployed production marine-sensor ML models with six marine organizations.</p>
           <div class="actions">
             <a class="button button-primary" href="mailto:nthanh0203@gmail.com?subject=Engineering%20opportunity">Get in touch</a>
-            <a class="button button-outline" href="projects.html">See my work</a>
+            <a class="button button-outline" href="#projects">See my work</a>
             <a class="button button-outline" href="https://scholar.google.com/citations?user=yYJKmZEAAAAJ&amp;hl=en">See my research</a>
           </div>
         </div>
@@ -121,12 +121,891 @@
       </div>
     </section>
 
-    <section class="section container" id="projects" aria-labelledby="selected-projects-title">
-      <div class="section-heading">
-        <div><p class="eyebrow">SELECTED SYSTEMS</p><h2 id="selected-projects-title">Selected engineering projects.</h2></div>
-        <p>Explore the decisions, evidence, and interactive workflows behind AdapAD, MuMSAD, Subsea Lens, and Paper Lens.</p>
+    <section class="section container" id="projects" aria-labelledby="projects-title">
+      <div class="section-heading section-heading-projects">
+        <div><p class="eyebrow">SELECTED SYSTEMS</p><h2 id="projects-title">Selected engineering projects.</h2></div>
+        <p>Each project started with an operational or research problem where someone had to act on the output. The core engineering work was deciding which evidence to trust, when to stop for human review, and how to evaluate the system before anyone relied on it.</p>
       </div>
-      <div class="project-links"><a href="projects.html">Explore all projects &rarr;</a></div>
+
+      <nav class="project-links" aria-label="Jump to a project">
+        <a href="#adapad">AdapAD</a>
+        <a href="#mumsad">MuMSAD</a>
+        <a href="#subsea-lens">Subsea Lens</a>
+        <a href="#paper-lens">Paper Lens</a>
+      </nav>
+
+      <article class="project project-case" id="adapad" aria-labelledby="adapad-title">
+        <header class="case-header">
+          <div>
+            <h3 id="adapad-title"><a class="project-title-link" href="#adapad">AdapAD</a></h3>
+            <p class="project-tagline">Adaptive anomaly detection for marine sensor streams</p>
+          </div>
+          <p class="project-abstract">Ocean-data teams need continuous quality control before sensor streams enter shared services. Fixed thresholds trigger false alarms as seasons and sea conditions shift, while unconstrained online updates can absorb real faults into the baseline. AdapAD tracks gradual drift while keeping hard operating safeguards active so sudden faults stay flagged.</p>
+        </header>
+        <div class="case-layout">
+          <div class="project-content case-story">
+            <p>The initial request sounded like standard anomaly detection, yet the operational constraint was harder: a quality-control service has to update its definition of normal without generating alarm fatigue or learning to ignore faults. Static detectors produce recurring false alarms whenever healthy marine signals drift seasonally, while an unconstrained online learner can absorb a sensor malfunction into its baseline. To balance both risks, I kept the learned error boundary separate from warm-up rules, update controls, and hard physical operating limits.</p>
+            <p>The method uses two neural models working together. One LSTM predicts the next normal value from a short history of a single sensor stream. A second LSTM tracks recent prediction errors and proposes an adaptive error threshold, backed by a configured minimum floor in code. Each incoming reading is scored by squared error in normalized units, while physical operating-range checks run independently. Whenever AdapAD raises a flag, engineers can inspect the measured value, predicted value, squared error, active threshold, and final flag side by side.</p>
+            <p>I led this project from problem formulation through algorithm design, implementation, experimental evaluation, and publication. We benchmarked AdapAD against <strong>40 existing detectors</strong> on marine sensor data and defined the task and evaluation criteria with <strong>nine experts at six marine organizations</strong>.</p>
+            <p>We evaluated the detector on time-aligned, expert-labeled marine datasets under a single data-selection and labeling policy. The benchmark measures precision, recall, and F1 for binary flags alongside ROC-AUC and precision-recall AUC for continuous anomaly scores. Long sensor shutdowns follow the policy agreed upon with domain experts so every evaluation run handles extended outages transparently. Reporting both flag-level and score-level metrics verifies that reducing false alarms under drift comes alongside sensitivity to genuine departures.</p>
+            <p>Following the research phase, I integrated AdapAD into the Azure-hosted Smart Ocean platform for automated marine data quality control. An embedded version also entered commercial evaluation for Aanderaa’s SmartGuard data logger, where it was assessed on hardware prior to any production commitment.</p>
+            <p>Because the published method monitors one signal at a time and relies on a clean warm-up period before adapting, operational range checks stay active around the learned models, and each new sensor type or deployment site still requires its own validation pass.</p>
+            <div class="project-links">
+              <a href="https://github.com/ntnguyen-so/AdapAD_alg">Source code &amp; experiments</a>
+              <a href="https://www.sciencedirect.com/science/article/pii/S254266052400355X">Read the paper</a>
+            </div>
+          </div>
+          <figure class="workflow-demo workflow-adapad" data-workflow data-interval="24000" aria-label="Animated AdapAD workflow">
+            <div class="workflow-window">
+              <header class="workflow-window-bar">
+                <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <div class="workflow-window-title"><strong>ADAPAD / MARINE SENSOR QUALITY CONTROL</strong><span data-workflow-status></span></div>
+                <div class="workflow-controls">
+                  <button type="button" data-workflow-prev aria-label="Previous step">Prev</button>
+                  <button type="button" data-workflow-next aria-label="Next step">Next</button>
+                  <button type="button" data-workflow-toggle>Pause</button>
+                  <button type="button" data-workflow-replay>Replay</button>
+                </div>
+              </header>
+              <div class="workflow-app">
+                <nav class="workflow-nav" aria-label="AdapAD workflow steps">
+                  <button type="button" data-workflow-step data-label="Choose the healthy starting data"><span>01</span><strong>Choose</strong><small>Begin with a representative normal history.</small></button>
+                  <button type="button" data-workflow-step data-label="Learn the value and error patterns"><span>02</span><strong>Learn</strong><small>Predict the next value and the error it may produce.</small></button>
+                  <button type="button" data-workflow-step data-label="Compare one reading with its prediction"><span>03</span><strong>Compare</strong><small>Follow one illustrative reading through the decision.</small></button>
+                  <button type="button" data-workflow-step data-label="Update when conditions drift"><span>04</span><strong>Adapt</strong><small>Follow gradual change under configured conditions.</small></button>
+                  <button type="button" data-workflow-step data-label="Apply the safety boundaries"><span>05</span><strong>Guard</strong><small>Apply a threshold floor and physical range checks.</small></button>
+                  <button type="button" data-workflow-step data-label="Return the flag and its evidence"><span>06</span><strong>Decide</strong><small>Show why the reading was flagged.</small></button>
+                </nav>
+                <div class="workflow-canvas">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Choose the healthy starting data">
+                    <div class="workflow-frame-heading">
+                      <span>Choose the healthy starting data</span>
+                      <h4>The detector needs a representative normal history before it starts monitoring.</h4>
+                      <p>AdapAD monitors one sensor stream at a time, such as seawater temperature, tide pressure, or wave height. It begins from verified healthy observations. Each reading scales via <code>x<sub>norm</sub> = (x - x<sub>min</sub>) / (x<sub>max</sub> - x<sub>min</sub>)</code> using the sensor's operating limits, and short sliding windows pair with the next observed value to learn normal local patterns.</p>
+                      <p>Monitoring begins once enough clean warm-up windows are collected; actual warm-up lengths depend on the sensor and deployment.</p>
+                    </div>
+                    <div class="sensor-workspace">
+                      <div class="sensor-chart">
+                        <svg viewBox="0 0 760 330" role="img" aria-label="Stable marine sensor readings during the training window">
+                          <g class="chart-grid"><path d="M70 55H720M70 115H720M70 175H720M70 235H720M70 295H720"/><path d="M70 55V295M200 55V295M330 55V295M460 55V295M590 55V295M720 55V295"/></g>
+                          <polyline class="chart-line trace-draw" points="70,223 90,220 110,216 130,214 150,224 170,222 190,212 210,213 230,217 250,212 270,203 290,205 310,199 330,200 350,205 370,201 390,200 410,195 430,185 450,195 470,184 490,189 510,190 530,176 550,181 570,174 590,172 610,179 630,172 650,167 670,167 690,171 710,170 720,168"/>
+                          <rect class="training-window" x="70" y="55" width="650" height="240" rx="8"/>
+                          <text x="88" y="82">TRAINING WINDOW</text>
+                          <text class="chart-axis" x="70" y="318">00:00</text><text class="chart-axis" x="680" y="318">24:00</text>
+                        </svg>
+                      </div>
+                      <aside class="workflow-reading" aria-label="AdapAD training status"><span>Input accepted</span><strong>1 candidate normal sensor stream</strong><p>The model waits for enough representative data before learning expected behavior.</p><b>Warm-up in progress</b></aside>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Learn the value and error patterns">
+                    <div class="workflow-frame-heading">
+                      <span>Learn the value and error patterns</span>
+                      <h4>One model predicts the next reading; the second learns how much prediction error is ordinary.</h4>
+                      <p>The first LSTM forecasts the next normalized reading and computes squared error <code>e<sub>t</sub> = (x<sub>t</sub> - x&#770;<sub>t</sub>)<sup>2</sup></code>. A second LSTM tracks recent errors to propose a moving error threshold, with both models trained under <code>MSE = (1/N) &sum;<sub>i</sub>(y<sub>i</sub> - y&#770;<sub>i</sub>)<sup>2</sup></code>.</p>
+                      <p>The shaded band below gives an intuitive visual guide; internally, AdapAD compares squared prediction error directly against the learned threshold.</p>
+                    </div>
+                    <div class="sensor-workspace">
+                      <div class="sensor-chart">
+                        <svg viewBox="0 0 760 330" role="img" aria-label="Learned normal range around marine sensor readings">
+                          <g class="chart-grid"><path d="M70 55H720M70 115H720M70 175H720M70 235H720M70 295H720"/><path d="M70 55V295M200 55V295M330 55V295M460 55V295M590 55V295M720 55V295"/></g>
+                          <path class="chart-band" d="M70 244 C120 231 160 238 205 224 S285 228 330 210 S410 214 455 198 S535 202 585 186 S670 181 720 167 L720 199 C665 212 620 215 575 222 S500 230 450 236 S370 244 320 248 S245 258 195 260 S115 268 70 274 Z"/>
+                          <polyline class="chart-line trace-draw" points="70,259 90,256 110,251 130,248 150,258 170,256 190,245 210,246 230,249 250,243 270,234 290,236 310,229 330,229 350,234 370,230 390,228 410,223 430,212 450,221 470,210 490,215 510,215 530,200 550,205 570,198 590,195 610,202 630,194 650,188 670,188 690,192 710,190 720,187"/>
+                          <text x="500" y="95">LEARNED NORMAL RANGE</text>
+                        </svg>
+                      </div>
+                      <aside class="workflow-reading success" aria-label="AdapAD learned boundary status"><span>Boundary learned</span><strong>Normal variation captured</strong><p>Routine fluctuations stay inside the learned band and avoid triggering false alarms.</p><b>Ready to monitor</b></aside>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Compare one reading with its prediction">
+                    <div class="workflow-frame-heading">
+                      <span>Compare one reading with its prediction</span>
+                      <h4>Follow one example reading t* through the decision pipeline.</h4>
+                      <p>In this illustrative example, the predictor forecasts 0.80 from recent history while the sensor reports 0.45. That yields squared error <code>e<sub>t*</sub> = (0.45 - 0.80)<sup>2</sup> = 0.1225</code>. AdapAD preserves the raw observation unchanged and carries this error into the threshold and physical-range checks next.</p>
+                    </div>
+                    <div class="integrity-workbench">
+                      <article><span>New observation t*</span><strong>0.45</strong><p>Measured value in normalized units, logged as received without overwriting.</p><b>Example input</b></article>
+                      <article><span>Predicted normal value</span><strong>0.80</strong><p>The first LSTM's forecast from the preceding lookback window.</p><b>Example prediction</b></article>
+                      <article><span>Squared prediction error</span><strong>0.1225</strong><p>Squared difference between the observed value and the forecast.</p><b>(0.45 - 0.80)^2</b></article>
+                      <div class="workbench-consequence"><span>Carry forward the same t*</span><strong>Compare error 0.1225 against the effective threshold alongside the physical-range check.</strong></div>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Update when conditions drift">
+                    <div class="workflow-frame-heading">
+                      <span>Update when conditions drift</span>
+                      <h4>Online learning follows gradual environmental shifts while physical limits stay fixed.</h4>
+                      <p>On every incoming point, AdapAD forecasts, scores, and emits its decision before updating weights, so sudden jumps are judged before the model adapts. In the published code, updates run on readings inside physical bounds (skipping out-of-range values), which tracks seasonal drift while relying on tuned update rates and local validation so flagged in-range observations do not skew future forecasts.</p>
+                    </div>
+                    <div class="sensor-workspace">
+                      <div class="sensor-chart">
+                        <svg viewBox="0 0 760 330" role="img" aria-label="Adaptive range following gradual drift while a fixed threshold creates false alarms">
+                          <g class="chart-grid"><path d="M70 55H720M70 115H720M70 175H720M70 235H720M70 295H720"/><path d="M70 55V295M200 55V295M330 55V295M460 55V295M590 55V295M720 55V295"/></g>
+                          <path class="chart-band" d="M70 264 C150 260 195 262 245 244 S335 215 395 184 S505 140 565 109 S655 86 720 69 L720 111 C660 126 615 137 565 157 S480 183 415 213 S325 252 260 276 S145 294 70 297 Z"/>
+                          <polyline class="chart-line trace-draw" points="70,283 90,281 110,277 130,274 150,283 170,280 190,269 210,268 230,269 250,261 270,250 290,249 310,239 330,236 350,237 370,229 390,224 410,215 430,199 450,204 470,188 490,188 510,183 530,163 550,162 570,149 590,141 610,142 630,127 650,116 670,109 690,106 710,98 720,91"/>
+                          <path class="fixed-threshold" d="M70 196H720"/>
+                          <g class="false-alarms"><circle cx="470" cy="188" r="7"/><circle cx="490" cy="188" r="7"/><circle cx="550" cy="162" r="7"/><circle cx="610" cy="142" r="7"/></g>
+                          <text x="82" y="187">FIXED THRESHOLD</text><text x="558" y="68">ADAPTIVE RANGE</text>
+                        </svg>
+                      </div>
+                      <aside class="workflow-reading warning" aria-label="AdapAD drift decision"><span>Conceptual comparison</span><strong>Four fixed-threshold alarms</strong><p>The adaptive band follows the gradual seasonal shift while the static line triggers four false alerts.</p><b>Drift tracked within limits</b></aside>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Apply the safety boundaries">
+                    <div class="workflow-frame-heading">
+                      <span>Apply the safety boundaries</span>
+                      <h4>A configured floor stops the learned threshold from collapsing too low.</h4>
+                      <p>The active threshold is <code>T<sub>eff,t</sub> = max(T<sub>model,t</sub>, T<sub>min</sub>)</code>. At t*, the error model proposes 0.01 against a 0.02 floor, so <code>T<sub>eff,t*</sub> = 0.02</code>.</p>
+                      <p>An independent physical-range check runs on every point so impossible values are flagged immediately, while learning-rate, epoch, and early-stopping caps keep online weight updates controlled and auditable.</p>
+                    </div>
+                    <div class="guard-workspace">
+                      <div class="guard-track"><span class="guard-limit guard-limit-high">Maximum operating range</span><div class="guard-normal"><strong>Learned normal behavior</strong><small>Allowed to adapt inside the operational envelope</small></div><span class="guard-limit guard-limit-low">Minimum operating range</span></div>
+                      <div class="guard-checks"><div><i>✓</i><span><strong>Warm-up complete</strong><small>Enough normal history is available.</small></span></div><div><i>✓</i><span><strong>Range check active</strong><small>Hard physical limits override learned values.</small></span></div><div><i>✓</i><span><strong>Constrained online updates</strong><small>Epochs, learning rates, and early stopping cap each step.</small></span></div></div>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Return the flag and its evidence">
+                    <div class="workflow-frame-heading">
+                      <span>Return the flag and its evidence</span>
+                      <h4>Reading t* is flagged because 0.1225 exceeds the 0.02 threshold.</h4>
+                      <p>AdapAD raises a flag whenever <code>e<sub>t</sub> &gt; T<sub>eff,t</sub></code> or the physical range is violated. Here, t* stays inside valid sensor bounds while its squared error (0.1225) clears 0.02. AdapAD returns the flag alongside the raw value, forecast, error, and threshold.</p>
+                      <p>In the benchmark study, flags are scored with <code>precision = TP/(TP+FP)</code>, <code>recall = TP/(TP+FN)</code>, and <code>F1 = 2PR/(P+R)</code>, alongside ROC-AUC and precision-recall AUC on continuous scores; every new instrument still requires local validation.</p>
+                    </div>
+                    <div class="sensor-workspace">
+                      <div class="sensor-chart">
+                        <svg viewBox="0 0 760 330" role="img" aria-label="Illustrative anomaly flagged by the error threshold">
+                          <g class="chart-grid"><path d="M70 55H720M70 115H720M70 175H720M70 235H720M70 295H720"/><path d="M70 55V295M200 55V295M330 55V295M460 55V295M590 55V295M720 55V295"/></g>
+                          <path class="chart-band" d="M70 264 C150 260 195 262 245 244 S335 215 395 184 S505 140 565 109 S665 82 720 82 L720 124 C665 124 602 143 565 157 S480 183 415 213 S325 252 260 276 S145 294 70 297 Z"/>
+                          <polyline class="chart-line trace-draw" points="70,283 90,281 110,277 130,274 150,283 170,280 190,269 210,268 230,269 250,261 270,250 290,249 310,239 330,236 350,237 370,229 390,224 410,215 430,199 450,204 470,188 490,188 510,183 530,163 550,162 570,149 590,141 610,142 630,127 650,116 670,109 690,106 710,98 720,187"/>
+                          <circle class="chart-line" cx="720" cy="103" r="5"/>
+                          <circle class="true-anomaly" cx="720" cy="187" r="11"/>
+                          <path class="alert-stem" d="M720 174V128"/>
+                          <text x="32" y="59">1.0</text><text x="32" y="299">0.0</text>
+                          <text x="510" y="84">PREDICTED = 0.80</text><text x="496" y="216">OBSERVED t* = 0.45</text>
+                          <text class="alert-text" x="568" y="111">FLAGGED DEPARTURE</text>
+                        </svg>
+                      </div>
+                      <aside class="workflow-reading alert" aria-label="AdapAD anomaly decision"><span>Anomaly detected</span><strong>The squared error exceeds its threshold.</strong><p>Either this error check or an independent physical-range violation raises a flag.</p><b>Review required</b></aside>
+                    </div>
+                  </section>
+                </div>
+              </div>
+              <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
+            </div>
+            <figcaption><strong>AdapAD follows one sensor reading from its recent history to a reviewable anomaly flag.</strong> <span>Point t* carries the prediction error, adaptive threshold, safety floor, and final decision. Hover over a frame to pause, or use Prev, Next, and any step to inspect at your own pace.</span></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="project project-case" id="mumsad" aria-labelledby="mumsad-title">
+        <header class="case-header">
+          <div>
+            <h3 id="mumsad-title"><a class="project-title-link" href="#mumsad">MuMSAD</a></h3>
+            <p class="project-tagline">Interpretable multivariate anomaly detection</p>
+          </div>
+          <p class="project-abstract">When an alert fires across several linked sensors on an ROV or marine observatory, engineers still face two questions: which detector fits this signal pattern, and which sensor channel should they inspect first? MuMSAD picks one interpretable detector per series and exposes the parameter-level scores behind every peak.</p>
+        </header>
+        <div class="case-layout case-layout-reverse">
+          <div class="project-content case-story">
+            <p>Standard approaches force an awkward trade-off. Fixing a single detector across every multivariate stream assumes one algorithm fits all regimes, while ensembling many detectors hides which method triggered the alert and why. To avoid both pitfalls, I framed the task as model selection with an interpretability constraint: choose one detector suited to the full series, and expose both point-level and dimension-level scores so engineers can trace each event.</p>
+            <p>The pipeline splits model selection from scoring. A trained selector predicts a detector label for each fixed-length multivariate window, and a plurality vote picks a single detector for the complete day. That chosen detector then scores all three parameters at every timestamp. Every model in the ten-detector library was selected because its overall anomaly score decomposes cleanly across input dimensions. In our study, the point-level score is the sum of the parameter scores at the same observation. Every peak therefore links directly back to the contributing channels.</p>
+            <p>I designed the selection framework, built the implementation, and defined the evaluation methodology, including how explanation quality is scored. Across <strong>554 one-day multivariate series from the OBSEA observatory</strong>, MuMSAD improved detection accuracy by <strong>15%</strong> over the best single detector and raised interpretability by <strong>up to 20%</strong> in the top configuration.</p>
+            <p>Because a high detection score says little about whether the explanation helps an operator, I measured detection and interpretability separately. Detection uses <strong>ADacc</strong>: AUC-PR on days with both normal and anomalous points, <strong>1 - FPR</strong> on all-normal days, and <strong>TPR</strong> on all-anomalous days. That definition handles edge cases where standard precision-recall breaks down. Interpretability uses <strong>HitRate@K</strong>, the share of ground-truth anomalous dimensions at a labeled anomaly that appear in the top-K ranked dimensions, averaged over anomalous observations. The code sets K to the true number of anomalous channels per observation, while the paper also reports HitRate@1 to check whether the primary faulty channel ranks first.</p>
+            <p>We also shared MuMSAD with Reach Subsea as a proof of concept for monitoring sensors on remotely operated underwater vehicles. Alongside stronger detection, exposing the contributing channels gave engineers a clear starting point for triage.</p>
+            <p>Current results come from the OBSEA benchmark and this proof of concept, ahead of any live production rollout. Deploying on a new vessel or sensor suite would require local validation data, calibrated thresholds, and periodic checks that the selector still fits shifting conditions.</p>
+            <div class="project-links">
+              <a href="https://github.com/ntnguyen-so/MuMSAD_framework">Source code &amp; experiments</a>
+              <a href="https://inria.hal.science/hal-05630535/file/ieeebigdata25-marineanomalies.pdf">Read the paper</a>
+            </div>
+          </div>
+          <figure class="workflow-demo workflow-mumsad" data-workflow data-interval="24000" aria-label="Animated MuMSAD workflow">
+            <div class="workflow-window">
+              <header class="workflow-window-bar">
+                <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <div class="workflow-window-title"><strong>MUMSAD / MULTIVARIATE SENSOR REVIEW</strong><span data-workflow-status></span></div>
+                <div class="workflow-controls">
+                  <button type="button" data-workflow-prev aria-label="Previous step">Prev</button>
+                  <button type="button" data-workflow-next aria-label="Next step">Next</button>
+                  <button type="button" data-workflow-toggle>Pause</button>
+                  <button type="button" data-workflow-replay>Replay</button>
+                </div>
+              </header>
+              <div class="workflow-app">
+                <nav class="workflow-nav" aria-label="MuMSAD workflow steps">
+                  <button type="button" data-workflow-step data-label="Keep the three signals together"><span>01</span><strong>Read</strong><small>Align temperature, conductivity, and salinity in time.</small></button>
+                  <button type="button" data-workflow-step data-label="Create windows for detector selection"><span>02</span><strong>Shape</strong><small>Slice shorter windows to choose a suitable detector.</small></button>
+                  <button type="button" data-workflow-step data-label="Recommend one detector per window"><span>03</span><strong>Recommend</strong><small>Predict a candidate detector for each window.</small></button>
+                  <button type="button" data-workflow-step data-label="Choose one detector for the day"><span>04</span><strong>Choose</strong><small>Pick one winner with a plurality vote.</small></button>
+                  <button type="button" data-workflow-step data-label="Score the original complete day"><span>05</span><strong>Score</strong><small>Compute one score per parameter at each timestamp.</small></button>
+                  <button type="button" data-workflow-step data-label="Build the overall score"><span>06</span><strong>Combine</strong><small>Sum the parameter scores at each observation.</small></button>
+                  <button type="button" data-workflow-step data-label="Locate when closer review is needed"><span>07</span><strong>Locate</strong><small>Find the high-scoring interval and select t*.</small></button>
+                  <button type="button" data-workflow-step data-label="Explain the same observation"><span>08</span><strong>Explain</strong><small>Rank the parameter scores at t* to guide triage.</small></button>
+                </nav>
+                <div class="workflow-canvas">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Keep the three signals together">
+                    <div class="workflow-frame-heading">
+                      <span>Keep the three signals together</span>
+                      <h4>The review asks when the day turned unusual and which channel drove the change.</h4>
+                      <p>This OBSEA example holds 8,640 timestamps recorded every ten seconds across temperature, conductivity, and salinity. Because salinity depends physically on temperature and conductivity, MuMSAD aligns all three channels at every timestamp and tracks marked point t* through scoring and attribution.</p>
+                    </div>
+                    <div class="multi-signal-chart">
+                      <svg viewBox="0 0 820 390" role="img" aria-label="Temperature, conductivity and salinity over one day with a suspect window">
+                        <g class="chart-grid"><path d="M75 65H780M75 165H780M75 265H780M75 365H780"/><path d="M75 65V365M215 65V365M355 65V365M495 65V365M635 65V365M780 65V365"/></g>
+                        <rect class="event-window" x="500" y="65" width="115" height="300" rx="8"/>
+                        <polyline class="signal signal-a trace-draw" points="75,92 95,102 115,102 135,93 155,100 175,99 195,101 215,104 235,91 255,91 275,90 295,102 315,96 335,89 355,94 375,98 395,95 415,97 435,94 455,93 475,92 495,103 515,119 535,131 555,144 575,126 595,120 615,111 635,96 655,100 675,93 695,91 715,93 735,88 755,100 775,92 780,93"/>
+                        <polyline class="signal signal-b trace-draw" points="75,190 95,195 115,198 135,185 155,200 175,190 195,191 215,193 235,199 255,190 275,194 295,198 315,186 335,192 355,190 375,189 395,186 415,198 435,195 455,190 475,199 495,203 515,221 535,246 555,274 575,252 595,224 615,212 635,198 655,193 675,190 695,187 715,194 735,192 755,196 775,196 780,191"/>
+                        <polyline class="signal signal-c trace-draw" points="75,292 95,299 115,293 135,293 155,300 175,297 195,301 215,289 235,304 255,304 275,293 295,300 315,302 335,295 355,304 375,292 395,290 415,289 435,293 455,302 475,304 495,295 515,315 535,330 555,343 575,328 595,316 615,308 635,290 655,295 675,290 695,298 715,300 735,294 755,304 775,301 780,301"/>
+                        <path class="mumsad-point-marker" d="M555 90V365"/>
+                        <text x="548" y="384">t*</text>
+                        <text x="84" y="82">TEMPERATURE</text><text x="84" y="180">CONDUCTIVITY</text><text x="84" y="282">SALINITY</text><text x="514" y="88">SUSPECT WINDOW</text>
+                      </svg>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Create windows for detector selection">
+                    <div class="workflow-frame-heading">
+                      <span>Create windows for detector selection</span>
+                      <h4>Shorter windows guide detector selection while the full day stays intact for scoring.</h4>
+                      <p>MuMSAD slices the time axis into shorter multivariate windows (tested from 4 to 1,024 observations) so the selector can match local dynamics across all three channels. Once a single detector wins, it scores the complete 8,640-point day intact; the eight blocks below simplify the voting walkthrough.</p>
+                    </div>
+                    <div class="segment-stage">
+                      <div class="segment-day">
+                        <span>One complete multivariate day</span>
+                        <strong>8,640 observations · 3 linked parameters</strong>
+                        <div class="segment-ribbon" aria-hidden="true"><i></i><i></i><i></i><i class="event"></i><i class="event"></i><i></i><i></i><i></i></div>
+                      </div>
+                      <div class="segment-arrow" aria-hidden="true">↓</div>
+                      <div class="segment-windows">
+                        <div><span>Window 01</span><b>Local pattern</b></div>
+                        <div><span>Window 02</span><b>Local pattern</b></div>
+                        <div><span>Window 03</span><b>Local pattern</b></div>
+                        <div class="event"><span>Window 04</span><b>Unexpected change</b></div>
+                        <div class="event"><span>Window 05</span><b>Unexpected change</b></div>
+                        <div><span>Window 06</span><b>Local pattern</b></div>
+                        <div><span>Window 07</span><b>Local pattern</b></div>
+                        <div><span>Window 08</span><b>Local pattern</b></div>
+                      </div>
+                    </div>
+                    <p class="workflow-plain-note"><strong>Schematic window count.</strong> The paper evaluates window lengths from 4 to 1,024 observations, so the actual window count varies with the chosen size.</p>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Recommend one detector per window">
+                    <div class="workflow-frame-heading">
+                      <span>Recommend one detector per window</span>
+                      <h4>The selector predicts which detector fits each window before any anomaly scoring runs.</h4>
+                      <p>For each window j, a classifier trained offline on historical winning detectors predicts one candidate ID, <code>d&#770;<sub>j</sub> = f<sub>&theta;</sub>(W<sub>j</sub>)</code>, from either extracted features (TSFresh, catch22) or deep sequence representations. Each prediction casts one vote toward choosing a single model for the day.</p>
+                    </div>
+                    <div class="prediction-stage">
+                      <div class="window-predictions">
+                        <div><span>Window 01</span><i></i><strong>Detector 02</strong></div>
+                        <div><span>Window 02</span><i></i><strong>Detector 02</strong></div>
+                        <div><span>Window 03</span><i></i><strong>Detector 01</strong></div>
+                        <div class="event"><span>Window 04</span><i></i><strong>Detector 02</strong></div>
+                        <div class="event"><span>Window 05</span><i></i><strong>Detector 03</strong></div>
+                        <div><span>Window 06</span><i></i><strong>Detector 02</strong></div>
+                        <div><span>Window 07</span><i></i><strong>Detector 02</strong></div>
+                        <div><span>Window 08</span><i></i><strong>Detector 01</strong></div>
+                      </div>
+                      <aside aria-label="MuMSAD window prediction status"><span>Eight example predictions</span><strong>No final detector yet.</strong><p>Individual windows can favor different models. Next, a single vote picks one detector for the entire day.</p></aside>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Choose one detector for the day">
+                    <div class="workflow-frame-heading">
+                      <span>Choose one detector for the day</span>
+                      <h4>The most frequent recommendation becomes the detector for the entire day.</h4>
+                      <p>MuMSAD aggregates votes by plurality, <code>d&#770; = arg max<sub>d</sub> &sum;<sub>j</sub> 1[d&#770;<sub>j</sub> = d]</code>, so Detector 02 wins here with five votes against two for Detector 01 and one for Detector 03. Running that one winner across the full series avoids mid-day model switching or opaque ensembles; tie-breaking is handled by the runtime implementation.</p>
+                    </div>
+                    <div class="contribution-workspace">
+                      <div class="contribution-bars" role="img" aria-label="Plurality vote across window-level detector predictions">
+                        <div><strong>Detector 02</strong><i style="--contribution:100%"></i><b>5 votes</b></div>
+                        <div><strong>Detector 01</strong><i style="--contribution:40%"></i><b>2 votes</b></div>
+                        <div><strong>Detector 03</strong><i style="--contribution:20%"></i><b>1 vote</b></div>
+                        <div><strong>Other seven</strong><i style="--contribution:0%"></i><b>0 votes</b></div>
+                        <p>Highest vote count wins. Detector IDs are placeholders illustrating the paper's plurality rule.</p>
+                      </div>
+                      <aside class="contribution-summary" aria-label="MuMSAD plurality-vote result"><span>Detector selected</span><strong>Detector 02 advances to scoring.</strong><p>In the study, selection takes 35–100 seconds, after which only one chosen detector runs on the series.</p></aside>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Score the original complete day">
+                    <div class="workflow-frame-heading">
+                      <span>Score the original complete day</span>
+                      <h4>Anomaly scoring starts once the winning detector is chosen.</h4>
+                      <p>With selection finished, Detector 02 scores the complete 8,640-point day and emits one dimensionless score per channel at every timestamp: <code>s(t) = (s<sub>1</sub>(t), ..., s<sub>D</sub>(t))</code>. At example point t*, temperature scores 0.05, conductivity 0.60, and salinity 0.25 inside the resulting 8,640-by-3 matrix.</p>
+                    </div>
+                    <div class="mumsad-run-inputs">
+                      <article><span>Original input from step 1</span><strong>The complete multivariate day</strong><p>Study input: 8,640 observations with temperature, conductivity, and salinity aligned.</p></article>
+                      <article><span>Method chosen in step 4</span><strong>Detector 02</strong><p>Runs once across the entire series to keep scoring consistent from start to finish.</p></article>
+                    </div>
+                    <div class="segment-arrow" aria-hidden="true">&darr;</div>
+                    <div class="diagnosis-output">
+                      <article>
+                        <span>Output: a parameter score at every observation</span>
+                        <div class="mumsad-score-table">
+                          <table>
+                            <caption>Illustrative rows from the dimension-level score matrix</caption>
+                            <thead><tr><th scope="col">Observation</th><th scope="col">Temperature</th><th scope="col">Conductivity</th><th scope="col">Salinity</th></tr></thead>
+                            <tbody>
+                              <tr><th scope="row">Earlier</th><td>0.02</td><td>0.03</td><td>0.04</td></tr>
+                              <tr class="mumsad-selected-point"><th scope="row">t*</th><td>0.05</td><td>0.60</td><td>0.25</td></tr>
+                              <tr><th scope="row">Later</th><td>0.03</td><td>0.02</td><td>0.04</td></tr>
+                            </tbody>
+                          </table>
+                        </div>
+                        <p>Keep marked row t* in mind: the remaining steps combine and rank these exact three values.</p>
+                      </article>
+                    </div>
+                    <p class="workflow-plain-note"><strong>Illustrative score values.</strong> These entries demonstrate the anomaly-score matrix structure from a single detector.</p>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Build the overall score">
+                    <div class="workflow-frame-heading">
+                      <span>Build the overall score</span>
+                      <h4>Each timestamp's overall score is the sum of its parameter scores.</h4>
+                      <p>At every timestamp, MuMSAD sums across channels as <code>S(t) = &sum;<sub>k</sub> s<sub>k</sub>(t)</code>. Row t* yields <code>S(t*) = 0.05 + 0.60 + 0.25 = 0.90</code>. Requiring this exact additivity across all ten candidate detectors keeps every overall peak directly tied to its contributing channels.</p>
+                    </div>
+                    <div class="mumsad-score-components" aria-label="Dimension-level scores at the same illustrative observation t*">
+                      <article><span>Temperature</span><strong>0.05</strong></article>
+                      <article><span>Conductivity</span><strong>0.60</strong></article>
+                      <article><span>Salinity</span><strong>0.25</strong></article>
+                    </div>
+                    <div class="mumsad-score-total">
+                      <span>Overall score at the same t*</span>
+                      <strong>0.90</strong>
+                      <code>S(t*) = 0.05 + 0.60 + 0.25 = 0.90</code>
+                    </div>
+                    <p class="workflow-plain-note">Summing the three channel scores across all 8,640 timestamps builds the overall anomaly curve from <strong>one selected detector</strong>.</p>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Locate when closer review is needed">
+                    <div class="workflow-frame-heading">
+                      <span>Locate when closer review is needed</span>
+                      <h4>The overall curve pinpoints when multivariate behavior diverged during the day.</h4>
+                      <p>The summed curve traces one overall score per timestamp. The same suspect interval seen in the raw signals peaks at <code>S(t*) = 0.90</code>. Next, row t* in the score matrix identifies which channel drove that rise.</p>
+                    </div>
+                    <div class="diagnosis-output">
+                      <article>
+                        <span>Overall anomaly score across the complete day</span>
+                        <svg viewBox="0 0 520 155" role="img" aria-label="Illustrative overall anomaly score over one day with a suspect interval and observation t* at score 0.90">
+                          <path class="score-grid" d="M20 30H500M20 70H500M20 110H500"/>
+                          <rect class="score-event" x="309.4" y="15" width="78.3" height="100" rx="6"/>
+                          <polyline class="score-line trace-draw" points="20,104 45,101 70,105 95,99 120,103 145,100 170,104 195,98 220,102 245,99 270,103 295,96 310,93 327,42 347,24.5 367,47 387,89 410,99 435,96 460,101 500,101"/>
+                          <path class="mumsad-point-marker" d="M347 32V115"/>
+                          <circle class="mumsad-score-point" cx="347" cy="24.5" r="5"/>
+                          <text x="4" y="18">1</text><text x="4" y="113">0</text>
+                          <text x="307" y="12">S(t*) = 0.90</text>
+                          <text x="20" y="139">START OF DAY</text><text x="340" y="139">t*</text><text x="428" y="139">END OF DAY</text>
+                        </svg>
+                        <p>The spike narrows review to the suspect interval; the next step identifies which channel drove it.</p>
+                      </article>
+                    </div>
+                    <p class="workflow-plain-note"><strong>Next: unpack point t*.</strong> Step 8 ranks the underlying channel scores for this illustrative curve.</p>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Explain the same observation">
+                    <div class="workflow-frame-heading">
+                      <span>Explain the same observation</span>
+                      <h4>The exact scores behind the peak tell the engineer which channel to check first.</h4>
+                      <p>Sorting row t* places conductivity (0.60) ahead of salinity (0.25) and temperature (0.05) without a separate post-hoc explainer. That ranking directs the engineer where to start triage, while domain review confirms the physical cause.</p>
+                      <p>Channel rankings are evaluated with <code>HitRate@K = |TopK(s(t)) &cap; A(t)| / |A(t)|</code> averaged over labeled anomalies. In code, K equals the true anomalous dimension count, and the paper also reports HitRate@1.</p>
+                    </div>
+                    <div class="mumsad-result">
+                      <div class="mumsad-result-main"><span>Parameter review lead</span><strong>Inspect conductivity first.</strong><p>At t*, conductivity contributes 0.60, salinity 0.25, and temperature 0.05 toward the 0.90 total. Conductivity is therefore the first channel for root-cause checks.</p><div class="result-evidence"><div><b>15%</b><small>accuracy gain over the best single detector</small></div><div><b>Up to 20%</b><small>best reported interpretability gain</small></div><div><b>554</b><small>one-day series in the dataset</small></div></div></div>
+                      <div class="diagnosis-output">
+                        <article>
+                          <span>Same overall score at t*</span>
+                          <strong class="mumsad-point-score">0.90</strong>
+                          <p>Exact sum of the three channel scores shown below from Detector 02 at timestamp t*.</p>
+                        </article>
+                        <article class="parameter-ranking">
+                          <span>Dimension-level scores at the same t*</span>
+                          <div><strong>Conductivity</strong><i style="--contribution:60%"></i><b>0.60</b></div>
+                          <div><strong>Salinity</strong><i style="--contribution:25%"></i><b>0.25</b></div>
+                          <div><strong>Temperature</strong><i style="--contribution:5%"></i><b>0.05</b></div>
+                          <p>Directs the operator to check conductivity first while leaving final diagnosis to domain review.</p>
+                        </article>
+                      </div>
+                      <p class="workflow-plain-note">The example scores illustrate the mechanism; the 15%, up to 20%, and 554-series figures come from the full OBSEA benchmark study.</p>
+                    </div>
+                  </section>
+                </div>
+              </div>
+              <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
+            </div>
+            <figcaption><strong>MuMSAD takes a multivariate day from detector selection to an explainable peak.</strong> <span>Point t* connects the overall anomaly score directly to its per-channel breakdown. Hover over a frame to pause, or use Prev, Next, and any step to inspect at your own pace.</span></figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="project project-case" id="subsea-lens" aria-labelledby="subsea-title">
+        <header class="case-header">
+          <div>
+            <h3 id="subsea-title"><a class="project-title-link" href="#subsea-lens">Subsea Lens</a></h3>
+            <p class="project-tagline">Decide what to inspect after a subsea pressure alert</p>
+          </div>
+          <p class="project-abstract">Subsea Lens combines measurement quality, sensor topology, and incident-time operating records to recommend where an integrity team should inspect first, or to request more evidence when support is incomplete.</p>
+        </header>
+        <div class="case-layout">
+          <div class="project-content case-story">
+            <p>A subsea pressure alert tells an integrity engineer that readings look unusual, yet it does not show whether to dispatch an inspection vessel, troubleshoot a sensor, or wait for more data. Identical pressure drops can stem from a pipeline event, an instrument malfunction, a shared communication gateway, or an approved operational adjustment, and multiple alarms often trace back to one shared failure path.</p>
+            <p>Sending a vessel toward whichever section has the most red alerts breaks down when missing readings mask nearby sensors, when stations sit at different seabed depths, or when eight alarms share a single gateway. I built Subsea Lens around a narrower engineering question: which hypotheses match the records available at the incident cutoff, and what is the narrowest field check to run next? When evidence is incomplete, abstaining prevents expensive false mobilizations.</p>
+            <p>All numerical preparation runs in deterministic backend code before any language model drafts text. PostgreSQL stores immutable evidence snapshots, task state, worker leases, and idempotent call receipts so interrupted runs resume cleanly without a separate workflow engine. The pipeline locks the measurement window and source clock, converts documented pressure units into bar, logs missing and rejected rows, and scores each instrument against its own historical baseline. Physical neighbors stay on a separate graph from shared communication gateways, and every operating log carries its approval status and timestamp.</p>
+            <p>Three specialist roles then execute in a code-enforced sequence with no planning-model call: Sensor Quality determines which observations and comparisons are reliable, Event Diagnosis weighs physical, instrument, and operational hypotheses against full operating logs, and Response Coordinator compiles the draft report with typed map findings. Before publication, deterministic checks validate snapshot alignment, schema, citations, and coverage, followed by an independent Grounding Reviewer with up to three revision passes. Map overlays render straight from reviewed report citations with zero extra model calls.</p>
+            <p>The saved S7 scenario (7 sections, 112 instruments, 11.2 km) illustrates how these layers interact. Pressure at P2 rises alongside a logged setpoint shift. Eight P7 instruments drop together, yet all eight share one gateway undergoing an approved calibration test. At P5, paired sensors on separate gateways register the sharpest sustained pressure drop with no approved operating log to explain it. During S7 review, the Grounding Reviewer caught and removed one unsupported claim before accepting the report, which recommends inspecting <strong>P5 at 700–900 m</strong> first with 500–1,100 m marked as wider context.</p>
+            <p>Two synthetic cohorts test workflow reliability and baseline trade-offs. On a 66-checkpoint synthetic benchmark, the specialist workflow produced <strong>38 source-supported recommendations</strong> and <strong>28 reviewed abstentions</strong>, passed <strong>792/792</strong> operational checks across source support, resource bounds, recovery, data isolation, and traceability, and identified the target pipeline and leak pattern on all <strong>20/20</strong> positive leak cases. On a matched 18-case benchmark, a deterministic quality-aware fixed workflow delivered <strong>18/18</strong> rubric-correct reports at <strong>0.562s p50</strong> with zero LLM calls, whereas the hosted specialist workflow delivered <strong>15/18</strong> on first attempt at <strong>129.42s p50</strong> (all three failures were withheld and passed on retry). All scenarios are synthetic and read-only, so field deployment still requires live qualification. Locally, the repository starts with Docker PostgreSQL and <code>uv</code>; saved reports and bundled alert streams replay offline with zero model calls, while live investigations run via Copilot when enabled.</p>
+            <div class="project-links">
+              <a href="https://github.com/ntnguyen-so/subsea-integrity-copilot">Source code &amp; setup</a>
+              <a id="subsea-architecture-title" href="subsea-lens-architecture.html">Architecture &amp; evaluation</a>
+            </div>
+          </div>
+          <figure class="project-visual case-visual case-visual-product">
+          <div class="case-output case-output-subsea">
+            <img src="subsea-report.png" alt="Subsea Lens pipeline map narrowing a suspected event to P5" loading="eager">
+          </div>
+          <figcaption><strong>Real system output from synthetic scenario S7. The strongest unexplained pressure drop sits near P5, so the first inspection targets 700–900 m while open uncertainties remain visible.</strong></figcaption>
+        </figure>
+        <figure class="workflow-demo workflow-subsea" data-workflow data-interval="30000" aria-label="Animated Subsea Lens integrity-engineer decision workflow">
+          <div class="workflow-window">
+            <header class="workflow-window-bar">
+              <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <div class="workflow-window-title"><strong>SUBSEA LENS / INTEGRITY REVIEW S7</strong><span data-workflow-status></span></div>
+              <div class="workflow-controls">
+                <button type="button" data-workflow-prev aria-label="Previous step">Prev</button>
+                <button type="button" data-workflow-next aria-label="Next step">Next</button>
+                <button type="button" data-workflow-toggle>Pause</button>
+                <button type="button" data-workflow-replay>Replay</button>
+              </div>
+            </header>
+            <div class="workflow-app">
+              <nav class="workflow-nav" aria-label="Subsea Lens workflow steps">
+                <button type="button" data-workflow-step data-label="Pin one evidence window"><span>01</span><strong>Hold</strong><small>Pin the alert to one measurement and record cutoff.</small></button>
+                <button type="button" data-workflow-step data-label="Normalize the incoming readings"><span>02</span><strong>Normalize</strong><small>Standardize units and timestamps while logging rejected rows.</small></button>
+                <button type="button" data-workflow-step data-label="Score each sensor against its own reference"><span>03</span><strong>Score</strong><small>Measure departure against each sensor's own baseline.</small></button>
+                <button type="button" data-workflow-step data-label="Check coverage and sensor relationships"><span>04</span><strong>Check</strong><small>Track missing data, physical neighbors, and shared gateways.</small></button>
+                <button type="button" data-workflow-step data-label="Review measurement quality first"><span>05</span><strong>Qualify</strong><small>Pass usable observations and data gaps to diagnosis.</small></button>
+                <button type="button" data-workflow-step data-label="Open the incident-time operating records"><span>06</span><strong>Read</strong><small>Inspect full approved records before citing them.</small></button>
+                <button type="button" data-workflow-step data-label="Compare the supported explanations"><span>07</span><strong>Compare</strong><small>Explain why P2, P7, and P5 need different actions.</small></button>
+                <button type="button" data-workflow-step data-label="Write a source-linked inspection proposal"><span>08</span><strong>Write</strong><small>Compile checked findings into a draft report and map.</small></button>
+                <button type="button" data-workflow-step data-label="Validate the report contract"><span>09</span><strong>Validate</strong><small>Check scope, structure, references, and coverage.</small></button>
+                <button type="button" data-workflow-step data-label="Review the meaning of every claim"><span>10</span><strong>Review</strong><small>Compare the prose and map with original evidence.</small></button>
+                <button type="button" data-workflow-step data-label="Correct rejected claims"><span>11</span><strong>Revise</strong><small>Fix unsupported claims while keeping audit history intact.</small></button>
+                <button type="button" data-workflow-step data-label="Publish the next inspection action"><span>12</span><strong>Decide</strong><small>Recommend where to inspect first and note open gaps.</small></button>
+              </nav>
+              <div class="workflow-canvas">
+                <section class="workflow-frame" data-workflow-frame aria-label="Pin one evidence window">
+                  <div class="workflow-frame-heading">
+                    <span>Pin one evidence window</span>
+                    <h4>Every stage uses the exact same readings and record cutoff from start to review.</h4>
+                    <p>Scenario S7 spans seven pipeline sections, 112 pressure sensors, and 11.2 km of simulated line across window <code>[60,120)</code> with operating logs cut off at source time <code>125</code>. Subsea Lens pins telemetry, baselines, geometry, and scoring parameters into one immutable snapshot while keeping the ground-truth label hidden from the workflow.</p>
+                  </div>
+                  <div class="subsea-alert-stage">
+                    <img src="subsea-lens-product.png" alt="Subsea Lens unresolved warning with pressure alerts across the S7 pipeline network" loading="lazy">
+                    <aside aria-label="Why the subsea alert remains unresolved">
+                      <span>S7 evidence snapshot</span>
+                      <strong>Window [60,120) · records available by time 125</strong>
+                      <p>Telemetry and logs are pinned to one fixed state before numerical checks and specialist analysis begin.</p>
+                      <div><b>112</b><small>instruments across seven connected sections</small></div>
+                      <div><b>3</b><small>competing causes: physical, instrument, operating</small></div>
+                    </aside>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Normalize the incoming readings">
+                  <div class="workflow-frame-heading">
+                    <span>Normalize the incoming readings</span>
+                    <h4>Readings enter scoring only with documented units, UTC timestamps, and sensor IDs.</h4>
+                    <p>Subsea Lens archives raw messages, converts documented units into bar (such as <code>pressure<sub>bar</sub> = pressure<sub>kPa</sub> &times; 0.01</code>), and stores UTC observation time separately from arrival time so late records cannot leak into earlier windows. Missing values stay null, while malformed, out-of-range, or conflicting rows are quarantined before scoring.</p>
+                  </div>
+                  <div class="claim-audit-stage">
+                    <div class="claim-audit-row is-mechanical"><span>01</span><div><strong>Convert documented units</strong><p>bar, kPa, MPa, and Pa convert into bar while preserving raw payloads.</p></div><b>UNITS</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>02</span><div><strong>Separate event and arrival time</strong><p>Observation time places a sample in its window; arrival time governs availability.</p></div><b>TIME</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>03</span><div><strong>Quarantine invalid rows</strong><p>Missing, malformed, out-of-bounds, and duplicate values stay out of scoring.</p></div><b>VALIDITY</b></div>
+                    <div class="audit-conclusion"><span>Normalization boundary</span><strong>Only verified, traceable readings move forward to anomaly scoring.</strong></div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Score each sensor against its own reference">
+                  <div class="workflow-frame-heading">
+                    <span>Score each sensor against its own reference</span>
+                    <h4>Each sensor is scored against its own baseline to account for depth differences.</h4>
+                    <p>Per instrument, Subsea Lens computes <code>center = median(baseline)</code>, <code>MAD = median(|value - center|)</code>, and scale <code>max(1.4826 &times; MAD, 0.04 bar)</code> so quiet baselines never collapse to zero spread. Points with signed departure <code>score = (current pressure - center) / scale</code> reaching <code>|score| &ge; 5</code> are flagged; live deployments would calibrate these benchmark cutoffs locally.</p>
+                  </div>
+                  <div class="integrity-workbench">
+                    <article><span>Normal reference</span><strong>Median of the separate baseline</strong><p>Each instrument is compared with its own earlier normal observations.</p><b>center = median(baseline)</b></article>
+                    <article><span>Median-based scale</span><strong>MAD with a 0.04 bar floor</strong><p>Tracks baseline spread while preventing flat signals from producing zero variance.</p><b>max(1.4826 × MAD, 0.04)</b></article>
+                    <article><span>Signed departure</span><strong>Flag when |score| ≥ 5</strong><p>Captures direction and magnitude relative to each sensor's baseline.</p><b>(pressure - center) / scale</b></article>
+                    <div class="workbench-consequence"><span>What scoring establishes</span><strong>Identifies which sensors departed far enough from baseline to warrant investigation.</strong></div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Check coverage and sensor relationships">
+                  <div class="workflow-frame-heading">
+                    <span>Check coverage and sensor relationships</span>
+                    <h4>Data availability and shared hardware paths determine how much weight agreement carries.</h4>
+                    <p>Scenario S7 delivers 6,623 usable readings out of 6,720 expected (<code>coverage = 6,623 / 6,720 = 98.56%</code>), and availability stays separate from sensor health. Physical pipeline layout and shared communication gateways stay on distinct graphs, and missing or rejected neighbors stay flagged so gaps are never read as normal pressure.</p>
+                  </div>
+                  <div class="integrity-workbench">
+                    <article>
+                      <span>Observation coverage</span>
+                      <strong>6,623 usable of 6,720 expected observations</strong>
+                      <p>Missing and rejected rows stay excluded from the usable total.</p>
+                      <b>98.56% reading availability</b>
+                    </article>
+                    <article>
+                      <span>Physical context</span>
+                      <strong>Stations track section and chainage</strong>
+                      <p>Neighboring readings are compared relative to their own baselines across varying seabed depths.</p>
+                      <b>Seven sections · eight stations each</b>
+                    </article>
+                    <article>
+                      <span>Measurement topology</span>
+                      <strong>Separate physical proximity from shared gateways</strong>
+                      <p>Sensors sharing one gateway can drift together without offering independent physical corroboration.</p>
+                      <b>112 instruments · paired A/B channels</b>
+                    </article>
+                    <div class="workbench-consequence"><span>Coverage rule</span><strong>High reading availability enables comparison while leaving sensor health and cause to diagnosis.</strong></div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Review measurement quality first">
+                  <div class="workflow-frame-heading">
+                    <span>Review measurement quality first</span>
+                    <h4>Sensor Quality filters out unreliable inputs before diagnosis begins.</h4>
+                    <p>The first specialist audits normalized telemetry, coverage, anomalies, and gateway topology for snapshot S7 to separate instrument artifacts from candidate physical trends. Its handoff passes both trusted channels and open data gaps downstream so Event Diagnosis sees missing neighbors and conflicts firsthand.</p>
+                  </div>
+                  <div class="evidence-packet-stage">
+                    <img src="subsea-investigation-running.png" alt="Subsea Lens investigation workspace showing an unresolved warning, pipeline map, sensor trend and evidence review" loading="lazy">
+                    <div class="packet-checks">
+                      <div><i>01</i><p><strong>Quality before diagnosis</strong><span>Data gaps and conflicting readings stay flagged and are never filled with defaults.</span></p></div>
+                      <div><i>02</i><p><strong>Comparable pressure evidence</strong><span>Units, reference clocks, depth baselines, and anomalies are checked upfront.</span></p></div>
+                      <div><i>03</i><p><strong>Pin the event boundary</strong><span>Every finding links back to its source rows, log approval state, and cutoff time.</span></p></div>
+                      <div class="packet-stop"><i>!</i><p><strong>Ask for more evidence when needed</strong><span>Missing or conflicting neighbors prevent the system from dismissing an active alert.</span></p></div>
+                    </div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Open the incident-time operating records">
+                  <div class="workflow-frame-heading">
+                    <span>Open the incident-time operating records</span>
+                    <h4>Search locates candidate logs; diagnosis must open the full approved record before citing it.</h4>
+                    <p>Event Diagnosis queries operating history up to source time 125 and must read each full record with its approval status before citing it. Approved logs account for a +0.4 bar setpoint shift at P2 and a -0.75 bar gateway calibration test at P7, whereas P5 only matches an unapproved valve-exercise proposal.</p>
+                  </div>
+                  <div class="retrieved-passages">
+                    <article><span>P2 · APPROVED OPERATING RECORD</span><p>A pressure-setting transition begins during the event and predicts an increase of about 0.4 bar.</p><b>Available before the source cutoff</b></article>
+                    <article><span>P7 · APPROVED CALIBRATION TEST</span><p>The affected instruments share the tested gateway and move by about -0.75 bar.</p><b>Approved current record</b></article>
+                    <article><span>P5 · UNAPPROVED PROPOSAL</span><p>A proposed valve exercise lacks approval and cannot explain the observed drop.</p><b>Excluded as an operating explanation</b></article>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Compare the supported explanations">
+                  <div class="workflow-frame-heading">
+                    <span>Compare the supported explanations</span>
+                    <h4>Event Diagnosis weighs P2, P7, and P5 against quality checks, topology, and logs.</h4>
+                    <p>P2's +0.4 bar climb matches its logged setpoint shift (leaving one isolated spike for instrument follow-up), while P7's eight -0.75 bar drops all share one gateway under calibration. At P5, paired sensors on separate gateways fall 1.30–1.35 bar with neighboring reaction and no approved log. P5 is therefore the clear first inspection target.</p>
+                  </div>
+                  <div class="explanation-board explanation-board-engineer">
+                    <article><span>P2 · OPERATING CONTEXT</span><strong>About +0.4 bar on paired instruments</strong><p>Timing and size match the recorded setpoint adjustment, with one isolated spike left for instrument review.</p><b>Check the isolated spike; skip pipeline inspection here.</b></article>
+                    <article><span>P7 · SHARED PATH</span><strong>About −0.75 bar across eight readings</strong><p>All eight channels share one gateway under an approved calibration test, so alarm count overstates independent evidence.</p><b>Verify the shared gateway while keeping physical uncertainty noted.</b></article>
+                    <article class="unexplained"><span>P5 · UNEXPLAINED LOCAL PATTERN</span><strong>About −1.30 to −1.35 bar at the strongest stations</strong><p>Paired sensors on separate gateways drop together, nearby stations move, and no approved log explains the drop.</p><b>Inspect this interval first.</b></article>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Write a source-linked inspection proposal">
+                  <div class="workflow-frame-heading">
+                    <span>Write a source-linked inspection proposal</span>
+                    <h4>The Response Coordinator lays out why P5 comes ahead of P2 and P7.</h4>
+                    <p>Using both specialist handoffs, the coordinator keeps P2, P7, and P5 as separate actions and proposes inspecting P5 at 700–900 m first with 500–1,100 m marked as wider context. Every prose claim and map overlay carries source IDs, and the draft stays unpublished until validation and semantic review both pass.</p>
+                  </div>
+                  <div class="integrity-workbench">
+                    <article><span>Checked inputs</span><strong>Quality review precedes diagnosis</strong><p>The draft builds on one event snapshot and carries forward all noted gaps and caveats.</p><b>Same event evidence</b></article>
+                    <article><span>Candidate report</span><strong>P5 first; separate follow-ups for P2 and P7</strong><p>Each action item cites its supporting measurements and original operating logs.</p><b>Awaiting review</b></article>
+                    <article><span>Candidate map</span><strong>Map overlays match the prose</strong><p>Each marked interval carries the exact report snippet and source IDs behind it.</p><b>Reviewed together</b></article>
+                    <div class="workbench-consequence"><span>Next step</span><strong>Validate structure and review every claim against original records before publishing.</strong></div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Validate the report contract">
+                  <div class="workflow-frame-heading">
+                    <span>Validate the report contract</span>
+                    <h4>Deterministic checks verify structure, snapshot alignment, and valid citations.</h4>
+                    <p>Backend code verifies that the draft binds to snapshot S7, includes both specialist handoffs and required fields, cites only measurements and logs within the cutoff, and anchors every map overlay to an exact report quotation. Checking whether the prose interprets those records faithfully runs next.</p>
+                  </div>
+                  <div class="claim-audit-stage">
+                    <div class="claim-audit-row is-mechanical"><span>01</span><div><strong>Lock the event scope</strong><p>The draft, specialist handoffs, and citations all reference the pinned S7 snapshot.</p></div><b>SCOPE</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>02</span><div><strong>Verify every source ID</strong><p>All cited readings and logs exist and were available before the cutoff.</p></div><b>SOURCES</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>03</span><div><strong>Link map overlays to prose</strong><p>Every map region carries its exact report quotation and source references.</p></div><b>MAP</b></div>
+                    <div class="audit-conclusion"><span>Validation result</span><strong>Structurally valid and ready for independent claim review.</strong></div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Review the meaning of every claim">
+                  <div class="workflow-frame-heading">
+                    <span>Review the meaning of every claim</span>
+                    <h4>An independent reviewer checks whether each claim and map overlay matches the raw records.</h4>
+                    <p>The reviewer audits each claim and map marker against the raw telemetry and logs. In S7, the P2, P7, and P5 findings passed without overclaiming a confirmed leak, while an unsupported remark that archived comparison records were unavailable triggered a rejection with targeted revision notes.</p>
+                  </div>
+                  <div class="retrieved-passages">
+                    <article><span>SUPPORTED EXPLANATION</span><p>P2 and P7 trace directly to their measurements and approved logs for separate follow-up.</p><b>Backed by sources</b></article>
+                    <article><span>SUPPORTED PRIORITY</span><p>P5 shows the strongest unexplained drop, which warrants first inspection without claiming a confirmed cause.</p><b>Scoped recommendation</b></article>
+                    <article><span>REJECTED STATEMENT</span><p>No record supports the claim that archived comparison material was unavailable.</p><b>Revision required</b></article>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Correct rejected claims">
+                  <div class="workflow-frame-heading">
+                    <span>Correct rejected claims</span>
+                    <h4>The author revises prose and map together, then re-runs validation and review.</h4>
+                    <p>The revision drops the unsupported archive claim while keeping the verified P2, P7, and P5 findings intact, then re-runs validation and review against the same pinned snapshot. Revisions cap at three attempts with rejected drafts logged in the audit trail; unresolved reports are withheld, while a reviewed request for more data counts as a valid outcome.</p>
+                  </div>
+                  <div class="claim-audit-stage">
+                    <div class="claim-audit-row"><span>01</span><div><strong>Return targeted feedback</strong><p>Pinpoint the unsupported claim and the evidence rule it broke.</p></div><b>REJECT</b></div>
+                    <div class="claim-audit-row"><span>02</span><div><strong>Update prose and map together</strong><p>Remove the unsupported statement while keeping the same evidence snapshot.</p></div><b>REVISE</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>03</span><div><strong>Re-run both check layers</strong><p>Publish only after validation and semantic review both pass.</p></div><b>ACCEPT</b></div>
+                    <div class="audit-conclusion"><span>Stopping rule</span><strong>Accept the reviewed report, request more evidence, or withhold an unresolved draft.</strong></div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Publish the next inspection action">
+                  <div class="workflow-frame-heading">
+                    <span>Publish the next inspection action</span>
+                    <h4>The published report tells the engineer where to look first and lists open uncertainties.</h4>
+                    <p>The accepted S7 plan schedules an initial inspection of P5 at 700–900 m (with 500–1,100 m as context) alongside separate tickets for the P7 gateway and P2 sensor spike. Map overlays render straight from the report's citations so the integrity team can inspect every underlying record while holding final judgment without claiming a confirmed leak or safety sign-off.</p>
+                  </div>
+                  <div class="subsea-result-stage">
+                    <img src="subsea-report.png" alt="Subsea Lens reviewed report marking P5 as the first inspection target" loading="lazy">
+                    <aside aria-label="Subsea Lens integrity recommendation">
+                      <span>Reviewed next step</span>
+                      <strong>Inspect P5 at 700–900 m first.</strong>
+                      <p>Paired sensors on separate gateways show the sharpest unexplained drop. Show 500–1,100 m for context, check the P7 gateway separately, and log the P2 sensor spike.</p>
+                      <div><b>200 m</b><small>first inspection priority</small></div>
+                      <div><b>No</b><small>confirmed leak boundary</small></div>
+                      <em>Open gaps: incomplete operating logs, partial health review, and synthetic-only testing.</em>
+                    </aside>
+                  </div>
+                </section>
+              </div>
+            </div>
+            <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
+          </div>
+          <figcaption><strong>Subsea Lens tracks alert S7 from a pinned evidence window through anomaly scoring, specialist review, claim correction, and a ranked first inspection area.</strong> <span>All twelve steps expose the underlying math, competing explanations, and revision path. Hover over a frame to pause, or use Prev, Next, and any step to inspect at your own pace.</span></figcaption>
+        </figure>
+        </div>
+      </article>
+
+      <article class="project project-case" id="paper-lens" aria-labelledby="paper-lens-title">
+        <header class="case-header">
+          <div>
+            <h3 id="paper-lens-title"><a class="project-title-link" href="#paper-lens">Paper Lens</a></h3>
+            <p class="project-tagline">Verify a cross-paper answer without repeating the literature search</p>
+          </div>
+          <p class="project-abstract">Paper Lens answers questions across selected research papers with exact quotations and page references, or declines when the corpus lacks full support for the claim.</p>
+        </header>
+        <div class="case-layout case-layout-reverse">
+          <div class="project-content case-story">
+            <p>A literature review often starts with a narrow question and quickly turns into manual source verification. Reviewers have to track down the right passages, check what each paper actually reports, and verify that a summary never skips a required paper or merges metrics from incompatible experimental setups.</p>
+            <p>Pulling a handful of top-ranked passages and asking an LLM to summarize them produces fluent prose, yet offers no guarantee that every selected paper was checked or that each citation supports the full statement. I built Paper Lens around source-coverage checks: assemble traceable evidence for every requested fact, or return <code>insufficient_evidence</code> when a source or fact is missing. Returning an abstention protects reviewers from silent citation errors that are costly to catch downstream.</p>
+            <p>Traceability begins during offline corpus preparation across <strong>997 papers</strong> and <strong>57,860 passages</strong> (114 complete parses and 883 partial parses carrying table or layout warnings). Licensed PDFs keep their file checksums and page coordinates, section-aware chunking attaches titles and headings to prose inside a 350-token target and 512-token hard ceiling, and multi-chunk tables repeat captions and headers across whole-row splits. Minimum and maximum calculations run deterministically only over complete qualified grids. Figure captions enter text search, while questions depending on unread plots, axes, or diagrams trigger a refusal that points back to the source page.</p>
+            <p>At serving time, PostgreSQL lexical search (<code>tsvector</code>/GIN with <code>ts_rank_cd</code>) and exact NumPy cosine search over pinned FastEmbed vectors share one immutable release identity. Activation swaps atomically while active requests finish on the release they started with, and historical citations remain resolvable across rollback. Backend code governs paper scope, call and latency budgets, verbatim-quotation validation, and restart-safe PostgreSQL daily quotas, while language models plan scoped search intents, draft claims, and run a separate sufficiency review. The modular inference layer supports both OpenAI-compatible endpoints for hosted service deployments and GitHub Copilot CLI for local sessions, and the repository starts locally on a small starter corpus with Docker PostgreSQL and <code>uv</code> so search works even without live inference credentials.</p>
+            <p>Measured results separate transport reliability from multi-paper semantic coverage. On 50 human-authored development cases (QASPER and HotpotQA), dense retrieval achieved <strong>83.46% recall@8</strong> against <strong>75.62%</strong> for lexical search, so dense became the default without paying cross-encoder CPU latency. On the service layer, <strong>61/61</strong> HTTPS container checks and <strong>367/367</strong> held-out inference cleanup calls passed with zero errors. On a 20-case public development benchmark, the workflow reached <strong>17/18</strong> answerable cases supported-complete and <strong>2/2</strong> unanswerable questions refused (p50/p95 21.62s/31.36s). On two frozen 20-case held-out scientific cohorts, multi-paper synthesis scored <strong>9/20 supported-complete</strong> against a <strong>15/20</strong> release target, so multi-paper answering remains in development pending a fresh sealed cohort.</p>
+            <div class="project-links">
+              <a href="https://github.com/ntnguyen-so/paper-lens">Source code &amp; setup</a>
+              <a href="paper-lens-architecture.html">Architecture &amp; evaluation</a>
+            </div>
+          </div>
+        <figure class="workflow-demo workflow-paper" data-workflow data-interval="30000" aria-label="Animated Paper Lens corpus and research-evidence workflow">
+          <div class="workflow-window">
+            <header class="workflow-window-bar">
+              <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <div class="workflow-window-title"><strong>PAPER LENS / CORPUS BUILD + CLAIM REVIEW</strong><span data-workflow-status></span></div>
+              <div class="workflow-controls">
+                <button type="button" data-workflow-prev aria-label="Previous step">Prev</button>
+                <button type="button" data-workflow-next aria-label="Next step">Next</button>
+                <button type="button" data-workflow-toggle>Pause</button>
+                <button type="button" data-workflow-replay>Replay</button>
+              </div>
+            </header>
+            <div class="workflow-app">
+              <nav class="workflow-nav" aria-label="Paper Lens workflow steps">
+                <button type="button" data-workflow-step data-label="Choose the source papers"><span>01</span><strong>Choose</strong><small>Admit only traceable, permitted PDFs.</small></button>
+                <button type="button" data-workflow-step data-label="Read the pages and preserve their locations"><span>02</span><strong>Read</strong><small>Handle prose, tables, and visual limits separately.</small></button>
+                <button type="button" data-workflow-step data-label="Create passages that retain their context"><span>03</span><strong>Shape</strong><small>Keep section headings and table rows intact.</small></button>
+                <button type="button" data-workflow-step data-label="Prepare one searchable evidence collection"><span>04</span><strong>Prepare</strong><small>Index text, vectors, and provenance together.</small></button>
+                <button type="button" data-workflow-step data-label="Ask the exact research question"><span>05</span><strong>Ask</strong><small>Lock onto the named method and requested relation.</small></button>
+                <button type="button" data-workflow-step data-label="Pin the source collection"><span>06</span><strong>Hold</strong><small>Pin one corpus release from search through review.</small></button>
+                <button type="button" data-workflow-step data-label="Plan a small number of focused searches"><span>07</span><strong>Plan</strong><small>Query specifically for the required facts.</small></button>
+                <button type="button" data-workflow-step data-label="Find passages that can answer the question"><span>08</span><strong>Find</strong><small>Retrieve top evidence alongside surrounding context.</small></button>
+                <button type="button" data-workflow-step data-label="Check whether every requested fact is covered"><span>09</span><strong>Check</strong><small>Run one follow-up query or stop if gaps persist.</small></button>
+                <button type="button" data-workflow-step data-label="Write a source-linked answer"><span>10</span><strong>Write</strong><small>Pair every claim with its exact quotation.</small></button>
+                <button type="button" data-workflow-step data-label="Verify the quotation and source location"><span>11</span><strong>Verify</strong><small>Reject invented citations or altered quotes.</small></button>
+                <button type="button" data-workflow-step data-label="Review the meaning of the complete answer"><span>12</span><strong>Review</strong><small>Return the answer only when the evidence supports it.</small></button>
+              </nav>
+              <div class="workflow-canvas">
+                <section class="workflow-frame" data-workflow-frame aria-label="Choose the source papers">
+                  <div class="workflow-frame-heading">
+                    <span>Choose the source papers</span>
+                    <h4>The build starts by locking down which papers are permitted in the corpus.</h4>
+                    <p>Deterministic category and topic rules select candidate papers without generative models. Only PDFs with compatible licenses enter after each file passes an integrity check. Titles, source URLs, checksums, and any failed downloads are recorded in the build manifest and propagate to every extracted chunk.</p>
+                  </div>
+                  <div class="retrieved-passages">
+                    <article><span>PAPER SELECTED</span><p>Title, source metadata, and inclusion rule are recorded per paper.</p><b>Reproducible corpus</b></article>
+                    <article><span>USE PERMITTED</span><p>Only PDFs whose license fits this collection are admitted.</p><b>No hidden substitution</b></article>
+                    <article><span>PDF ACCEPTED</span><p>File integrity is checked and checksums carry forward to every passage.</p><b>Ready to read</b></article>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Read the pages and preserve their locations">
+                  <div class="workflow-frame-heading">
+                    <span>Read the pages and preserve their locations</span>
+                    <h4>Extracted text stays linked to its page number and bounding coordinates.</h4>
+                    <p>Paper Lens extracts native PDF text with page numbers and bounding boxes first. Logged OCR runs only on pages that lack usable text. Tables qualify as structured data only when headers and rows parse accurately, figure captions enter text search while unparsed plots point back to the source page, and degraded full-text parses are flagged as partial.</p>
+                  </div>
+                  <div class="research-obligation-stage">
+                    <div class="obligation-question"><span>Location tracked</span><strong>Paper → page → passage → visible source</strong><p>Reviewers can jump straight to the exact page location alongside the answer.</p></div>
+                    <div class="obligation-checklist">
+                      <div><i>01</i><p><strong>Read native text first</strong><span>Extract native PDF text and table geometry whenever reliable.</span></p></div>
+                      <div><i>02</i><p><strong>Use OCR only where needed</strong><span>Recover scanned pages and record the OCR method on every extracted chunk.</span></p></div>
+                      <div class="obligation-stop"><i>!</i><p><strong>Return to the page for visual facts</strong><span>Index captions for discovery without guessing unparsed plot values.</span></p></div>
+                    </div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Create passages that retain their context">
+                  <div class="workflow-frame-heading">
+                    <span>Create passages that retain their context</span>
+                    <h4>Passages stay short enough for tight retrieval while keeping their section headers.</h4>
+                    <p>Prose chunks follow section boundaries so titles and headings stay attached within <code>tokens(title + section + passage) &le; 350</code> (enforced by a hard <code>512-token</code> encoder build check). Tables split only between complete rows with repeated captions and headers, uncertain grids are flagged, and every passage ID hashes its source file, text, and page coordinates.</p>
+                  </div>
+                  <div class="claim-audit-stage">
+                    <div class="claim-audit-row is-mechanical"><span>01</span><div><strong>Keep the section</strong><p>Section headings travel with every prose passage underneath them.</p></div><b>CONTEXT</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>02</span><div><strong>Cap embedding length</strong><p>Title, heading, and text stay within encoder limits without truncation.</p></div><b>READABLE</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>03</span><div><strong>Keep table rows intact</strong><p>Captions and headers repeat across splits while every row stays whole.</p></div><b>ROW SAFE</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>ID</span><div><strong>Content-derived IDs</strong><p>Any edit to source text or page coordinates produces a new passage ID.</p></div><b>TRACEABLE</b></div>
+                    <p class="workflow-plain-note"><strong>Chunking rule.</strong> The 350-token limit includes the paper title and section heading. Table continuations repeat captions and headers and split only where a complete row still fits.</p>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Prepare one searchable evidence collection">
+                  <div class="workflow-frame-heading">
+                    <span>Prepare one searchable evidence collection</span>
+                    <h4>Keyword search, vector search, and citations all read from one shared store.</h4>
+                    <p>PostgreSQL stores papers, passages, page locators, and unit-normalized dense vectors (<code>v&#770; = v / ||v||<sub>2</sub></code>) built from the exact same title, section, and passage text across 997 papers and 57,860 passages. Joint integrity checks verify every release before traffic swaps atomically while active queries finish on their original snapshot.</p>
+                  </div>
+                  <div class="corpus-stage">
+                    <div class="corpus-release"><span>Searchable evidence collection</span><strong>997 papers · 57,860 passages</strong><p>Text, dense vectors, page locators, and extraction reports are verified together.</p><div class="corpus-meter"><i></i></div><b>READY FOR A REVIEW QUESTION</b></div>
+                    <div class="corpus-files">
+                      <div><span>01</span><strong>Passages for keyword search</strong><b>READY</b></div>
+                      <div><span>02</span><strong>Vectors for semantic search</strong><b>READY</b></div>
+                      <div><span>03</span><strong>Pages and extraction notes</strong><b>ATTACHED</b></div>
+                      <div><span>04</span><strong>One shared source identity</strong><b>CONSISTENT</b></div>
+                    </div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Ask the exact research question">
+                  <div class="workflow-frame-heading">
+                    <span>Ask the exact research question</span>
+                    <h4>“What problem does AnglE address in text embeddings?”</h4>
+                    <p>Paper Lens locks onto two constraints for this run: the named method (AnglE) and the requested relation (the problem it solves). Passages about other embedding models or generic optimization issues do not qualify. Multi-paper comparisons track each required paper and fact the same way before allowing an answer.</p>
+                  </div>
+                  <div class="research-obligation-stage">
+                    <div class="obligation-question"><span>Question carried through the workflow</span><strong>Identify the problem AnglE addresses.</strong><p>The answer must cite the AnglE paper and state the problem identified by its authors.</p></div>
+                    <div class="obligation-checklist">
+                      <div><i>01</i><p><strong>Lock onto the named method</strong><span>AnglE-optimized Text Embeddings.</span></p></div>
+                      <div><i>02</i><p><strong>Match the requested relation</strong><span>The specific problem the method addresses.</span></p></div>
+                      <div><i>✓</i><p><strong>Stop when support is missing</strong><span>Report the gap if the exact fact is absent.</span></p></div>
+                    </div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Pin the source collection">
+                  <div class="workflow-frame-heading">
+                    <span>Pin the source collection</span>
+                    <h4>One request runs on a single corpus snapshot from first search to final review.</h4>
+                    <p>Pinning one immutable corpus release at request start guarantees that retrieval, drafting, and verification all reference identical passage IDs, page coordinates, and extraction warnings even while newer corpus releases are built in the background.</p>
+                  </div>
+                  <div class="corpus-stage">
+                    <div class="corpus-release"><span>Evidence pinned for this question</span><strong>Single immutable corpus release</strong><p>The same passages and page coordinates stay locked across search, drafting, and review.</p><div class="corpus-meter"><i></i></div><b>ONE QUESTION · ONE CORPUS RELEASE</b></div>
+                    <div class="corpus-files">
+                      <div><span>01</span><strong>AnglE paper</strong><b>AVAILABLE</b></div>
+                      <div><span>02</span><strong>Searchable passages</strong><b>PINNED</b></div>
+                      <div><span>03</span><strong>Pages and extraction notes</strong><b>ATTACHED</b></div>
+                    </div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Plan a small number of focused searches">
+                  <div class="workflow-frame-heading">
+                    <span>Plan a small number of focused searches</span>
+                    <h4>This question needs one focused search inside the AnglE paper.</h4>
+                    <p>The planner chooses targeted lookups before any answer drafting starts: one direct query here, or up to three focused queries on multi-paper comparisons so no single paper crowds out the rest. Backend code enforces both the selected paper scope and the search ceiling.</p>
+                  </div>
+                  <div class="research-obligation-stage">
+                    <div class="obligation-question"><span>Search plan for this example</span><strong>One focused search in the AnglE paper</strong><p>The planner defines the lookup query and passes execution to retrieval.</p></div>
+                    <div class="obligation-checklist">
+                      <div><i>01</i><p><strong>Question intact</strong><span>“What problem does AnglE address in text embeddings?”</span></p></div>
+                      <div><i>02</i><p><strong>Scope locked</strong><span>Search only inside the selected AnglE paper.</span></p></div>
+                      <div><i>✓</i><p><strong>Minimal search plan</strong><span>One direct query suffices with no extra subquestions.</span></p></div>
+                    </div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Find passages that can answer the question">
+                  <div class="workflow-frame-heading">
+                    <span>Find passages that can answer the question</span>
+                    <h4>Retrieval surfaces the AnglE problem statement along with surrounding passages.</h4>
+                    <p>Dense search ranks unit-normalized passages inside the selected paper by exact cosine similarity, <code>dense(q, p) = q&#770; &middot; p&#770; = cos(q, p)</code>. The page-1 abstract ranks first alongside neighboring passages for context. The codebase also supports lexical and hybrid retrieval via reciprocal-rank fusion, <code>RRF(p) = &Sigma;<sub>b</sub> 1 / (60 + rank<sub>b</sub>(p))</code>.</p>
+                    <p>For table questions, matching one chunk pulls its sibling continuations, and <code>arg min</code> or <code>arg max</code> runs only when every qualified row and target column are present.</p>
+                  </div>
+                  <div class="retrieval-stage">
+                    <div class="research-question"><span>Passage that answers this question</span><strong>AnglE-optimized Text Embeddings · abstract · page 1</strong></div>
+                    <div class="retrieved-passages">
+                      <article><span>DIRECT EVIDENCE</span><p>The abstract states the gradient problem and the proposed angle-based solution.</p><b>Page 1 attached</b></article>
+                      <article><span>SEARCH METHOD</span><p>Exact cosine similarity surfaces the relevant problem statement.</p><b>Selected paper only</b></article>
+                      <article><span>WIDER CONTEXT</span><p>Surrounding passages stay available as context while the draft picks exact citations.</p><b>Context included</b></article>
+                    </div>
+                    <p class="workflow-plain-note"><strong>Ranking and table rules.</strong> Passages sort by descending cosine score. For a table column <code>c</code>, the winning row is <code>r* = arg min/max<sub>r &isin; R<sub>qualified</sub></sub> value(r, c)</code>; incomplete grids skip computation.</p>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Check whether every requested fact is covered">
+                  <div class="workflow-frame-heading">
+                    <span>Check whether every requested fact is covered</span>
+                    <h4>Both the AnglE source and its problem statement are present, so drafting proceeds.</h4>
+                    <p>Before drafting, Paper Lens verifies strict conjunction across every required fact: <code>ready = supported(f<sub>1</sub>) &and; ... &and; supported(f<sub>n</sub>)</code>. At most one follow-up query runs if a comparison side or source is missing. Here, the AnglE abstract covers both the named paper and its problem statement, so drafting starts directly.</p>
+                  </div>
+                  <div class="verification-checks">
+                    <div><i>✓</i><div><strong>Named method found</strong><small>The evidence comes from the selected AnglE paper.</small></div></div>
+                    <div><i>✓</i><div><strong>Requested relation found</strong><small>The abstract states the problem addressed by the method.</small></div></div>
+                    <div><i>✓</i><div><strong>No follow-up search needed</strong><small>The initial retrieval packet covers this single-paper question.</small></div></div>
+                    <div><i>✓</i><div><strong>Ready to write</strong><small>Coverage passes, so source-linked drafting can start.</small></div></div>
+                  </div>
+                  <p class="workflow-plain-note"><strong>Coverage rule.</strong> Every requested fact must have source support; a strong match on one paper cannot cover a missing comparison side.</p>
+                  <div class="audit-conclusion"><span>Decision at this step</span><strong>Proceed to drafting now that all required facts are present; abstain if a required source or fact is missing.</strong></div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Write a source-linked answer">
+                  <div class="workflow-frame-heading">
+                    <span>Write a source-linked answer</span>
+                    <h4>The draft answers the question directly and pairs the claim with its supporting passage.</h4>
+                    <p>With no external tools or web access, the drafting model works strictly from the evidence packet and links cosine-function saturation and vanishing gradients to AnglE's angle optimization in complex space. The draft cites the page-1 abstract with no filler references, and exact quote checks and semantic review follow.</p>
+                  </div>
+                  <div class="answer-document">
+                    <span>Draft answer</span>
+                    <p><b>Claim</b><br>The paper identifies cosine-function saturation as a cause of vanishing gradients that hinder text-embedding optimization. AnglE addresses this problem through angle optimization in complex space.</p>
+                    <p><b>Supporting passage</b><br>The page-1 abstract states the vanishing-gradient problem, cosine saturation zones, and angle optimization in complex space.</p>
+                    <div class="answer-meta">One concise claim · one exact quotation · source page linked.</div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Verify the quotation and source location">
+                  <div class="workflow-frame-heading">
+                    <span>Verify the quotation and source location</span>
+                    <h4>Every quoted string must appear verbatim inside the passages shown to the model.</h4>
+                    <p>Deterministic code confirms that the passage belongs to this request's packet, resolves its page link back to AnglE, and checks <code>normalize(quote) &isin; normalize(source passage)</code> (allowing only whitespace and unambiguous PDF line-wrap hyphens). Separating this verbatim string check from semantic review pinpoints fabricated IDs or altered quotes before step 12 tests meaning.</p>
+                  </div>
+                  <div class="claim-audit-stage">
+                    <div class="claim-audit-row is-mechanical"><span>01</span><div><strong>Source is in packet</strong><p>The cited abstract passage belongs to the evidence selected for this request.</p></div><b>FOUND</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>02</span><div><strong>Quotation matches</strong><p>The quoted words appear verbatim in the stored passage text.</p></div><b>EXACT</b></div>
+                    <div class="claim-audit-row is-mechanical"><span>03</span><div><strong>Page can be reopened</strong><p>The locator jumps directly to the AnglE abstract on page 1.</p></div><b>LINKED</b></div>
+                    <p class="workflow-plain-note"><strong>Exact-quote rule.</strong> Whitespace normalization and unique PDF line-wrap hyphen repair are allowed; paraphrased or ambiguous quotes fail verification.</p>
+                    <div class="audit-conclusion"><span>What this confirms</span><strong>The quotation is verbatim and traceable; semantic review checks its meaning next.</strong></div>
+                  </div>
+                </section>
+                <section class="workflow-frame" data-workflow-frame aria-label="Review the meaning of the complete answer">
+                  <div class="workflow-frame-heading">
+                    <span>Review the meaning of the complete answer</span>
+                    <h4>A separate semantic pass verifies that the quoted passage genuinely supports the claim.</h4>
+                    <p>Because high cosine similarity alone falls short of logical entailment, a final review checks the draft against the question and cited passage. On quantitative comparisons, it verifies datasets, metrics, splits, units, and setups. This AnglE answer passes, and the UI shows the synthesis alongside the verbatim quote and source page so the researcher holds final judgment.</p>
+                  </div>
+                  <div class="research-obligation-stage">
+                    <div class="obligation-question"><span>Answer returned to the reviewer</span><strong>AnglE addresses vanishing gradients caused by cosine saturation through angle optimization in complex space.</strong><p>Displayed alongside the exact abstract quotation and page reference.</p></div>
+                    <div class="obligation-checklist">
+                      <div><i>✓</i><p><strong>Claim follows from the passage</strong><span>Both the vanishing-gradient problem and the angle-optimization solution appear in the cited abstract.</span></p></div>
+                      <div><i>✓</i><p><strong>Question answered directly</strong><span>Focuses on the specific problem AnglE solves with no filler summary.</span></p></div>
+                      <div class="obligation-stop"><i>!</i><p><strong>Source stays one click away</strong><span>The researcher can inspect the full passage and challenge the summary before citing it.</span></p></div>
+                    </div>
+                  </div>
+                  <div class="audit-conclusion"><span>Outcome</span><strong>Return the source-linked synthesis with full provenance so the researcher holds final judgment.</strong></div>
+                </section>
+              </div>
+            </div>
+            <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
+          </div>
+          <figcaption><strong>Paper Lens tracks one research question from licensed PDFs through page-aware extraction, section-aware chunking, scoped retrieval, verbatim citation checks, and semantic review.</strong> <span>The AnglE example carries through Ask, Find, Write, Verify, and Review. Hover over a frame to pause, or use Prev, Next, and any step to inspect at your own pace.</span></figcaption>
+        </figure>
+        </div>
+      </article>
+
     </section>
 
     <section class="approach-section" id="approach" aria-labelledby="approach-title">
