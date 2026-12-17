@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MuMSAD | Ngoc Thanh Nguyen</title>
+  <meta name="description" content="Ngoc Thanh Nguyen is a backend and applied AI engineer at Microsoft with a PhD in Computer Science.">
+  <meta property="og:title" content="MuMSAD | Ngoc Thanh Nguyen">
+  <meta property="og:description" content="Backend engineering, applied AI, and research in marine sensor data quality.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ngocthanhnguyen.me/mumsad.html">
+  <meta property="og:image" content="https://ngocthanhnguyen.me/profile.jpg">
+  <meta name="theme-color" content="#f8f7f2">
+  <link rel="canonical" href="https://ngocthanhnguyen.me/mumsad.html">
+  <link rel="stylesheet" href="styles.css?v=20261206-10">
+  <link rel="stylesheet" href="portfolio.css?v=20261217-1">
+  <script src="workflow.js?v=20261212-1" defer></script>
+</head>
+<body class="portfolio">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-top"><nav class="site-wrap site-nav" aria-label="Main navigation">
+    <a class="site-name" href="index.html">Ngoc Thanh Nguyen, PhD</a>
+    <div class="site-menu"><a href="index.html">Home</a><a href="research.html">Research</a><a href="projects.html" aria-current="page">Projects</a><a href="experience.html">Experience</a><a href="cv.html">CV</a></div>
+  </nav></header>
+  <main class="legacy-main" id="main"><h1 class="visually-hidden">MuMSAD</h1><div class="container"><a class="back-link" href="projects.html">← All projects</a><article class="project project-case" id="mumsad" aria-labelledby="mumsad-title">
+        <header class="case-header">
+          <div>
+            <h3 id="mumsad-title"><a class="project-title-link" href="#mumsad">MuMSAD</a></h3>
+            <p class="project-tagline">Interpretable multivariate anomaly detection</p>
+          </div>
+          <p class="project-abstract">When an alert fires across several linked sensors on an ROV or marine observatory, engineers still face two questions: which detector fits this signal pattern, and which sensor channel should they inspect first? MuMSAD picks one interpretable detector per series and exposes the parameter-level scores behind every peak.</p>
+        </header>
+        <div class="case-layout case-layout-reverse">
+          <div class="project-content case-story">
+            <p>Standard approaches force an awkward trade-off. Fixing a single detector across every multivariate stream assumes one algorithm fits all regimes, while ensembling many detectors hides which method triggered the alert and why. To avoid both pitfalls, I framed the task as model selection with an interpretability constraint: choose one detector suited to the full series, and expose both point-level and dimension-level scores so engineers can trace each event.</p>
+            <p>The pipeline splits model selection from scoring. A trained selector predicts a detector label for each fixed-length multivariate window, and a plurality vote picks a single detector for the complete day. That chosen detector then scores all three parameters at every timestamp. Every model in the ten-detector library was selected because its overall anomaly score decomposes cleanly across input dimensions. In our study, the point-level score is the sum of the parameter scores at the same observation. Every peak therefore links directly back to the contributing channels.</p>
+            <p>I designed the selection framework, built the implementation, and defined the evaluation methodology, including how explanation quality is scored. Across <strong>554 one-day multivariate series from the OBSEA observatory</strong>, MuMSAD improved detection accuracy by <strong>15%</strong> over the best single detector and raised interpretability by <strong>up to 20%</strong> in the top configuration.</p>
+            <p>Because a high detection score says little about whether the explanation helps an operator, I measured detection and interpretability separately. Detection uses <strong>ADacc</strong>: AUC-PR on days with both normal and anomalous points, <strong>1 - FPR</strong> on all-normal days, and <strong>TPR</strong> on all-anomalous days. That definition handles edge cases where standard precision-recall breaks down. Interpretability uses <strong>HitRate@K</strong>, the share of ground-truth anomalous dimensions at a labeled anomaly that appear in the top-K ranked dimensions, averaged over anomalous observations. The code sets K to the true number of anomalous channels per observation, while the paper also reports HitRate@1 to check whether the primary faulty channel ranks first.</p>
+            <p>We also shared MuMSAD with Reach Subsea as a proof of concept for monitoring sensors on remotely operated underwater vehicles. Alongside stronger detection, exposing the contributing channels gave engineers a clear starting point for triage.</p>
+            <p>Current results come from the OBSEA benchmark and this proof of concept, ahead of any live production rollout. Deploying on a new vessel or sensor suite would require local validation data, calibrated thresholds, and periodic checks that the selector still fits shifting conditions.</p>
+            <div class="project-links">
+              <a href="https://github.com/ntnguyen-so/MuMSAD_framework">Source code &amp; experiments</a>
+              <a href="https://inria.hal.science/hal-05630535/file/ieeebigdata25-marineanomalies.pdf">Read the paper</a>
+            </div>
+          </div>
+          <figure class="workflow-demo workflow-mumsad" data-workflow data-interval="24000" aria-label="Animated MuMSAD workflow">
+            <div class="workflow-window">
+              <header class="workflow-window-bar">
+                <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <div class="workflow-window-title"><strong>MUMSAD / MULTIVARIATE SENSOR REVIEW</strong><span data-workflow-status></span></div>
+                <div class="workflow-controls">
+                  <button type="button" data-workflow-prev aria-label="Previous step">Prev</button>
+                  <button type="button" data-workflow-next aria-label="Next step">Next</button>
+                  <button type="button" data-workflow-toggle>Pause</button>
+                  <button type="button" data-workflow-replay>Replay</button>
+                </div>
+              </header>
+              <div class="workflow-app">
+                <nav class="workflow-nav" aria-label="MuMSAD workflow steps">
+                  <button type="button" data-workflow-step data-label="Keep the three signals together"><span>01</span><strong>Read</strong><small>Align temperature, conductivity, and salinity in time.</small></button>
+                  <button type="button" data-workflow-step data-label="Create windows for detector selection"><span>02</span><strong>Shape</strong><small>Slice shorter windows to choose a suitable detector.</small></button>
+                  <button type="button" data-workflow-step data-label="Recommend one detector per window"><span>03</span><strong>Recommend</strong><small>Predict a candidate detector for each window.</small></button>
+                  <button type="button" data-workflow-step data-label="Choose one detector for the day"><span>04</span><strong>Choose</strong><small>Pick one winner with a plurality vote.</small></button>
+                  <button type="button" data-workflow-step data-label="Score the original complete day"><span>05</span><strong>Score</strong><small>Compute one score per parameter at each timestamp.</small></button>
+                  <button type="button" data-workflow-step data-label="Build the overall score"><span>06</span><strong>Combine</strong><small>Sum the parameter scores at each observation.</small></button>
+                  <button type="button" data-workflow-step data-label="Locate when closer review is needed"><span>07</span><strong>Locate</strong><small>Find the high-scoring interval and select t*.</small></button>
+                  <button type="button" data-workflow-step data-label="Explain the same observation"><span>08</span><strong>Explain</strong><small>Rank the parameter scores at t* to guide triage.</small></button>
+                </nav>
+                <div class="workflow-canvas">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Keep the three signals together">
+                    <div class="workflow-frame-heading">
+                      <span>Keep the three signals together</span>
+                      <h4>The review asks when the day turned unusual and which channel drove the change.</h4>
+                      <p>This OBSEA example holds 8,640 timestamps recorded every ten seconds across temperature, conductivity, and salinity. Because salinity depends physically on temperature and conductivity, MuMSAD aligns all three channels at every timestamp and tracks marked point t* through scoring and attribution.</p>
+                    </div>
+                    <div class="multi-signal-chart">
+                      <svg viewBox="0 0 820 390" role="img" aria-label="Temperature, conductivity and salinity over one day with a suspect window">
+                        <g class="chart-grid"><path d="M75 65H780M75 165H780M75 265H780M75 365H780"/><path d="M75 65V365M215 65V365M355 65V365M495 65V365M635 65V365M780 65V365"/></g>
+                        <rect class="event-window" x="500" y="65" width="115" height="300" rx="8"/>
+                        <polyline class="signal signal-a trace-draw" points="75,92 95,102 115,102 135,93 155,100 175,99 195,101 215,104 235,91 255,91 275,90 295,102 315,96 335,89 355,94 375,98 395,95 415,97 435,94 455,93 475,92 495,103 515,119 535,131 555,144 575,126 595,120 615,111 635,96 655,100 675,93 695,91 715,93 735,88 755,100 775,92 780,93"/>
+                        <polyline class="signal signal-b trace-draw" points="75,190 95,195 115,198 135,185 155,200 175,190 195,191 215,193 235,199 255,190 275,194 295,198 315,186 335,192 355,190 375,189 395,186 415,198 435,195 455,190 475,199 495,203 515,221 535,246 555,274 575,252 595,224 615,212 635,198 655,193 675,190 695,187 715,194 735,192 755,196 775,196 780,191"/>
+                        <polyline class="signal signal-c trace-draw" points="75,292 95,299 115,293 135,293 155,300 175,297 195,301 215,289 235,304 255,304 275,293 295,300 315,302 335,295 355,304 375,292 395,290 415,289 435,293 455,302 475,304 495,295 515,315 535,330 555,343 575,328 595,316 615,308 635,290 655,295 675,290 695,298 715,300 735,294 755,304 775,301 780,301"/>
+                        <path class="mumsad-point-marker" d="M555 90V365"/>
+                        <text x="548" y="384">t*</text>
+                        <text x="84" y="82">TEMPERATURE</text><text x="84" y="180">CONDUCTIVITY</text><text x="84" y="282">SALINITY</text><text x="514" y="88">SUSPECT WINDOW</text>
+                      </svg>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Create windows for detector selection">
+                    <div class="workflow-frame-heading">
+                      <span>Create windows for detector selection</span>
+                      <h4>Shorter windows guide detector selection while the full day stays intact for scoring.</h4>
+                      <p>MuMSAD slices the time axis into shorter multivariate windows (tested from 4 to 1,024 observations) so the selector can match local dynamics across all three channels. Once a single detector wins, it scores the complete 8,640-point day intact; the eight blocks below simplify the voting walkthrough.</p>
+                    </div>
+                    <div class="segment-stage">
+                      <div class="segment-day">
+                        <span>One complete multivariate day</span>
+                        <strong>8,640 observations · 3 linked parameters</strong>
+                        <div class="segment-ribbon" aria-hidden="true"><i></i><i></i><i></i><i class="event"></i><i class="event"></i><i></i><i></i><i></i></div>
+                      </div>
+                      <div class="segment-arrow" aria-hidden="true">↓</div>
+                      <div class="segment-windows">
+                        <div><span>Window 01</span><b>Local pattern</b></div>
+                        <div><span>Window 02</span><b>Local pattern</b></div>
+                        <div><span>Window 03</span><b>Local pattern</b></div>
+                        <div class="event"><span>Window 04</span><b>Unexpected change</b></div>
+                        <div class="event"><span>Window 05</span><b>Unexpected change</b></div>
+                        <div><span>Window 06</span><b>Local pattern</b></div>
+                        <div><span>Window 07</span><b>Local pattern</b></div>
+                        <div><span>Window 08</span><b>Local pattern</b></div>
+                      </div>
+                    </div>
+                    <p class="workflow-plain-note"><strong>Schematic window count.</strong> The paper evaluates window lengths from 4 to 1,024 observations, so the actual window count varies with the chosen size.</p>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Recommend one detector per window">
+                    <div class="workflow-frame-heading">
+                      <span>Recommend one detector per window</span>
+                      <h4>The selector predicts which detector fits each window before any anomaly scoring runs.</h4>
+                      <p>For each window j, a classifier trained offline on historical winning detectors predicts one candidate ID, <code>d&#770;<sub>j</sub> = f<sub>&theta;</sub>(W<sub>j</sub>)</code>, from either extracted features (TSFresh, catch22) or deep sequence representations. Each prediction casts one vote toward choosing a single model for the day.</p>
+                    </div>
+                    <div class="prediction-stage">
+                      <div class="window-predictions">
+                        <div><span>Window 01</span><i></i><strong>Detector 02</strong></div>
+                        <div><span>Window 02</span><i></i><strong>Detector 02</strong></div>
+                        <div><span>Window 03</span><i></i><strong>Detector 01</strong></div>
+                        <div class="event"><span>Window 04</span><i></i><strong>Detector 02</strong></div>
+                        <div class="event"><span>Window 05</span><i></i><strong>Detector 03</strong></div>
+                        <div><span>Window 06</span><i></i><strong>Detector 02</strong></div>
+                        <div><span>Window 07</span><i></i><strong>Detector 02</strong></div>
+                        <div><span>Window 08</span><i></i><strong>Detector 01</strong></div>
+                      </div>
+                      <aside aria-label="MuMSAD window prediction status"><span>Eight example predictions</span><strong>No final detector yet.</strong><p>Individual windows can favor different models. Next, a single vote picks one detector for the entire day.</p></aside>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Choose one detector for the day">
+                    <div class="workflow-frame-heading">
+                      <span>Choose one detector for the day</span>
+                      <h4>The most frequent recommendation becomes the detector for the entire day.</h4>
+                      <p>MuMSAD aggregates votes by plurality, <code>d&#770; = arg max<sub>d</sub> &sum;<sub>j</sub> 1[d&#770;<sub>j</sub> = d]</code>, so Detector 02 wins here with five votes against two for Detector 01 and one for Detector 03. Running that one winner across the full series avoids mid-day model switching or opaque ensembles; tie-breaking is handled by the runtime implementation.</p>
+                    </div>
+                    <div class="contribution-workspace">
+                      <div class="contribution-bars" role="img" aria-label="Plurality vote across window-level detector predictions">
+                        <div><strong>Detector 02</strong><i style="--contribution:100%"></i><b>5 votes</b></div>
+                        <div><strong>Detector 01</strong><i style="--contribution:40%"></i><b>2 votes</b></div>
+                        <div><strong>Detector 03</strong><i style="--contribution:20%"></i><b>1 vote</b></div>
+                        <div><strong>Other seven</strong><i style="--contribution:0%"></i><b>0 votes</b></div>
+                        <p>Highest vote count wins. Detector IDs are placeholders illustrating the paper's plurality rule.</p>
+                      </div>
+                      <aside class="contribution-summary" aria-label="MuMSAD plurality-vote result"><span>Detector selected</span><strong>Detector 02 advances to scoring.</strong><p>In the study, selection takes 35–100 seconds, after which only one chosen detector runs on the series.</p></aside>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Score the original complete day">
+                    <div class="workflow-frame-heading">
+                      <span>Score the original complete day</span>
+                      <h4>Anomaly scoring starts once the winning detector is chosen.</h4>
+                      <p>With selection finished, Detector 02 scores the complete 8,640-point day and emits one dimensionless score per channel at every timestamp: <code>s(t) = (s<sub>1</sub>(t), ..., s<sub>D</sub>(t))</code>. At example point t*, temperature scores 0.05, conductivity 0.60, and salinity 0.25 inside the resulting 8,640-by-3 matrix.</p>
+                    </div>
+                    <div class="mumsad-run-inputs">
+                      <article><span>Original input from step 1</span><strong>The complete multivariate day</strong><p>Study input: 8,640 observations with temperature, conductivity, and salinity aligned.</p></article>
+                      <article><span>Method chosen in step 4</span><strong>Detector 02</strong><p>Runs once across the entire series to keep scoring consistent from start to finish.</p></article>
+                    </div>
+                    <div class="segment-arrow" aria-hidden="true">&darr;</div>
+                    <div class="diagnosis-output">
+                      <article>
+                        <span>Output: a parameter score at every observation</span>
+                        <div class="mumsad-score-table">
+                          <table>
+                            <caption>Illustrative rows from the dimension-level score matrix</caption>
+                            <thead><tr><th scope="col">Observation</th><th scope="col">Temperature</th><th scope="col">Conductivity</th><th scope="col">Salinity</th></tr></thead>
+                            <tbody>
+                              <tr><th scope="row">Earlier</th><td>0.02</td><td>0.03</td><td>0.04</td></tr>
+                              <tr class="mumsad-selected-point"><th scope="row">t*</th><td>0.05</td><td>0.60</td><td>0.25</td></tr>
+                              <tr><th scope="row">Later</th><td>0.03</td><td>0.02</td><td>0.04</td></tr>
+                            </tbody>
+                          </table>
+                        </div>
+                        <p>Keep marked row t* in mind: the remaining steps combine and rank these exact three values.</p>
+                      </article>
+                    </div>
+                    <p class="workflow-plain-note"><strong>Illustrative score values.</strong> These entries demonstrate the anomaly-score matrix structure from a single detector.</p>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Build the overall score">
+                    <div class="workflow-frame-heading">
+                      <span>Build the overall score</span>
+                      <h4>Each timestamp's overall score is the sum of its parameter scores.</h4>
+                      <p>At every timestamp, MuMSAD sums across channels as <code>S(t) = &sum;<sub>k</sub> s<sub>k</sub>(t)</code>. Row t* yields <code>S(t*) = 0.05 + 0.60 + 0.25 = 0.90</code>. Requiring this exact additivity across all ten candidate detectors keeps every overall peak directly tied to its contributing channels.</p>
+                    </div>
+                    <div class="mumsad-score-components" aria-label="Dimension-level scores at the same illustrative observation t*">
+                      <article><span>Temperature</span><strong>0.05</strong></article>
+                      <article><span>Conductivity</span><strong>0.60</strong></article>
+                      <article><span>Salinity</span><strong>0.25</strong></article>
+                    </div>
+                    <div class="mumsad-score-total">
+                      <span>Overall score at the same t*</span>
+                      <strong>0.90</strong>
+                      <code>S(t*) = 0.05 + 0.60 + 0.25 = 0.90</code>
+                    </div>
+                    <p class="workflow-plain-note">Summing the three channel scores across all 8,640 timestamps builds the overall anomaly curve from <strong>one selected detector</strong>.</p>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Locate when closer review is needed">
+                    <div class="workflow-frame-heading">
+                      <span>Locate when closer review is needed</span>
+                      <h4>The overall curve pinpoints when multivariate behavior diverged during the day.</h4>
+                      <p>The summed curve traces one overall score per timestamp. The same suspect interval seen in the raw signals peaks at <code>S(t*) = 0.90</code>. Next, row t* in the score matrix identifies which channel drove that rise.</p>
+                    </div>
+                    <div class="diagnosis-output">
+                      <article>
+                        <span>Overall anomaly score across the complete day</span>
+                        <svg viewBox="0 0 520 155" role="img" aria-label="Illustrative overall anomaly score over one day with a suspect interval and observation t* at score 0.90">
+                          <path class="score-grid" d="M20 30H500M20 70H500M20 110H500"/>
+                          <rect class="score-event" x="309.4" y="15" width="78.3" height="100" rx="6"/>
+                          <polyline class="score-line trace-draw" points="20,104 45,101 70,105 95,99 120,103 145,100 170,104 195,98 220,102 245,99 270,103 295,96 310,93 327,42 347,24.5 367,47 387,89 410,99 435,96 460,101 500,101"/>
+                          <path class="mumsad-point-marker" d="M347 32V115"/>
+                          <circle class="mumsad-score-point" cx="347" cy="24.5" r="5"/>
+                          <text x="4" y="18">1</text><text x="4" y="113">0</text>
+                          <text x="307" y="12">S(t*) = 0.90</text>
+                          <text x="20" y="139">START OF DAY</text><text x="340" y="139">t*</text><text x="428" y="139">END OF DAY</text>
+                        </svg>
+                        <p>The spike narrows review to the suspect interval; the next step identifies which channel drove it.</p>
+                      </article>
+                    </div>
+                    <p class="workflow-plain-note"><strong>Next: unpack point t*.</strong> Step 8 ranks the underlying channel scores for this illustrative curve.</p>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Explain the same observation">
+                    <div class="workflow-frame-heading">
+                      <span>Explain the same observation</span>
+                      <h4>The exact scores behind the peak tell the engineer which channel to check first.</h4>
+                      <p>Sorting row t* places conductivity (0.60) ahead of salinity (0.25) and temperature (0.05) without a separate post-hoc explainer. That ranking directs the engineer where to start triage, while domain review confirms the physical cause.</p>
+                      <p>Channel rankings are evaluated with <code>HitRate@K = |TopK(s(t)) &cap; A(t)| / |A(t)|</code> averaged over labeled anomalies. In code, K equals the true anomalous dimension count, and the paper also reports HitRate@1.</p>
+                    </div>
+                    <div class="mumsad-result">
+                      <div class="mumsad-result-main"><span>Parameter review lead</span><strong>Inspect conductivity first.</strong><p>At t*, conductivity contributes 0.60, salinity 0.25, and temperature 0.05 toward the 0.90 total. Conductivity is therefore the first channel for root-cause checks.</p><div class="result-evidence"><div><b>15%</b><small>accuracy gain over the best single detector</small></div><div><b>Up to 20%</b><small>best reported interpretability gain</small></div><div><b>554</b><small>one-day series in the dataset</small></div></div></div>
+                      <div class="diagnosis-output">
+                        <article>
+                          <span>Same overall score at t*</span>
+                          <strong class="mumsad-point-score">0.90</strong>
+                          <p>Exact sum of the three channel scores shown below from Detector 02 at timestamp t*.</p>
+                        </article>
+                        <article class="parameter-ranking">
+                          <span>Dimension-level scores at the same t*</span>
+                          <div><strong>Conductivity</strong><i style="--contribution:60%"></i><b>0.60</b></div>
+                          <div><strong>Salinity</strong><i style="--contribution:25%"></i><b>0.25</b></div>
+                          <div><strong>Temperature</strong><i style="--contribution:5%"></i><b>0.05</b></div>
+                          <p>Directs the operator to check conductivity first while leaving final diagnosis to domain review.</p>
+                        </article>
+                      </div>
+                      <p class="workflow-plain-note">The example scores illustrate the mechanism; the 15%, up to 20%, and 554-series figures come from the full OBSEA benchmark study.</p>
+                    </div>
+                  </section>
+                </div>
+              </div>
+              <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
+            </div>
+            <figcaption><strong>MuMSAD takes a multivariate day from detector selection to an explainable peak.</strong> <span>Point t* connects the overall anomaly score directly to its per-channel breakdown. Hover over a frame to pause, or use Prev, Next, and any step to inspect at your own pace.</span></figcaption>
+          </figure>
+        </div>
+      </article></div></main>
+  <footer class="site-bottom"><div class="site-wrap"><span>Ngoc Thanh Nguyen, PhD</span><div><a href="https://github.com/ntnguyen-so">GitHub</a><a href="https://www.linkedin.com/in/ngoc-thanh-nguyen-phd-b39b87118">LinkedIn</a><a href="mailto:nthanh0203@gmail.com">Email</a></div></div></footer>
+</body>
+</html>

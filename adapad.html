@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AdapAD | Ngoc Thanh Nguyen</title>
+  <meta name="description" content="Ngoc Thanh Nguyen is a backend and applied AI engineer at Microsoft with a PhD in Computer Science.">
+  <meta property="og:title" content="AdapAD | Ngoc Thanh Nguyen">
+  <meta property="og:description" content="Backend engineering, applied AI, and research in marine sensor data quality.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ngocthanhnguyen.me/adapad.html">
+  <meta property="og:image" content="https://ngocthanhnguyen.me/profile.jpg">
+  <meta name="theme-color" content="#f8f7f2">
+  <link rel="canonical" href="https://ngocthanhnguyen.me/adapad.html">
+  <link rel="stylesheet" href="styles.css?v=20261206-10">
+  <link rel="stylesheet" href="portfolio.css?v=20261217-1">
+  <script src="workflow.js?v=20261212-1" defer></script>
+</head>
+<body class="portfolio">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-top"><nav class="site-wrap site-nav" aria-label="Main navigation">
+    <a class="site-name" href="index.html">Ngoc Thanh Nguyen, PhD</a>
+    <div class="site-menu"><a href="index.html">Home</a><a href="research.html">Research</a><a href="projects.html" aria-current="page">Projects</a><a href="experience.html">Experience</a><a href="cv.html">CV</a></div>
+  </nav></header>
+  <main class="legacy-main" id="main"><h1 class="visually-hidden">AdapAD</h1><div class="container"><a class="back-link" href="projects.html">← All projects</a><article class="project project-case" id="adapad" aria-labelledby="adapad-title">
+        <header class="case-header">
+          <div>
+            <h3 id="adapad-title"><a class="project-title-link" href="#adapad">AdapAD</a></h3>
+            <p class="project-tagline">Adaptive anomaly detection for marine sensor streams</p>
+          </div>
+          <p class="project-abstract">Ocean-data teams need continuous quality control before sensor streams enter shared services. Fixed thresholds trigger false alarms as seasons and sea conditions shift, while unconstrained online updates can absorb real faults into the baseline. AdapAD tracks gradual drift while keeping hard operating safeguards active so sudden faults stay flagged.</p>
+        </header>
+        <div class="case-layout">
+          <div class="project-content case-story">
+            <p>The initial request sounded like standard anomaly detection, yet the operational constraint was harder: a quality-control service has to update its definition of normal without generating alarm fatigue or learning to ignore faults. Static detectors produce recurring false alarms whenever healthy marine signals drift seasonally, while an unconstrained online learner can absorb a sensor malfunction into its baseline. To balance both risks, I kept the learned error boundary separate from warm-up rules, update controls, and hard physical operating limits.</p>
+            <p>The method uses two neural models working together. One LSTM predicts the next normal value from a short history of a single sensor stream. A second LSTM tracks recent prediction errors and proposes an adaptive error threshold, backed by a configured minimum floor in code. Each incoming reading is scored by squared error in normalized units, while physical operating-range checks run independently. Whenever AdapAD raises a flag, engineers can inspect the measured value, predicted value, squared error, active threshold, and final flag side by side.</p>
+            <p>I led this project from problem formulation through algorithm design, implementation, experimental evaluation, and publication. We benchmarked AdapAD against <strong>40 existing detectors</strong> on marine sensor data and defined the task and evaluation criteria with <strong>nine experts at six marine organizations</strong>.</p>
+            <p>We evaluated the detector on time-aligned, expert-labeled marine datasets under a single data-selection and labeling policy. The benchmark measures precision, recall, and F1 for binary flags alongside ROC-AUC and precision-recall AUC for continuous anomaly scores. Long sensor shutdowns follow the policy agreed upon with domain experts so every evaluation run handles extended outages transparently. Reporting both flag-level and score-level metrics verifies that reducing false alarms under drift comes alongside sensitivity to genuine departures.</p>
+            <p>Following the research phase, I integrated AdapAD into the Azure-hosted Smart Ocean platform for automated marine data quality control. An embedded version also entered commercial evaluation for Aanderaa’s SmartGuard data logger, where it was assessed on hardware prior to any production commitment.</p>
+            <p>Because the published method monitors one signal at a time and relies on a clean warm-up period before adapting, operational range checks stay active around the learned models, and each new sensor type or deployment site still requires its own validation pass.</p>
+            <div class="project-links">
+              <a href="https://github.com/ntnguyen-so/AdapAD_alg">Source code &amp; experiments</a>
+              <a href="https://www.sciencedirect.com/science/article/pii/S254266052400355X">Read the paper</a>
+            </div>
+          </div>
+          <figure class="workflow-demo workflow-adapad" data-workflow data-interval="24000" aria-label="Animated AdapAD workflow">
+            <div class="workflow-window">
+              <header class="workflow-window-bar">
+                <span class="workflow-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <div class="workflow-window-title"><strong>ADAPAD / MARINE SENSOR QUALITY CONTROL</strong><span data-workflow-status></span></div>
+                <div class="workflow-controls">
+                  <button type="button" data-workflow-prev aria-label="Previous step">Prev</button>
+                  <button type="button" data-workflow-next aria-label="Next step">Next</button>
+                  <button type="button" data-workflow-toggle>Pause</button>
+                  <button type="button" data-workflow-replay>Replay</button>
+                </div>
+              </header>
+              <div class="workflow-app">
+                <nav class="workflow-nav" aria-label="AdapAD workflow steps">
+                  <button type="button" data-workflow-step data-label="Choose the healthy starting data"><span>01</span><strong>Choose</strong><small>Begin with a representative normal history.</small></button>
+                  <button type="button" data-workflow-step data-label="Learn the value and error patterns"><span>02</span><strong>Learn</strong><small>Predict the next value and the error it may produce.</small></button>
+                  <button type="button" data-workflow-step data-label="Compare one reading with its prediction"><span>03</span><strong>Compare</strong><small>Follow one illustrative reading through the decision.</small></button>
+                  <button type="button" data-workflow-step data-label="Update when conditions drift"><span>04</span><strong>Adapt</strong><small>Follow gradual change under configured conditions.</small></button>
+                  <button type="button" data-workflow-step data-label="Apply the safety boundaries"><span>05</span><strong>Guard</strong><small>Apply a threshold floor and physical range checks.</small></button>
+                  <button type="button" data-workflow-step data-label="Return the flag and its evidence"><span>06</span><strong>Decide</strong><small>Show why the reading was flagged.</small></button>
+                </nav>
+                <div class="workflow-canvas">
+                  <section class="workflow-frame" data-workflow-frame aria-label="Choose the healthy starting data">
+                    <div class="workflow-frame-heading">
+                      <span>Choose the healthy starting data</span>
+                      <h4>The detector needs a representative normal history before it starts monitoring.</h4>
+                      <p>AdapAD monitors one sensor stream at a time, such as seawater temperature, tide pressure, or wave height. It begins from verified healthy observations. Each reading scales via <code>x<sub>norm</sub> = (x - x<sub>min</sub>) / (x<sub>max</sub> - x<sub>min</sub>)</code> using the sensor's operating limits, and short sliding windows pair with the next observed value to learn normal local patterns.</p>
+                      <p>Monitoring begins once enough clean warm-up windows are collected; actual warm-up lengths depend on the sensor and deployment.</p>
+                    </div>
+                    <div class="sensor-workspace">
+                      <div class="sensor-chart">
+                        <svg viewBox="0 0 760 330" role="img" aria-label="Stable marine sensor readings during the training window">
+                          <g class="chart-grid"><path d="M70 55H720M70 115H720M70 175H720M70 235H720M70 295H720"/><path d="M70 55V295M200 55V295M330 55V295M460 55V295M590 55V295M720 55V295"/></g>
+                          <polyline class="chart-line trace-draw" points="70,223 90,220 110,216 130,214 150,224 170,222 190,212 210,213 230,217 250,212 270,203 290,205 310,199 330,200 350,205 370,201 390,200 410,195 430,185 450,195 470,184 490,189 510,190 530,176 550,181 570,174 590,172 610,179 630,172 650,167 670,167 690,171 710,170 720,168"/>
+                          <rect class="training-window" x="70" y="55" width="650" height="240" rx="8"/>
+                          <text x="88" y="82">TRAINING WINDOW</text>
+                          <text class="chart-axis" x="70" y="318">00:00</text><text class="chart-axis" x="680" y="318">24:00</text>
+                        </svg>
+                      </div>
+                      <aside class="workflow-reading" aria-label="AdapAD training status"><span>Input accepted</span><strong>1 candidate normal sensor stream</strong><p>The model waits for enough representative data before learning expected behavior.</p><b>Warm-up in progress</b></aside>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Learn the value and error patterns">
+                    <div class="workflow-frame-heading">
+                      <span>Learn the value and error patterns</span>
+                      <h4>One model predicts the next reading; the second learns how much prediction error is ordinary.</h4>
+                      <p>The first LSTM forecasts the next normalized reading and computes squared error <code>e<sub>t</sub> = (x<sub>t</sub> - x&#770;<sub>t</sub>)<sup>2</sup></code>. A second LSTM tracks recent errors to propose a moving error threshold, with both models trained under <code>MSE = (1/N) &sum;<sub>i</sub>(y<sub>i</sub> - y&#770;<sub>i</sub>)<sup>2</sup></code>.</p>
+                      <p>The shaded band below gives an intuitive visual guide; internally, AdapAD compares squared prediction error directly against the learned threshold.</p>
+                    </div>
+                    <div class="sensor-workspace">
+                      <div class="sensor-chart">
+                        <svg viewBox="0 0 760 330" role="img" aria-label="Learned normal range around marine sensor readings">
+                          <g class="chart-grid"><path d="M70 55H720M70 115H720M70 175H720M70 235H720M70 295H720"/><path d="M70 55V295M200 55V295M330 55V295M460 55V295M590 55V295M720 55V295"/></g>
+                          <path class="chart-band" d="M70 244 C120 231 160 238 205 224 S285 228 330 210 S410 214 455 198 S535 202 585 186 S670 181 720 167 L720 199 C665 212 620 215 575 222 S500 230 450 236 S370 244 320 248 S245 258 195 260 S115 268 70 274 Z"/>
+                          <polyline class="chart-line trace-draw" points="70,259 90,256 110,251 130,248 150,258 170,256 190,245 210,246 230,249 250,243 270,234 290,236 310,229 330,229 350,234 370,230 390,228 410,223 430,212 450,221 470,210 490,215 510,215 530,200 550,205 570,198 590,195 610,202 630,194 650,188 670,188 690,192 710,190 720,187"/>
+                          <text x="500" y="95">LEARNED NORMAL RANGE</text>
+                        </svg>
+                      </div>
+                      <aside class="workflow-reading success" aria-label="AdapAD learned boundary status"><span>Boundary learned</span><strong>Normal variation captured</strong><p>Routine fluctuations stay inside the learned band and avoid triggering false alarms.</p><b>Ready to monitor</b></aside>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Compare one reading with its prediction">
+                    <div class="workflow-frame-heading">
+                      <span>Compare one reading with its prediction</span>
+                      <h4>Follow one example reading t* through the decision pipeline.</h4>
+                      <p>In this illustrative example, the predictor forecasts 0.80 from recent history while the sensor reports 0.45. That yields squared error <code>e<sub>t*</sub> = (0.45 - 0.80)<sup>2</sup> = 0.1225</code>. AdapAD preserves the raw observation unchanged and carries this error into the threshold and physical-range checks next.</p>
+                    </div>
+                    <div class="integrity-workbench">
+                      <article><span>New observation t*</span><strong>0.45</strong><p>Measured value in normalized units, logged as received without overwriting.</p><b>Example input</b></article>
+                      <article><span>Predicted normal value</span><strong>0.80</strong><p>The first LSTM's forecast from the preceding lookback window.</p><b>Example prediction</b></article>
+                      <article><span>Squared prediction error</span><strong>0.1225</strong><p>Squared difference between the observed value and the forecast.</p><b>(0.45 - 0.80)^2</b></article>
+                      <div class="workbench-consequence"><span>Carry forward the same t*</span><strong>Compare error 0.1225 against the effective threshold alongside the physical-range check.</strong></div>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Update when conditions drift">
+                    <div class="workflow-frame-heading">
+                      <span>Update when conditions drift</span>
+                      <h4>Online learning follows gradual environmental shifts while physical limits stay fixed.</h4>
+                      <p>On every incoming point, AdapAD forecasts, scores, and emits its decision before updating weights, so sudden jumps are judged before the model adapts. In the published code, updates run on readings inside physical bounds (skipping out-of-range values), which tracks seasonal drift while relying on tuned update rates and local validation so flagged in-range observations do not skew future forecasts.</p>
+                    </div>
+                    <div class="sensor-workspace">
+                      <div class="sensor-chart">
+                        <svg viewBox="0 0 760 330" role="img" aria-label="Adaptive range following gradual drift while a fixed threshold creates false alarms">
+                          <g class="chart-grid"><path d="M70 55H720M70 115H720M70 175H720M70 235H720M70 295H720"/><path d="M70 55V295M200 55V295M330 55V295M460 55V295M590 55V295M720 55V295"/></g>
+                          <path class="chart-band" d="M70 264 C150 260 195 262 245 244 S335 215 395 184 S505 140 565 109 S655 86 720 69 L720 111 C660 126 615 137 565 157 S480 183 415 213 S325 252 260 276 S145 294 70 297 Z"/>
+                          <polyline class="chart-line trace-draw" points="70,283 90,281 110,277 130,274 150,283 170,280 190,269 210,268 230,269 250,261 270,250 290,249 310,239 330,236 350,237 370,229 390,224 410,215 430,199 450,204 470,188 490,188 510,183 530,163 550,162 570,149 590,141 610,142 630,127 650,116 670,109 690,106 710,98 720,91"/>
+                          <path class="fixed-threshold" d="M70 196H720"/>
+                          <g class="false-alarms"><circle cx="470" cy="188" r="7"/><circle cx="490" cy="188" r="7"/><circle cx="550" cy="162" r="7"/><circle cx="610" cy="142" r="7"/></g>
+                          <text x="82" y="187">FIXED THRESHOLD</text><text x="558" y="68">ADAPTIVE RANGE</text>
+                        </svg>
+                      </div>
+                      <aside class="workflow-reading warning" aria-label="AdapAD drift decision"><span>Conceptual comparison</span><strong>Four fixed-threshold alarms</strong><p>The adaptive band follows the gradual seasonal shift while the static line triggers four false alerts.</p><b>Drift tracked within limits</b></aside>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Apply the safety boundaries">
+                    <div class="workflow-frame-heading">
+                      <span>Apply the safety boundaries</span>
+                      <h4>A configured floor stops the learned threshold from collapsing too low.</h4>
+                      <p>The active threshold is <code>T<sub>eff,t</sub> = max(T<sub>model,t</sub>, T<sub>min</sub>)</code>. At t*, the error model proposes 0.01 against a 0.02 floor, so <code>T<sub>eff,t*</sub> = 0.02</code>.</p>
+                      <p>An independent physical-range check runs on every point so impossible values are flagged immediately, while learning-rate, epoch, and early-stopping caps keep online weight updates controlled and auditable.</p>
+                    </div>
+                    <div class="guard-workspace">
+                      <div class="guard-track"><span class="guard-limit guard-limit-high">Maximum operating range</span><div class="guard-normal"><strong>Learned normal behavior</strong><small>Allowed to adapt inside the operational envelope</small></div><span class="guard-limit guard-limit-low">Minimum operating range</span></div>
+                      <div class="guard-checks"><div><i>✓</i><span><strong>Warm-up complete</strong><small>Enough normal history is available.</small></span></div><div><i>✓</i><span><strong>Range check active</strong><small>Hard physical limits override learned values.</small></span></div><div><i>✓</i><span><strong>Constrained online updates</strong><small>Epochs, learning rates, and early stopping cap each step.</small></span></div></div>
+                    </div>
+                  </section>
+                  <section class="workflow-frame" data-workflow-frame aria-label="Return the flag and its evidence">
+                    <div class="workflow-frame-heading">
+                      <span>Return the flag and its evidence</span>
+                      <h4>Reading t* is flagged because 0.1225 exceeds the 0.02 threshold.</h4>
+                      <p>AdapAD raises a flag whenever <code>e<sub>t</sub> &gt; T<sub>eff,t</sub></code> or the physical range is violated. Here, t* stays inside valid sensor bounds while its squared error (0.1225) clears 0.02. AdapAD returns the flag alongside the raw value, forecast, error, and threshold.</p>
+                      <p>In the benchmark study, flags are scored with <code>precision = TP/(TP+FP)</code>, <code>recall = TP/(TP+FN)</code>, and <code>F1 = 2PR/(P+R)</code>, alongside ROC-AUC and precision-recall AUC on continuous scores; every new instrument still requires local validation.</p>
+                    </div>
+                    <div class="sensor-workspace">
+                      <div class="sensor-chart">
+                        <svg viewBox="0 0 760 330" role="img" aria-label="Illustrative anomaly flagged by the error threshold">
+                          <g class="chart-grid"><path d="M70 55H720M70 115H720M70 175H720M70 235H720M70 295H720"/><path d="M70 55V295M200 55V295M330 55V295M460 55V295M590 55V295M720 55V295"/></g>
+                          <path class="chart-band" d="M70 264 C150 260 195 262 245 244 S335 215 395 184 S505 140 565 109 S665 82 720 82 L720 124 C665 124 602 143 565 157 S480 183 415 213 S325 252 260 276 S145 294 70 297 Z"/>
+                          <polyline class="chart-line trace-draw" points="70,283 90,281 110,277 130,274 150,283 170,280 190,269 210,268 230,269 250,261 270,250 290,249 310,239 330,236 350,237 370,229 390,224 410,215 430,199 450,204 470,188 490,188 510,183 530,163 550,162 570,149 590,141 610,142 630,127 650,116 670,109 690,106 710,98 720,187"/>
+                          <circle class="chart-line" cx="720" cy="103" r="5"/>
+                          <circle class="true-anomaly" cx="720" cy="187" r="11"/>
+                          <path class="alert-stem" d="M720 174V128"/>
+                          <text x="32" y="59">1.0</text><text x="32" y="299">0.0</text>
+                          <text x="510" y="84">PREDICTED = 0.80</text><text x="496" y="216">OBSERVED t* = 0.45</text>
+                          <text class="alert-text" x="568" y="111">FLAGGED DEPARTURE</text>
+                        </svg>
+                      </div>
+                      <aside class="workflow-reading alert" aria-label="AdapAD anomaly decision"><span>Anomaly detected</span><strong>The squared error exceeds its threshold.</strong><p>Either this error check or an independent physical-range violation raises a flag.</p><b>Review required</b></aside>
+                    </div>
+                  </section>
+                </div>
+              </div>
+              <div class="workflow-progress" aria-hidden="true"><span data-workflow-progress></span></div>
+            </div>
+            <figcaption><strong>AdapAD follows one sensor reading from its recent history to a reviewable anomaly flag.</strong> <span>Point t* carries the prediction error, adaptive threshold, safety floor, and final decision. Hover over a frame to pause, or use Prev, Next, and any step to inspect at your own pace.</span></figcaption>
+          </figure>
+        </div>
+      </article></div></main>
+  <footer class="site-bottom"><div class="site-wrap"><span>Ngoc Thanh Nguyen, PhD</span><div><a href="https://github.com/ntnguyen-so">GitHub</a><a href="https://www.linkedin.com/in/ngoc-thanh-nguyen-phd-b39b87118">LinkedIn</a><a href="mailto:nthanh0203@gmail.com">Email</a></div></div></footer>
+</body>
+</html>
