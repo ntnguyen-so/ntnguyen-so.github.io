@@ -29,7 +29,7 @@
 .portfolio :where(.site-main) p + p { margin-top: 1rem; }
 .portfolio .role { color: var(--link); font-size: 1.05rem; font-weight: 600; margin-top: .5rem; }
 .portfolio .intro-copy { max-width: 620px; margin-top: 1.25rem; color: var(--subtle); }
-.portfolio .portrait { width: 165px; height: 185px; object-fit: cover; object-position: center 70%; border-radius: 12px; }
+.portfolio .portrait { width: 165px; height: 185px; object-fit: cover; object-position: center 30%; border-radius: 12px; }
 .portfolio .socials { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; }
 .portfolio .socials a { display: inline-flex; align-items: center; padding: .4rem .8rem; border: 1px solid #cbd9d1; border-radius: 6px; color: var(--text); text-decoration: none; font-size: .88rem; font-weight: 600; }
 .portfolio .socials a:first-child { color: white; border-color: var(--link); background: var(--link); }
